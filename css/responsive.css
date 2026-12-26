@@ -1,0 +1,469 @@
+/* ==========================================================================
+   NEON CHRONOS – Dedizierte Tablet- & Smartphone-Optimierung
+   Greift ausschließlich bei mobilen Geräten / schmalen Viewports –
+   die bestehende Desktop-Ansicht bleibt zu 100 % unverändert.
+   ========================================================================== */
+
+/* Safe-Area für moderne Smartphones (Notch / Home-Indicator) */
+@supports (padding: max(0px)) {
+  html[data-device="mobile"] body,
+  html[data-device="tablet"] body {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+}
+
+/* Touch-Geräte allgemein: komfortablere Tipp-Ziele & kein iOS-Auto-Zoom */
+html[data-touch="true"] .pill-btn,
+html[data-touch="true"] .font-scale-btn,
+html[data-touch="true"] .tab-btn,
+html[data-touch="true"] .filter-chip,
+html[data-touch="true"] .swatch-btn,
+html[data-touch="true"] .slot-mini-btn,
+html[data-touch="true"] .capsule-btn,
+html[data-touch="true"] .mood-btn {
+  min-height: 36px;
+  touch-action: manipulation;
+}
+
+html[data-touch="true"] .capsule-input,
+html[data-touch="true"] .field-input,
+html[data-touch="true"] .modal-textarea {
+  font-size: 16px;
+  min-height: 42px;
+}
+
+/* ==========================================================================
+   TABLET-OPTIMIERUNG (601px – 1024px bzw. data-device="tablet")
+   ========================================================================== */
+html[data-device="tablet"] body {
+  align-items: flex-start;
+  padding: 12px;
+}
+
+html[data-device="tablet"] .container {
+  max-width: min(1000px, calc((100vw - 24px) / var(--font-scale, 1)));
+}
+
+html[data-device="tablet"] .subtitle {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+html[data-device="tablet"] .author-line {
+  font-size: 11.5px;
+}
+
+html[data-device="tablet"] .pill-btn,
+html[data-device="tablet"] .font-scale-btn,
+html[data-device="tablet"] .status {
+  font-size: 10.5px;
+  padding: 9px 12px;
+}
+
+html[data-device="tablet"] .tab-btn {
+  font-size: 10.5px;
+  padding: 12px 8px;
+}
+
+html[data-device="tablet"] .time-name {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+
+html[data-device="tablet"] .mod-card-desc,
+html[data-device="tablet"] .capsule-sub,
+html[data-device="tablet"] .ach-desc,
+html[data-device="tablet"] .ch-desc,
+html[data-device="tablet"] .stat-sub {
+  font-size: 11.5px;
+}
+
+@media (max-width: 900px) {
+  html[data-device="tablet"] .time-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-device="tablet"] .time-card {
+    min-height: 94px;
+  }
+}
+
+/* ==========================================================================
+   SMARTPHONE-OPTIMIERUNG (<= 600px bzw. data-device="mobile")
+   ========================================================================== */
+html[data-device="mobile"] body {
+  align-items: flex-start;
+  padding: 8px;
+}
+
+html[data-device="mobile"] .container {
+  max-width: calc((100vw - 16px) / var(--font-scale, 1));
+  padding: 14px 12px;
+  border-radius: 16px;
+}
+
+/* Header auf Smartphones klar gegliedert & gut lesbar */
+html[data-device="mobile"] .header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+html[data-device="mobile"] .brand-area {
+  gap: 10px;
+}
+
+html[data-device="mobile"] .brand-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+}
+
+html[data-device="mobile"] .brand {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+html[data-device="mobile"] .rank-pill {
+  font-size: 10px;
+  padding: 4px 9px;
+}
+
+html[data-device="mobile"] .subtitle {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+html[data-device="mobile"] .author-line {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+html[data-device="mobile"] .header-controls {
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+html[data-device="mobile"] .pill-btn,
+html[data-device="mobile"] .status {
+  font-size: 10.5px;
+  letter-spacing: .8px;
+  padding: 8px 11px;
+  min-height: 36px;
+}
+
+html[data-device="mobile"] .font-scale-btn {
+  font-size: 11px;
+  padding: 8px 10px;
+  min-height: 36px;
+}
+
+/* Einleitung, Zähler & Radar mobil lesbar */
+html[data-device="mobile"] .intro {
+  padding: 12px 0 10px;
+}
+
+html[data-device="mobile"] .intro-label,
+html[data-device="mobile"] .counter-label,
+html[data-device="mobile"] .counter-unit,
+html[data-device="mobile"] .section-label,
+html[data-device="mobile"] .words-label {
+  font-size: 10px;
+  letter-spacing: 2.2px;
+}
+
+html[data-device="mobile"] .intro h1 {
+  font-size: 20px;
+}
+
+html[data-device="mobile"] .start-since {
+  font-size: 11px;
+  letter-spacing: .8px;
+}
+
+html[data-device="mobile"] .counter-box {
+  padding: 18px 10px 14px;
+}
+
+html[data-device="mobile"] .milestone-meta {
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+
+html[data-device="mobile"] .radar-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+html[data-device="mobile"] .radar-left {
+  font-size: 10.5px;
+}
+
+html[data-device="mobile"] .radar-badge,
+html[data-device="mobile"] .radar-next,
+html[data-device="mobile"] .catch-btn {
+  font-size: 11.5px;
+}
+
+/* Zeitkacheln (inkl. YouTube-Kachel): 3x2 auf Smartphone, 2x3 auf Mini-Handys */
+html[data-device="mobile"] .time-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+html[data-device="mobile"] .time-card {
+  min-height: 84px;
+  padding: 10px 4px 8px;
+}
+
+html[data-device="mobile"] .time-card.yt-tile {
+  padding: 0;
+}
+
+html[data-device="mobile"] .time-value {
+  font-size: clamp(20px, 6vw, 28px);
+}
+
+html[data-device="mobile"] .time-name {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Zahl in Worten & Einklapp-Leiste */
+html[data-device="mobile"] #words {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+html[data-device="mobile"] .extras-toggle-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+}
+
+html[data-device="mobile"] .extras-toggle-kicker {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+html[data-device="mobile"] .extras-toggle-preview {
+  font-size: 11.5px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+html[data-device="mobile"] .extras-toggle-right {
+  align-self: flex-start;
+  font-size: 10px;
+  padding: 6px 12px;
+}
+
+/* 5+1 Tabs: 2x3 Touch-Grid */
+html[data-device="mobile"] .tab-bar {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-device="mobile"] .tab-btn {
+  font-size: 10.5px;
+  letter-spacing: .7px;
+  padding: 11px 6px;
+  min-height: 42px;
+  border-bottom: 1px solid rgba(var(--green-rgb), .1);
+}
+
+html[data-device="mobile"] .tab-btn.active {
+  border-bottom: 2px solid var(--green);
+}
+
+html[data-device="mobile"] .tab-btn.fav-tab.active {
+  border-bottom-color: var(--gold);
+}
+
+html[data-device="mobile"] .tab-btn.modules-tab {
+  border-left: none;
+}
+
+html[data-device="mobile"] .tab-btn.modules-tab.active {
+  border-bottom-color: var(--cyan);
+}
+
+html[data-device="mobile"] .tab-pane {
+  padding: 12px 10px;
+}
+
+/* Module & Karten lesbar auf 1 Spalte */
+html[data-device="mobile"] .active-slots-grid,
+html[data-device="mobile"] .mod-catalog-grid,
+html[data-device="mobile"] .yc-pair,
+html[data-device="mobile"] .numlab-grid,
+html[data-device="mobile"] .tg-bests,
+html[data-device="mobile"] .wc-grid,
+html[data-device="mobile"] .ch-grid,
+html[data-device="mobile"] .stats-grid,
+html[data-device="mobile"] .achievements-grid,
+html[data-device="mobile"] .pattern-grid,
+html[data-device="mobile"] .milestones-grid,
+html[data-device="mobile"] .ranks-grid,
+html[data-device="mobile"] .oracle-grid,
+html[data-device="mobile"] .goal-form,
+html[data-device="mobile"] .tracker-form {
+  grid-template-columns: 1fr;
+}
+
+html[data-device="mobile"] .yc-cd-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-device="mobile"] .mod-card-title,
+html[data-device="mobile"] .goal-name,
+html[data-device="mobile"] .capsule-note,
+html[data-device="mobile"] .ach-title,
+html[data-device="mobile"] .ch-name {
+  font-size: 13px;
+}
+
+html[data-device="mobile"] .mod-card-desc,
+html[data-device="mobile"] .capsule-sub,
+html[data-device="mobile"] .goal-meta,
+html[data-device="mobile"] .ach-desc,
+html[data-device="mobile"] .ch-desc,
+html[data-device="mobile"] .stat-sub,
+html[data-device="mobile"] .tg-desc,
+html[data-device="mobile"] .oracle-result {
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+html[data-device="mobile"] .filter-chip,
+html[data-device="mobile"] .slot-mini-btn,
+html[data-device="mobile"] .capsule-btn {
+  font-size: 10.5px;
+  padding: 8px 12px;
+}
+
+html[data-device="mobile"] .capsule-form,
+html[data-device="mobile"] .wc-bar,
+html[data-device="mobile"] .jn-filter-row {
+  flex-direction: column;
+}
+
+html[data-device="mobile"] #jn-filter-mood {
+  max-width: 100% !important;
+}
+
+/* Aktivitäts-Heatmap horizontal scrollbar statt gequetscht */
+html[data-device="mobile"] .heatmap-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-device="mobile"] .heatmap-grid {
+  min-width: 340px;
+}
+
+html[data-device="mobile"] .heatmap-legend {
+  font-size: 10.5px;
+}
+
+/* Footer, Besucherzähler & Rechtliches mobil gut tappbar */
+html[data-device="mobile"] .footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+html[data-device="mobile"] .footer-hint {
+  font-size: 10.5px;
+  line-height: 1.8;
+}
+
+html[data-device="mobile"] .footer-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html[data-device="mobile"] #transfer-open,
+html[data-device="mobile"] #reset {
+  width: 100%;
+  padding: 11px 10px;
+  font-size: 10.5px;
+  min-height: 42px;
+}
+
+html[data-device="mobile"] .visitor-bar {
+  font-size: 11px;
+  padding: 10px;
+  gap: 6px 12px;
+}
+
+html[data-device="mobile"] .bottom-note {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 10px;
+}
+
+html[data-device="mobile"] .legal-link,
+html[data-device="mobile"] .legal-btn {
+  font-size: 10.5px;
+  padding: 4px 2px;
+}
+
+/* Cookie-/Datenschutz-Banner mobil voll nutzbar */
+html[data-device="mobile"] .consent-banner {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+}
+
+html[data-device="mobile"] .consent-inner {
+  padding: 14px;
+  gap: 12px;
+}
+
+html[data-device="mobile"] .consent-body {
+  font-size: 12.5px;
+}
+
+html[data-device="mobile"] .consent-actions {
+  width: 100%;
+  flex-direction: column;
+}
+
+html[data-device="mobile"] .consent-accept-btn,
+html[data-device="mobile"] .consent-decline-btn {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 11px;
+  min-height: 42px;
+}
+
+/* Impressum mobil */
+html[data-device="mobile"] .legal-section {
+  padding: 14px 12px;
+}
+
+html[data-device="mobile"] .legal-section p,
+html[data-device="mobile"] .legal-box {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Sehr schmale Smartphones (<= 360px) */
+@media (max-width: 360px) {
+  html[data-device="mobile"] .time-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-device="mobile"] .footer-actions {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,120 @@
+/* ==========================================================================
+   NEON CHRONOS – Farbschemata (Themes)
+   Neue Themes können hier einfach über [data-theme="..."] ergänzt werden.
+   ========================================================================== */
+
+:root,
+[data-theme="green"] {
+  --bg: #050b0a;
+  --panel: #0d1b17;
+  --panel-grad-1: #10251b;
+  --panel-grad-2: #07110d;
+  --card-grad-1: #173527;
+  --card-grad-2: #0b1912;
+  --counter-grad-1: #163b29;
+  --counter-grad-2: #09150f;
+  --bg-glow-1: rgba(23, 75, 48, 0.22);
+  --bg-glow-2: rgba(20, 80, 74, 0.14);
+  --icon-bg: #163526;
+  --green: #63ffae;
+  --green-rgb: 99, 255, 174;
+  --cyan: #45e8d0;
+  --cyan-rgb: 69, 232, 208;
+  --gold: #d6bd78;
+  --muted: #779487;
+  --words: #b1f8d4;
+  --note: #58796b;
+  --border: rgba(99, 255, 174, .19);
+}
+
+[data-theme="cyan"] {
+  --bg: #04090e;
+  --panel: #0b1722;
+  --panel-grad-1: #0e2233;
+  --panel-grad-2: #061019;
+  --card-grad-1: #122d42;
+  --card-grad-2: #091724;
+  --counter-grad-1: #11344d;
+  --counter-grad-2: #071420;
+  --bg-glow-1: rgba(20, 95, 145, 0.24);
+  --bg-glow-2: rgba(18, 120, 140, 0.14);
+  --icon-bg: #102e44;
+  --green: #45f0ff;
+  --green-rgb: 69, 240, 255;
+  --cyan: #6cb8ff;
+  --cyan-rgb: 108, 184, 255;
+  --gold: #e0c784;
+  --muted: #7594a8;
+  --words: #b9f4ff;
+  --note: #54758a;
+  --border: rgba(69, 240, 255, .20);
+}
+
+[data-theme="gold"] {
+  --bg: #0c0905;
+  --panel: #1a140b;
+  --panel-grad-1: #261c0e;
+  --panel-grad-2: #110c06;
+  --card-grad-1: #332512;
+  --card-grad-2: #191208;
+  --counter-grad-1: #3d2c12;
+  --counter-grad-2: #140e06;
+  --bg-glow-1: rgba(140, 96, 25, 0.24);
+  --bg-glow-2: rgba(120, 68, 22, 0.14);
+  --icon-bg: #33240f;
+  --green: #ffd166;
+  --green-rgb: 255, 209, 102;
+  --cyan: #ff9f43;
+  --cyan-rgb: 255, 159, 67;
+  --gold: #ffe5a3;
+  --muted: #9e8d72;
+  --words: #ffebb8;
+  --note: #7a6a52;
+  --border: rgba(255, 209, 102, .22);
+}
+
+[data-theme="red"] {
+  --bg: #0c0507;
+  --panel: #1b0c10;
+  --panel-grad-1: #291017;
+  --panel-grad-2: #12070a;
+  --card-grad-1: #36151f;
+  --card-grad-2: #1a0a0f;
+  --counter-grad-1: #401622;
+  --counter-grad-2: #15070b;
+  --bg-glow-1: rgba(155, 28, 58, 0.24);
+  --bg-glow-2: rgba(125, 35, 80, 0.14);
+  --icon-bg: #36131d;
+  --green: #ff6b81;
+  --green-rgb: 255, 107, 129;
+  --cyan: #ff9e7d;
+  --cyan-rgb: 255, 158, 125;
+  --gold: #f0c987;
+  --muted: #a37882;
+  --words: #ffc2cc;
+  --note: #7d5761;
+  --border: rgba(255, 107, 129, .22);
+}
+
+[data-theme="violet"] {
+  --bg: #08050e;
+  --panel: #140e21;
+  --panel-grad-1: #1d1430;
+  --panel-grad-2: #0c0814;
+  --card-grad-1: #271b40;
+  --card-grad-2: #130d21;
+  --counter-grad-1: #2f1f4f;
+  --counter-grad-2: #0f0a1a;
+  --bg-glow-1: rgba(110, 52, 185, 0.25);
+  --bg-glow-2: rgba(65, 82, 175, 0.15);
+  --icon-bg: #261942;
+  --green: #c084fc;
+  --green-rgb: 192, 132, 252;
+  --cyan: #818cf8;
+  --cyan-rgb: 129, 140, 248;
+  --gold: #e6cb8a;
+  --muted: #8f82a8;
+  --words: #e3c7ff;
+  --note: #6b5f82;
+  --border: rgba(192, 132, 252, .22);
+}
