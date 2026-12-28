@@ -514,11 +514,12 @@
     bottom_motto: "JEDE SEKUNDE ZÄHLT",
 
     // Besucherzähler im Footer
+    vc_brand_label: "FENNERTECH-BESUCHER",
     vc_online: "Online:",
     vc_today: "Heute:",
     vc_yesterday: "Gestern:",
     vc_total: "Gesamt:",
-    vc_since: "seit",
+    vc_since: "Seit:",
     vc_local_hint: "Besucherzähler aktiv nach Veröffentlichung online (lokal über file:// pausiert)",
     vc_consent_hint: "Besucherzähler erst nach Einwilligung in den Datenschutzeinstellungen aktiv",
 

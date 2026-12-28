@@ -235,8 +235,114 @@
     }
   }
 
+  function renderWrappedCard(canvas) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = 1200;
+    const H = 675;
+    canvas.width = W;
+    canvas.height = H;
+
+    const cs = getComputedStyle(document.documentElement);
+    const colBg = cs.getPropertyValue("--bg").trim() || "#050b0a";
+    const colPanel1 = cs.getPropertyValue("--panel-grad-1").trim() || "#10251b";
+    const colPanel2 = cs.getPropertyValue("--panel-grad-2").trim() || "#07110d";
+    const colCard2 = cs.getPropertyValue("--card-grad-2").trim() || "#0b1912";
+    const colGreen = cs.getPropertyValue("--green").trim() || "#63ffae";
+    const colCyan = cs.getPropertyValue("--cyan").trim() || "#45e8d0";
+    const colGold = cs.getPropertyValue("--gold").trim() || "#d6bd78";
+    const colMuted = cs.getPropertyValue("--muted").trim() || "#779487";
+
+    const { count, meta } = NC.state;
+    const rank = NC.features.getCurrentRank(count);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, colPanel1);
+    bgGrad.addColorStop(1, colBg);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    roundRectPath(ctx, 28, 28, W - 56, H - 56, 26);
+    ctx.fillStyle = colPanel2;
+    ctx.fill();
+    ctx.strokeStyle = colGold;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = colGold;
+    ctx.font = "900 18px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`✦  CHRONOS WRAPPED ${new Date().getFullYear()}  ✦`, W / 2, 86);
+
+    ctx.fillStyle = colGreen;
+    ctx.font = "900 54px Consolas, monospace";
+    ctx.fillText(formatNumber(count) + " s", W / 2, 164);
+
+    ctx.fillStyle = colCyan;
+    ctx.font = "800 18px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`${rank.symbol} ${NC.features.getRankName(rank)} · ★ ${formatNumber(meta.challenges.stars)}`, W / 2, 204);
+
+    const items = [
+      { k: tr("stat_visits_k"), v: formatNumber(meta.stats.visits) },
+      { k: tr("stat_best_k"), v: `${meta.stats.bestStreak} ${tr("day_pl")}` },
+      { k: tr("stat_live_k"), v: formatDurationCompact(BigInt(meta.stats.totalLiveSeconds)) },
+      { k: tr("card_stat_ms"), v: `${MILESTONES.filter(m => count >= m.target).length}/${MILESTONES.length}` },
+      { k: tr("card_stat_ach"), v: `${Object.keys(meta.achievements).length}/${ACHIEVEMENTS.length}` },
+      { k: tr("relics_title"), v: `${Object.keys(meta.relics || {}).length}/12` },
+      { k: tr("mod_pomodoro_name").toUpperCase(), v: `${meta.pomodoro.totalCompleted}` },
+      { k: tr("mod_journal_name").toUpperCase(), v: `${meta.journal.length}` },
+      { k: tr("mod_capsule_name").toUpperCase(), v: `${meta.snapshots.length}` }
+    ];
+
+    const cols = 3;
+    const gap = 16;
+    const cw = (W - 136 - gap * 2) / cols;
+    const ch = 104;
+    items.forEach((it, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = 68 + col * (cw + gap);
+      const y = 240 + row * (ch + 14);
+      roundRectPath(ctx, x, y, cw, ch, 14);
+      ctx.fillStyle = colCard2;
+      ctx.fill();
+      ctx.strokeStyle = colGreen;
+      ctx.globalAlpha = 0.24;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = colGold;
+      ctx.font = "800 11px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(it.k.slice(0, 26), x + 16, y + 34);
+      ctx.fillStyle = colCyan;
+      ctx.font = "900 24px Consolas, monospace";
+      ctx.fillText(it.v, x + 16, y + 74);
+    });
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = colMuted;
+    ctx.font = "700 12px Consolas, monospace";
+    ctx.fillText(`NEON CHRONOS ∞ · ${formatDateTime(Date.now())}`, W / 2, 628);
+    ctx.textAlign = "left";
+  }
+
+  function downloadWrappedCard(canvas) {
+    if (!canvas) return;
+    renderWrappedCard(canvas);
+    const link = document.createElement("a");
+    link.download = `neon-chronos-wrapped-${new Date().getFullYear()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
   NC.card = {
     renderChronosCard,
-    downloadChronosCard
+    downloadChronosCard,
+    renderWrappedCard,
+    downloadWrappedCard
   };
 })(window.NeonChronos = window.NeonChronos || {});

@@ -514,11 +514,12 @@
     bottom_motto: "EVERY SECOND COUNTS",
 
     // Footer Visitor Counter
+    vc_brand_label: "FENNERTECH VISITORS",
     vc_online: "Online:",
     vc_today: "Today:",
     vc_yesterday: "Yesterday:",
     vc_total: "Total:",
-    vc_since: "since",
+    vc_since: "Since:",
     vc_local_hint: "Visitor counter activates once published online (paused locally via file://)",
     vc_consent_hint: "Visitor counter only activates after consent in Privacy Settings",
 

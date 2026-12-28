@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NEON CHRONOS – Canvas-Partikel-Effekte, Schockwellen & Fokus-Sternenfeld
+   NEON CHRONOS – Canvas-Partikel, Schockwellen & 4 Hintergrund-Animationen
    ========================================================================== */
 (function (NC) {
   "use strict";
@@ -14,7 +14,10 @@
   let particles = [];
   let rings = [];
   let stars = [];
-  let starfieldActive = false;
+  let matrixDrops = [];
+  let bgMode = "none"; // "none" | "stars" | "matrix" | "waves"
+  let snowActive = false;
+  let snowflakes = [];
 
   function initCanvas() {
     if (canvas) return;
@@ -31,7 +34,9 @@
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (starfieldActive) seedStars();
+    if (bgMode === "stars") seedStars();
+    if (bgMode === "matrix") seedMatrix();
+    if (snowActive) seedSnow();
   }
 
   function getThemeColors() {
@@ -59,19 +64,64 @@
     }
   }
 
-  function setStarfield(enabled) {
-    initCanvas();
-    const allow = Boolean(enabled) && !reducedMotionQuery.matches;
-    starfieldActive = allow;
-    if (allow) {
-      seedStars();
-      ensureLoop();
-    } else {
-      stars = [];
-      if (!particles.length && !rings.length && ctx && canvas) {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      }
+  function seedMatrix() {
+    const cols = Math.min(55, Math.max(18, Math.floor(window.innerWidth / 28)));
+    matrixDrops = [];
+    for (let i = 0; i < cols; i++) {
+      matrixDrops.push({
+        x: (i + 0.5) * (window.innerWidth / cols),
+        y: Math.random() * window.innerHeight,
+        speed: 0.7 + Math.random() * 1.4,
+        char: String(Math.floor(Math.random() * 10))
+      });
     }
+  }
+
+  function seedSnow() {
+    snowflakes = [];
+    for (let i = 0; i < 34; i++) {
+      snowflakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1 + Math.random() * 2,
+        vy: 0.35 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function setBackgroundMode(mode) {
+    initCanvas();
+    const allow = !reducedMotionQuery.matches && mode !== "none";
+    bgMode = allow ? mode : "none";
+    if (bgMode === "stars") seedStars();
+    else if (bgMode === "matrix") seedMatrix();
+
+    if (bgMode !== "none" || snowActive) {
+      ensureLoop();
+    } else if (!particles.length && !rings.length && ctx && canvas) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function setSeasonalSnow(enabled) {
+    initCanvas();
+    snowActive = Boolean(enabled) && !reducedMotionQuery.matches;
+    if (snowActive) {
+      seedSnow();
+      ensureLoop();
+    }
+  }
+
+  function setStarfield(enabled) {
+    if (!enabled) {
+      setBackgroundMode(NC.state && NC.state.meta.bgDesktop ? NC.state.meta.bgAnim : "none");
+      return;
+    }
+    const mode = (NC.state && NC.state.meta.bgAnim && NC.state.meta.bgAnim !== "none")
+      ? NC.state.meta.bgAnim
+      : "stars";
+    setBackgroundMode(mode);
   }
 
   function triggerBurst(options = {}) {
@@ -85,7 +135,6 @@
       ? [colors.gold, colors.green, "#ffffff"]
       : [colors.green, colors.cyan, colors.gold];
 
-    // Mittelpunkt standardmäßig über dem Zähler
     let cx = window.innerWidth / 2;
     let cy = window.innerHeight * 0.36;
     const counterBox = document.getElementById("counter-box");
@@ -102,8 +151,7 @@
       const angle = (Math.PI * 2 * i) / amount + (Math.random() - 0.5) * 0.35;
       const speed = 1.8 + Math.random() * 5.2;
       particles.push({
-        x: cx,
-        y: cy,
+        x: cx, y: cy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.7,
         size: 1.6 + Math.random() * 2.8,
@@ -114,9 +162,7 @@
     }
 
     rings.push({
-      x: cx,
-      y: cy,
-      r: 18,
+      x: cx, y: cy, r: 18,
       maxR: Math.min(window.innerWidth, 480) * 0.52,
       alpha: 0.65,
       color: options.gold ? colors.gold : colors.green
@@ -139,17 +185,15 @@
     const w = window.innerWidth;
     const h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
+    const colors = getThemeColors();
 
-    // 1. Fokus-Sternenfeld
-    if (starfieldActive && stars.length) {
-      const colors = getThemeColors();
+    // 1. Hintergrund-Animationen (#21)
+    if (bgMode === "stars" && stars.length) {
       for (const s of stars) {
-        s.x += s.vx;
-        s.y += s.vy;
+        s.x += s.vx; s.y += s.vy;
         if (s.y < -4) s.y = h + 4;
         if (s.x < -4) s.x = w + 4;
         if (s.x > w + 4) s.x = -4;
-
         const twinkle = 0.65 + 0.35 * Math.sin((ts || 0) * 0.0014 + s.phase);
         ctx.globalAlpha = s.a * twinkle;
         ctx.fillStyle = colors.cyan;
@@ -157,9 +201,49 @@
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (bgMode === "matrix" && matrixDrops.length) {
+      ctx.font = "700 13px Consolas, monospace";
+      ctx.fillStyle = colors.green;
+      for (const d of matrixDrops) {
+        d.y += d.speed;
+        if (Math.random() < 0.03) d.char = String(Math.floor(Math.random() * 10));
+        if (d.y > h + 20) d.y = -14;
+        ctx.globalAlpha = 0.18;
+        ctx.fillText(d.char, d.x, d.y);
+        ctx.globalAlpha = 0.07;
+        ctx.fillText(d.char, d.x, d.y - 16);
+      }
+    } else if (bgMode === "waves") {
+      const t = (ts || 0) * 0.0008;
+      for (let wIdx = 0; wIdx < 3; wIdx++) {
+        ctx.globalAlpha = 0.09 + wIdx * 0.03;
+        ctx.strokeStyle = wIdx % 2 === 0 ? colors.green : colors.cyan;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const baseY = h * (0.28 + wIdx * 0.24);
+        for (let x = 0; x <= w; x += 24) {
+          const y = baseY + Math.sin(x * 0.006 + t + wIdx * 1.4) * 28;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
     }
 
-    // 2. Schockwellen-Ringe
+    // 2. Dezenter Winter-Schnee im Dezember (#4)
+    if (snowActive && snowflakes.length) {
+      ctx.fillStyle = "#e8f6ff";
+      for (const f of snowflakes) {
+        f.y += f.vy;
+        f.x += Math.sin((ts || 0) * 0.001 + f.phase) * 0.35;
+        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Schockwellen-Ringe
     for (let i = rings.length - 1; i >= 0; i--) {
       const ring = rings[i];
       ring.r += (ring.maxR - ring.r) * 0.09 + 2.2;
@@ -176,7 +260,7 @@
       ctx.stroke();
     }
 
-    // 3. Partikel
+    // 4. Partikel
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -197,7 +281,7 @@
 
     ctx.globalAlpha = 1;
 
-    if (starfieldActive || particles.length || rings.length) {
+    if (bgMode !== "none" || snowActive || particles.length || rings.length) {
       rafId = requestAnimationFrame(step);
     } else {
       rafId = null;
@@ -207,6 +291,8 @@
   NC.effects = {
     initCanvas,
     triggerBurst,
-    setStarfield
+    setStarfield,
+    setBackgroundMode,
+    setSeasonalSnow
   };
 })(window.NeonChronos = window.NeonChronos || {});

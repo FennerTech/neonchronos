@@ -8,11 +8,15 @@
   const FONT_SCALES = [0.85, 0.92, 1, 1.12, 1.25, 1.4];
 
   const THEME_COLORS = {
-    green:  { color: "#63ffae", bg: "#050b0a" },
-    cyan:   { color: "#45f0ff", bg: "#04090e" },
-    gold:   { color: "#ffd166", bg: "#0c0905" },
-    red:    { color: "#ff6b81", bg: "#0c0507" },
-    violet: { color: "#c084fc", bg: "#08050e" }
+    green:     { color: "#63ffae", bg: "#050b0a" },
+    cyan:      { color: "#45f0ff", bg: "#04090e" },
+    gold:      { color: "#ffd166", bg: "#0c0905" },
+    red:       { color: "#ff6b81", bg: "#0c0507" },
+    violet:    { color: "#c084fc", bg: "#08050e" },
+    synthwave: { color: "#ff4fd8", bg: "#0d0414" },
+    matrix:    { color: "#00ff41", bg: "#010602" },
+    amber:     { color: "#ff9f1c", bg: "#0b0601" },
+    ice:       { color: "#e0f4ff", bg: "#050a10" }
   };
 
   let currentScale = 1;
@@ -83,7 +87,7 @@
     document.title = NC.i18n.t("imp_page_title");
     const label = document.getElementById("legal-lang-label");
     if (label) {
-      label.textContent = NC.i18n.getLang() === "en" ? "🌐 EN" : "🌐 DE";
+      label.textContent = NC.i18n.getLang() === "de" ? "🌐 EN" : "🌐 DE";
     }
   }
 

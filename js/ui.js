@@ -10,6 +10,7 @@
     MILESTONES,
     RANKS,
     ACHIEVEMENTS,
+    ANOMALY_RELICS,
     MODULES,
     FONT_SCALES,
     FONT_SCALE_KEY,
@@ -47,6 +48,7 @@
     rankPill: document.getElementById("rank-pill"),
     rankSymbol: document.getElementById("rank-symbol"),
     rankName: document.getElementById("rank-name"),
+    seasonPill: document.getElementById("season-pill"),
     langToggle: document.getElementById("lang-toggle"),
     langLabel: document.getElementById("lang-label"),
     fontDecBtn: document.getElementById("font-dec"),
@@ -57,6 +59,9 @@
     themeToggle: document.getElementById("theme-toggle"),
     focusToggle: document.getElementById("focus-toggle"),
     cardOpen: document.getElementById("card-open"),
+    headerWrappedOpen: document.getElementById("header-wrapped-open"),
+    termOpen: document.getElementById("term-open"),
+    shortcutsOpen: document.getElementById("shortcuts-open"),
 
     // Fokus-Leiste
     focusAudioBtn: document.getElementById("focus-audio-btn"),
@@ -68,6 +73,9 @@
     themeSwatches: document.getElementById("theme-swatches"),
     evoToggle: document.getElementById("evo-toggle"),
     evoHint: document.getElementById("evo-hint"),
+    autoThemeToggle: document.getElementById("auto-theme-toggle"),
+    customPrimary: document.getElementById("custom-primary"),
+    customAccent: document.getElementById("custom-accent"),
 
     audioDrawer: document.getElementById("audio-drawer"),
     audioProfiles: document.getElementById("audio-profiles"),
@@ -75,12 +83,15 @@
     volumeVal: document.getElementById("volume-val"),
     droneToggle: document.getElementById("drone-toggle"),
     fxToggle: document.getElementById("fx-toggle"),
+    bgDesktopToggle: document.getElementById("bg-desktop-toggle"),
 
-    // Abwesenheit
+    // Abwesenheit & Motto
     welcomeBanner: document.getElementById("welcome-banner"),
     welcomeText: document.getElementById("welcome-text"),
     welcomeMilestones: document.getElementById("welcome-milestones"),
     welcomeClose: document.getElementById("welcome-close"),
+    mottoHeading: document.getElementById("motto-heading"),
+    mottoEditBtn: document.getElementById("motto-edit-btn"),
 
     // Zähler & Zeit
     counterBox: document.getElementById("counter-box"),
@@ -134,19 +145,23 @@
     oracleDateResult: document.getElementById("oracle-date-result"),
     oracleDateAsGoal: document.getElementById("oracle-date-as-goal"),
 
-    // Muster-Archiv, Ränge & Erfolge
+    // Muster-Archiv, Ränge, Relikte, Saisons & Erfolge
     patternCount: document.getElementById("pattern-count"),
     patternGrid: document.getElementById("pattern-grid"),
     ranksGrid: document.getElementById("ranks-grid"),
+    relicsCount: document.getElementById("relics-count"),
+    relicsGrid: document.getElementById("relics-grid"),
+    seasonsRow: document.getElementById("seasons-row"),
     achSummary: document.getElementById("ach-summary"),
     achievementsGrid: document.getElementById("achievements-grid"),
 
     // Zeitkapsel
     capsuleForm: document.getElementById("capsule-form"),
     capsuleInput: document.getElementById("capsule-note"),
+    capsuleSealDate: document.getElementById("capsule-seal-date"),
     capsuleList: document.getElementById("capsule-list"),
 
-    // Chronik & Heatmap
+    // Chronik, Heatmap, Monatssiegel & Analytik
     statVisits: document.getElementById("stat-visits"),
     statStreak: document.getElementById("stat-streak"),
     statBestStreak: document.getElementById("stat-best-streak"),
@@ -155,6 +170,11 @@
     statLiveTime: document.getElementById("stat-live-time"),
     heatmapGrid: document.getElementById("heatmap-grid"),
     heatmapInfo: document.getElementById("heatmap-info"),
+    sealsRow: document.getElementById("seals-row"),
+    chartWeekdays: document.getElementById("chart-weekdays"),
+    chartDaytime: document.getElementById("chart-daytime"),
+    analyticsArchetype: document.getElementById("analytics-archetype"),
+    wrappedOpen: document.getElementById("wrapped-open"),
 
     // Footer, Consent & Modals
     footerSaveStatus: document.getElementById("footer-save-status"),
@@ -175,12 +195,29 @@
     importCodeEl: document.getElementById("import-code"),
     applyImportBtn: document.getElementById("apply-import"),
     importMsg: document.getElementById("import-msg"),
+    backupJsonDl: document.getElementById("backup-json-dl"),
+    backupJsonUl: document.getElementById("backup-json-ul"),
+    backupJsonFile: document.getElementById("backup-json-file"),
+    backupTxtDl: document.getElementById("backup-txt-dl"),
+    backupMsg: document.getElementById("backup-msg"),
 
     cardModal: document.getElementById("card-modal"),
     cardClose: document.getElementById("card-close"),
     cardCanvas: document.getElementById("chronos-card-canvas"),
     cardRefresh: document.getElementById("card-refresh"),
-    cardDownload: document.getElementById("card-download")
+    cardDownload: document.getElementById("card-download"),
+
+    wrappedModal: document.getElementById("wrapped-modal"),
+    wrappedClose: document.getElementById("wrapped-close"),
+    wrappedGrid: document.getElementById("wrapped-grid"),
+    wrappedCanvas: document.getElementById("wrapped-canvas"),
+    wrappedDl: document.getElementById("wrapped-dl"),
+
+    shortcutsModal: document.getElementById("shortcuts-modal"),
+    shortcutsClose: document.getElementById("shortcuts-close"),
+
+    terminalModal: document.getElementById("terminal-modal"),
+    termClose: document.getElementById("term-close")
   };
 
   let cachedNextPattern = null;
@@ -258,9 +295,9 @@
 
     // Spezifisches Modul bei Bedarf frisch rendern
     if (tabId === "modules") renderModuleManager();
-    else if (tabId === "chronicle") { updateStatsUI(); renderHeatmap(); }
+    else if (tabId === "chronicle") { updateStatsUI(); renderHeatmap(); renderMonthlySeals(); renderAnalytics(); }
     else if (tabId === "goals") { renderGoals(); updateOracleResults(); }
-    else if (tabId === "archive") { renderPatternLog(); renderRanksGrid(); renderAchievements(); }
+    else if (tabId === "archive") { renderPatternLog(); renderRanksGrid(); renderRelics(); updateSeasonAtmosphere(); renderAchievements(); }
     else if (tabId === "milestones") renderMilestonesGrid();
     else if (tabId === "capsule") renderSnapshots();
     else if (tabId === "numlab" && NC.tools) NC.tools.updateNumberLab();
@@ -273,8 +310,32 @@
     else if (tabId === "worldclock" && NC.world) NC.world.renderWorldClocks();
     else if (tabId === "challenges" && NC.world) NC.world.renderChallenges();
     else if (tabId === "journal" && NC.world) { NC.world.renderJournalMoodPicker(); NC.world.renderJournalList(); }
+    else if (tabId === "shop" && NC.plus) NC.plus.renderShop();
+    else if (tabId === "timeline" && NC.plus) NC.plus.renderTimeline();
+    else if (tabId === "lifesec" && NC.plus) NC.plus.updateLifeSeconds();
+    else if (tabId === "countdowns" && NC.plus) NC.plus.renderEventCountdowns();
+    else if (tabId === "interval" && NC.plus) NC.plus.renderInterval();
+    else if (tabId === "workday" && NC.plus) NC.plus.updateWorkday();
+    else if (tabId === "moon" && NC.plus) NC.plus.renderMoonPhase();
+    else if (tabId === "datecalc" && NC.plus) NC.plus.updateDateCalc();
+    else if (tabId === "breathe" && NC.plus) NC.plus.renderBreatheUI();
+    else if (tabId === "reflex" && NC.games) NC.games.renderReflexUI();
+    else if (tabId === "rhythm" && NC.games) NC.games.renderRhythmUI();
+    else if (tabId === "quiz" && NC.games) NC.games.renderQuiz();
+    else if (tabId === "puzzle" && NC.games) NC.games.renderPuzzle();
+    else if (tabId === "planets" && NC.cosmic) NC.cosmic.updatePlanets();
+    else if (tabId === "melody" && NC.cosmic) NC.cosmic.renderMelodyUI();
+    else if (tabId === "history" && NC.cosmic) NC.cosmic.updateHistoryModule();
+    else if (tabId === "fingerprint" && NC.cosmic) NC.cosmic.renderFingerprint();
+    else if (tabId === "orbit" && NC.cosmic) NC.cosmic.renderOrbitGrid();
 
     if (NC.world) NC.world.syncVisualizerLoop();
+    if (NC.games) NC.games.syncSniperLoop();
+    if (NC.cosmic) {
+      NC.cosmic.syncOrganismLoop();
+      NC.cosmic.syncOrbitLoop();
+      if (tabId !== "timeline") NC.cosmic.stopTimelineCinema();
+    }
   }
 
   function setModuleCategoryFilter(cat) {
@@ -485,30 +546,46 @@
     requestAnimationFrame(() => fitCounter());
   }
 
+  function updateMottoUI() {
+    if (!dom.mottoHeading) return;
+    const custom = (NC.state.meta.customMotto || "").trim();
+    dom.mottoHeading.textContent = custom || tr("intro_heading");
+  }
+
   // ====================
   // SPRACHE & STATISCHE TEXTE
   // ====================
   function applyLanguageUI() {
     if (NC.i18n) NC.i18n.applyToDOM(document);
     const lang = NC.i18n ? NC.i18n.getLang() : "de";
-    dom.langLabel.textContent = lang === "en" ? "🌐 EN" : "🌐 DE";
+    dom.langLabel.textContent = lang === "de" ? "🌐 EN" : "🌐 DE";
 
+    updateMottoUI();
     updateConsentUI();
     updateExtrasCollapseUI();
     renderTabBar();
     renderModuleManager();
     renderThemeSwatches();
+    applyDigitStyle();
+    applyAura();
     renderAudioControls();
     renderMilestonesGrid();
     renderGoals();
     updateOracleResults();
     renderPatternLog();
     renderRanksGrid();
+    renderRelics();
+    updateSeasonAtmosphere();
     renderAchievements();
     renderSnapshots();
     renderHeatmap();
+    renderMonthlySeals();
+    renderAnalytics();
     if (NC.tools) NC.tools.renderAll();
     if (NC.world) NC.world.renderAll();
+    if (NC.games) NC.games.renderAll();
+    if (NC.plus) NC.plus.renderAll();
+    if (NC.cosmic) NC.cosmic.renderAll();
     renderAll(false);
   }
 
@@ -525,6 +602,11 @@
       sessionStorage.setItem("neonChronosExtrasOpen", isOpen ? "1" : "0");
     } catch {}
     if (NC.world) NC.world.syncVisualizerLoop();
+    if (NC.games) NC.games.syncSniperLoop();
+    if (NC.cosmic) {
+      NC.cosmic.syncOrganismLoop();
+      NC.cosmic.syncOrbitLoop();
+    }
   }
 
   // ====================
@@ -594,11 +676,24 @@
     dom.faviconEl.href = "data:image/svg+xml," + encodeURIComponent(svg);
   }
 
+  function hexToRgbTuple(hex) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+    if (!m) return "99, 255, 174";
+    return `${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}`;
+  }
+
+  function getAutoThemeForHour(hour) {
+    if (hour >= 6 && hour < 11) return "gold";
+    if (hour >= 11 && hour < 18) return "cyan";
+    if (hour >= 18 && hour < 22) return "violet";
+    return "green";
+  }
+
   function getHighestUnlockedTheme() {
     const count = NC.state.count;
     let best = THEMES[0];
     for (const t of THEMES) {
-      if (count >= t.unlockSec) best = t;
+      if (!t.shopItem && !t.isCustom && count >= t.unlockSec) best = t;
     }
     return best;
   }
@@ -606,18 +701,59 @@
   function applyTheme(themeId) {
     const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
     dom.rootEl.setAttribute("data-theme", theme.id);
-    dom.metaThemeColor.setAttribute("content", theme.bg);
-    updateFavicon(theme.color, theme.bg);
+
+    const customVars = ["--green", "--cyan", "--green-rgb", "--cyan-rgb", "--title-grad-1", "--title-grad-2", "--title-grad-3"];
+    if (theme.isCustom) {
+      const cc = NC.state.meta.customColors || { green: "#63ffae", cyan: "#45e8d0" };
+      dom.rootEl.style.setProperty("--green", cc.green);
+      dom.rootEl.style.setProperty("--cyan", cc.cyan);
+      dom.rootEl.style.setProperty("--green-rgb", hexToRgbTuple(cc.green));
+      dom.rootEl.style.setProperty("--cyan-rgb", hexToRgbTuple(cc.cyan));
+      dom.rootEl.style.setProperty("--title-grad-1", "#f4fff8");
+      dom.rootEl.style.setProperty("--title-grad-2", cc.green);
+      dom.rootEl.style.setProperty("--title-grad-3", cc.cyan);
+      dom.metaThemeColor.setAttribute("content", "#050b0a");
+      updateFavicon(cc.green, "#050b0a");
+    } else {
+      customVars.forEach(v => dom.rootEl.style.removeProperty(v));
+      dom.metaThemeColor.setAttribute("content", theme.bg);
+      updateFavicon(theme.color, theme.bg);
+    }
     renderThemeSwatches();
+  }
+
+  function applyDigitStyle() {
+    const style = NC.state.meta.digitStyle || "mono";
+    dom.counter.classList.remove("digit-led", "digit-flip", "digit-crt");
+    dom.counterBox.classList.remove("crt-mode");
+    if (style !== "mono") dom.counter.classList.add("digit-" + style);
+    if (style === "crt") dom.counterBox.classList.add("crt-mode");
+
+    const owned = NC.state.meta.shopOwned || {};
+    document.querySelectorAll(".digit-style-btn").forEach(btn => {
+      const d = btn.dataset.digit;
+      const locked = d !== "mono" && !owned["digit_" + d];
+      btn.disabled = locked;
+      btn.classList.toggle("active", style === d);
+    });
+    requestAnimationFrame(() => fitCounter());
+  }
+
+  function applyAura() {
+    const on = Boolean(NC.state.meta.auraEnabled && NC.state.meta.shopOwned && NC.state.meta.shopOwned.aura_glow);
+    dom.container.classList.toggle("shop-aura", on);
   }
 
   function renderThemeSwatches() {
     const { count, meta } = NC.state;
+    const owned = meta.shopOwned || {};
     dom.themeSwatches.textContent = "";
     const activeId = dom.rootEl.getAttribute("data-theme") || "green";
 
     for (const t of THEMES) {
-      const locked = meta.evolutionMode && count < t.unlockSec;
+      const shopLocked = Boolean(t.shopItem && !owned[t.shopItem]);
+      const evoLocked = Boolean(!t.shopItem && !t.isCustom && meta.evolutionMode && count < t.unlockSec);
+      const locked = shopLocked || evoLocked;
       const tName = tr("theme_" + t.id);
       const tReq = tr("theme_unlock_" + t.id);
 
@@ -626,10 +762,11 @@
       btn.className = "swatch-btn" + (activeId === t.id ? " active" : "");
       btn.disabled = locked;
 
+      const dotColor = t.isCustom ? (meta.customColors ? meta.customColors.green : t.color) : t.color;
       const dot = document.createElement("span");
       dot.className = "swatch-dot";
-      dot.style.background = t.color;
-      dot.style.boxShadow = `0 0 8px ${t.color}`;
+      dot.style.background = dotColor;
+      dot.style.boxShadow = `0 0 8px ${dotColor}`;
 
       const label = document.createElement("span");
       label.textContent = locked ? `${tName} (${tReq})` : tName;
@@ -637,6 +774,7 @@
       btn.append(dot, label);
       btn.addEventListener("click", () => {
         if (locked) return;
+        meta.autoTheme = false;
         meta.theme = t.id;
         applyTheme(t.id);
         NC.storage.save();
@@ -647,8 +785,16 @@
     dom.evoToggle.textContent = meta.evolutionMode ? tr("evo_on") : tr("evo_off");
     dom.evoToggle.classList.toggle("active", meta.evolutionMode);
 
+    if (dom.autoThemeToggle) {
+      dom.autoThemeToggle.textContent = meta.autoTheme ? tr("auto_theme_on") : tr("auto_theme_off");
+      dom.autoThemeToggle.classList.toggle("active", Boolean(meta.autoTheme));
+    }
+
+    if (dom.customPrimary && meta.customColors) dom.customPrimary.value = meta.customColors.green;
+    if (dom.customAccent && meta.customColors) dom.customAccent.value = meta.customColors.cyan;
+
     if (meta.evolutionMode) {
-      const nextLocked = THEMES.find(t => count < t.unlockSec);
+      const nextLocked = THEMES.find(t => !t.shopItem && !t.isCustom && count < t.unlockSec);
       dom.evoHint.textContent = nextLocked
         ? tr("evo_next", { name: tr("theme_" + nextLocked.id), req: tr("theme_unlock_" + nextLocked.id) })
         : tr("evo_all_unlocked");
@@ -658,14 +804,16 @@
   }
 
   // ====================
-  // AUDIO-DRAWER & SOUND-UI
+  // AUDIO-DRAWER, 4-KANAL-MIXER, CHIME & HINTERGRUND-UI
   // ====================
   function renderAudioControls() {
     const { meta } = NC.state;
-    const isActive = meta.soundMode !== "off" || meta.ambientDrone;
+    const mixer = meta.audioMixer || { space: 0, rain: 0, ocean: 0, brown: 0 };
+    const hasMixer = Object.values(mixer).some(v => v > 0);
+    const isActive = meta.soundMode !== "off" || meta.ambientDrone || hasMixer;
 
     dom.soundLabel.textContent = meta.soundMode === "off"
-      ? (meta.ambientDrone ? tr("sound_drone") : tr("sound_off"))
+      ? ((meta.ambientDrone || hasMixer) ? tr("sound_drone") : tr("sound_off"))
       : tr("sound_prefix", { mode: tr("sound_short_" + meta.soundMode) });
     dom.soundToggle.classList.toggle("active", isActive);
 
@@ -698,6 +846,31 @@
     dom.droneToggle.classList.toggle("active", meta.ambientDrone);
     dom.fxToggle.textContent = meta.effectsEnabled ? tr("fx_on") : tr("fx_off");
     dom.fxToggle.classList.toggle("active", meta.effectsEnabled);
+
+    ["space", "rain", "ocean", "brown"].forEach(ch => {
+      const sl = document.getElementById("mix-" + ch);
+      const val = document.getElementById("mix-" + ch + "-val");
+      const v = mixer[ch] || 0;
+      if (sl) sl.value = String(v);
+      if (val) val.textContent = `${v}%`;
+    });
+
+    document.querySelectorAll(".chime-btn").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.chime) === (meta.chimeInterval || 0));
+    });
+
+    const owned = meta.shopOwned || {};
+    document.querySelectorAll(".bg-anim-btn").forEach(btn => {
+      const bg = btn.dataset.bg;
+      const locked = (bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves);
+      btn.disabled = locked;
+      btn.classList.toggle("active", (meta.bgAnim || "stars") === bg);
+    });
+
+    if (dom.bgDesktopToggle) {
+      dom.bgDesktopToggle.textContent = meta.bgDesktop ? tr("bg_desktop_on") : tr("bg_desktop_off");
+      dom.bgDesktopToggle.classList.toggle("active", Boolean(meta.bgDesktop));
+    }
 
     if (dom.focusStarBtn) {
       dom.focusStarBtn.textContent = meta.focusStarfield ? tr("focus_stars_on") : tr("focus_stars_off");
@@ -862,6 +1035,86 @@
   }
 
   // ====================
+  // ZEIT-ANOMALIEN RELIKTE (#3) & SAISON-ATMOSPHÄRE (#4)
+  // ====================
+  function renderRelics() {
+    if (!dom.relicsGrid) return;
+    const owned = NC.state.meta.relics || {};
+    const done = Object.keys(owned).length;
+    if (dom.relicsCount) dom.relicsCount.textContent = `${done} / ${ANOMALY_RELICS.length}`;
+    dom.relicsGrid.textContent = "";
+
+    for (const r of ANOMALY_RELICS) {
+      const ts = owned[r.id];
+      const card = document.createElement("div");
+      card.className = "rank-card" + (ts ? " unlocked" : "");
+
+      const sym = document.createElement("div");
+      sym.className = "rank-sym";
+      sym.textContent = ts ? r.icon : "?";
+
+      const name = document.createElement("div");
+      name.className = "rank-name";
+      name.textContent = ts ? tr("relic_" + r.id) : "???";
+
+      const req = document.createElement("div");
+      req.className = "rank-req";
+      req.textContent = ts ? "★ " + formatDateTime(ts).split(",")[0] : "◈";
+
+      card.append(sym, name, req);
+      dom.relicsGrid.appendChild(card);
+    }
+  }
+
+  function detectActiveSeason() {
+    const now = new Date();
+    const m = now.getMonth(); // 0..11
+    const d = now.getDate();
+    const y = now.getFullYear();
+    const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+
+    if ((m === 11 && d >= 30) || (m === 0 && d <= 2)) return "newyear";
+    if (m === 11) return "winter";
+    if ((m === 9 && d >= 25) || (m === 10 && d <= 1)) return "halloween";
+    if (m === 5 && d >= 19 && d <= 23) return "solstice";
+    if ((m === 2 && d >= 20) || (m === 3 && d <= 15)) return "spring";
+    if (isLeap) return "leap";
+    return null;
+  }
+
+  function updateSeasonAtmosphere() {
+    const active = detectActiveSeason();
+    const badges = NC.state.meta.seasonBadges || (NC.state.meta.seasonBadges = {});
+    if (active && !badges[active]) {
+      badges[active] = Date.now();
+    }
+
+    if (dom.seasonPill) {
+      if (active) {
+        dom.seasonPill.textContent = tr("season_" + active);
+        dom.seasonPill.classList.add("visible");
+      } else {
+        dom.seasonPill.classList.remove("visible");
+      }
+    }
+
+    const isDec = new Date().getMonth() === 11;
+    if (NC.effects) NC.effects.setSeasonalSnow(isDec && NC.state.meta.effectsEnabled);
+
+    if (dom.seasonsRow) {
+      const allSeasons = ["winter", "newyear", "halloween", "solstice", "spring", "leap"];
+      dom.seasonsRow.textContent = "";
+      for (const s of allSeasons) {
+        const earned = Boolean(badges[s]);
+        const chip = document.createElement("span");
+        chip.className = "seal-badge" + (earned ? "" : " progress");
+        chip.textContent = tr("season_" + s);
+        dom.seasonsRow.appendChild(chip);
+      }
+    }
+  }
+
+  // ====================
   // GEHEIM-ERFOLGE (ACHIEVEMENTS)
   // ====================
   function renderAchievements() {
@@ -989,6 +1242,13 @@
         });
         if (NC.effects) NC.effects.triggerBurst({ gold: true, amount: 56 });
         if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
+        if (NC.state.meta.speechEnabled && NC.audio) {
+          NC.audio.speakText(
+            tr("speech_ms_tpl", { label: NC.features.getMilestoneLabel(reachedMilestone) }),
+            NC.i18n ? NC.i18n.getLang() : "de",
+            NC.state.meta.volume
+          );
+        }
       }
     }
   }
@@ -1154,15 +1414,30 @@
 
     const now = Date.now();
     for (const snap of meta.snapshots) {
+      const isSealedFuture = Boolean(snap.unlockAt && !snap.unsealed);
+      const isLockedNow = isSealedFuture && now < snap.unlockAt;
+      const isReadyUnlock = isSealedFuture && now >= snap.unlockAt;
+
       const item = document.createElement("div");
-      item.className = "capsule-item";
+      item.className = "capsule-item" + (isSealedFuture ? " sealed" : "");
 
       const main = document.createElement("div");
       main.className = "capsule-main";
 
       const noteEl = document.createElement("div");
-      noteEl.className = "capsule-note";
-      noteEl.textContent = snap.note || tr("capsule_saved_moment");
+      noteEl.className = "capsule-note" + (isLockedNow ? " capsule-sealed-note" : "");
+
+      if (isLockedNow) {
+        const rem = BigInt(Math.max(1, Math.ceil((snap.unlockAt - now) / 1000)));
+        noteEl.classList.add("snap-seal-rem");
+        noteEl.dataset.unlock = String(snap.unlockAt);
+        noteEl.textContent = tr("capsule_sealed_text", { dur: formatDurationCompact(rem) });
+      } else if (isReadyUnlock) {
+        noteEl.classList.add("capsule-sealed-note");
+        noteEl.textContent = tr("capsule_ready_unlock");
+      } else {
+        noteEl.textContent = snap.note || tr("capsule_saved_moment");
+      }
 
       const subEl = document.createElement("div");
       subEl.className = "capsule-sub";
@@ -1185,6 +1460,30 @@
 
       main.append(noteEl, subEl);
 
+      if (isReadyUnlock) {
+        const unsealBtn = document.createElement("button");
+        unsealBtn.type = "button";
+        unsealBtn.className = "capsule-btn";
+        unsealBtn.style.marginTop = "6px";
+        unsealBtn.textContent = tr("capsule_unlock_btn");
+        unsealBtn.addEventListener("click", () => {
+          snap.unsealed = true;
+          NC.features.unlockAchievement("sealed_opener");
+          if (NC.effects) NC.effects.triggerBurst({ gold: true, amount: 46 });
+          if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
+          showToast({
+            icon: "🔓",
+            kicker: tr("capsule_unlocked_k"),
+            title: snap.note || tr("capsule_saved_moment"),
+            gold: true
+          });
+          NC.storage.save();
+          renderSnapshots();
+          renderAchievements();
+        });
+        main.appendChild(unsealBtn);
+      }
+
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "capsule-del";
@@ -1202,9 +1501,8 @@
   }
 
   function updateSnapshotElapsedTimes() {
-    const nodes = dom.capsuleList.querySelectorAll(".snap-elapsed");
-    if (!nodes.length) return;
     const now = Date.now();
+    const nodes = dom.capsuleList.querySelectorAll(".snap-elapsed");
     nodes.forEach(node => {
       const ts = Number(node.dataset.ts);
       if (Number.isFinite(ts)) {
@@ -1212,6 +1510,21 @@
         node.textContent = formatDurationCompact(diff);
       }
     });
+
+    const sealedNodes = dom.capsuleList.querySelectorAll(".snap-seal-rem");
+    let needRerender = false;
+    sealedNodes.forEach(node => {
+      const unlockAt = Number(node.dataset.unlock);
+      if (Number.isFinite(unlockAt)) {
+        if (now >= unlockAt) {
+          needRerender = true;
+        } else {
+          const rem = BigInt(Math.max(1, Math.ceil((unlockAt - now) / 1000)));
+          node.textContent = tr("capsule_sealed_text", { dur: formatDurationCompact(rem) });
+        }
+      }
+    });
+    if (needRerender) renderSnapshots();
   }
 
   // ====================
@@ -1261,6 +1574,110 @@
       days: activeDaysCount,
       unit: activeDaysCount === 1 ? tr("day_sg") : tr("day_pl")
     });
+  }
+
+  // ====================
+  // MONATSSIEGEL (#5), ANALYTIK (#27) & WRAPPED (#26)
+  // ====================
+  function renderMonthlySeals() {
+    if (!dom.sealsRow) return;
+    const activity = NC.state.meta.stats.activityDays || {};
+    const monthCounts = {};
+    const curMonth = getLocalDateKey().slice(0, 7);
+    monthCounts[curMonth] = 0;
+
+    for (const dayKey of Object.keys(activity)) {
+      if ((activity[dayKey] || 0) > 0) {
+        const ym = dayKey.slice(0, 7);
+        monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+      }
+    }
+
+    dom.sealsRow.textContent = "";
+    const months = Object.keys(monthCounts).sort().reverse().slice(0, 12);
+    for (const ym of months) {
+      const done = monthCounts[ym];
+      const earned = done >= 10;
+      const chip = document.createElement("span");
+      chip.className = "seal-badge" + (earned ? "" : " progress");
+      chip.textContent = earned
+        ? `${ym} · ${tr("seals_earned")}`
+        : `${ym} · ${tr("seals_days", { done })}`;
+      dom.sealsRow.appendChild(chip);
+    }
+  }
+
+  function renderMiniBars(container, labels, values) {
+    if (!container) return;
+    container.textContent = "";
+    const maxVal = Math.max(1, ...values);
+    labels.forEach((lbl, idx) => {
+      const v = values[idx] || 0;
+      const col = document.createElement("div");
+      col.className = "mini-bar-col";
+
+      const bar = document.createElement("div");
+      bar.className = "mini-bar-fill";
+      bar.style.height = Math.max(6, Math.round((v / maxVal) * 66)) + "px";
+      bar.title = `${lbl}: ${v}`;
+
+      const cap = document.createElement("div");
+      cap.className = "mini-bar-lbl";
+      cap.textContent = lbl;
+
+      col.append(bar, cap);
+      container.appendChild(col);
+    });
+  }
+
+  function renderAnalytics() {
+    const stats = NC.state.meta.stats;
+    const wdVals = stats.weekdayVisits || [0, 0, 0, 0, 0, 0, 0];
+    const wdLabels = [0, 1, 2, 3, 4, 5, 6].map(i => tr("wd_short_" + i));
+    renderMiniBars(dom.chartWeekdays, wdLabels, wdVals);
+
+    const hrVals = stats.hourBuckets || [0, 0, 0, 0];
+    const hrLabels = [tr("dt_morning"), tr("dt_day"), tr("dt_evening"), tr("dt_night")];
+    renderMiniBars(dom.chartDaytime, hrLabels, hrVals);
+
+    if (dom.analyticsArchetype) {
+      const keys = ["morning", "day", "evening", "night"];
+      let bestIdx = 0;
+      for (let i = 1; i < 4; i++) {
+        if ((hrVals[i] || 0) > (hrVals[bestIdx] || 0)) bestIdx = i;
+      }
+      dom.analyticsArchetype.textContent = `${tr("analytics_archetype_lbl")} ${tr("arch_" + keys[bestIdx])}`;
+    }
+  }
+
+  function renderWrappedModal() {
+    if (!dom.wrappedGrid) return;
+    const { count, meta } = NC.state;
+    const gs = meta.gameStats || {};
+    const cards = [
+      { k: tr("wrapped_stat_sec"), v: formatNumber(count) },
+      { k: tr("wrapped_stat_stars"), v: `★ ${formatNumber(meta.challenges.stars || 0)}` },
+      { k: tr("wrapped_stat_relics"), v: `${Object.keys(meta.relics || {}).length} / ${ANOMALY_RELICS.length}` },
+      { k: tr("wrapped_stat_pomo"), v: formatNumber(meta.pomodoro.totalCompleted || 0) },
+      { k: tr("wrapped_stat_sniper"), v: `${gs.sniperBestCombo || 0}×` },
+      { k: tr("wrapped_stat_reflex"), v: gs.reflexBestMs !== null && gs.reflexBestMs !== undefined ? `${gs.reflexBestMs} ms` : "–" }
+    ];
+
+    dom.wrappedGrid.textContent = "";
+    for (const c of cards) {
+      const el = document.createElement("div");
+      el.className = "stat-card";
+      const k = document.createElement("div");
+      k.className = "stat-kicker";
+      k.textContent = c.k;
+      const v = document.createElement("div");
+      v.className = "stat-value";
+      v.textContent = c.v;
+      el.append(k, v);
+      dom.wrappedGrid.appendChild(el);
+    }
+
+    if (NC.card && dom.wrappedCanvas) NC.card.renderWrappedCard(dom.wrappedCanvas);
   }
 
   // ====================
@@ -1339,6 +1756,11 @@
     const formatted = formatNumber(count);
 
     dom.counter.textContent = formatted;
+    if (isLiveTick && meta.digitStyle === "flip") {
+      dom.counter.classList.remove("flip-tick");
+      void dom.counter.offsetWidth;
+      dom.counter.classList.add("flip-tick");
+    }
     dom.words.textContent = numberToWords(count);
     dom.startDateDisplay.textContent = formatDateTime(startTimestamp);
 
@@ -1351,6 +1773,8 @@
 
     if (NC.tools) NC.tools.onTick();
     if (NC.world) NC.world.onTick(isLiveTick);
+    if (NC.games) NC.games.onTick();
+    if (NC.plus) NC.plus.onTick();
 
     if (meta.customGoals.length > 0) {
       NC.features.checkGoalsCompletion(isLiveTick);
@@ -1362,6 +1786,7 @@
     }
 
     const patternHit = updateRadar(isLiveTick);
+    if (NC.cosmic) NC.cosmic.onTick(isLiveTick, patternHit);
 
     if (isLiveTick) {
       NC.features.checkRankUp(true);
@@ -1373,6 +1798,12 @@
       if (dom.rootEl.getAttribute("data-theme") !== evoTheme.id) {
         meta.theme = evoTheme.id;
         applyTheme(evoTheme.id);
+      }
+    } else if (meta.autoTheme) {
+      const autoId = getAutoThemeForHour(new Date().getHours());
+      if (dom.rootEl.getAttribute("data-theme") !== autoId) {
+        meta.theme = autoId;
+        applyTheme(autoId);
       }
     }
 
@@ -1391,6 +1822,7 @@
     activateTab,
     setModuleCategoryFilter,
     renderModuleManager,
+    updateMottoUI,
     applyLanguageUI,
     detectDevice,
     applyFontScale,
@@ -1398,12 +1830,17 @@
     updateConsentUI,
     showToast,
     updateFavicon,
+    getAutoThemeForHour,
     getHighestUnlockedTheme,
     applyTheme,
+    applyDigitStyle,
+    applyAura,
     renderThemeSwatches,
     renderAudioControls,
     updateRankUI,
     renderRanksGrid,
+    renderRelics,
+    updateSeasonAtmosphere,
     updateCatchButtonUI,
     updateRadar,
     setPatternFilter,
@@ -1418,6 +1855,9 @@
     updateSnapshotElapsedTimes,
     updateStatsUI,
     renderHeatmap,
+    renderMonthlySeals,
+    renderAnalytics,
+    renderWrappedModal,
     showWelcomeBanner,
     hideWelcomeBanner,
     fitCounter,

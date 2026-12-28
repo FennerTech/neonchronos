@@ -5,11 +5,29 @@
   "use strict";
 
   const { SAVE_INTERVAL, ABSENCE_THRESHOLD_SEC, FONT_SCALES } = NC.config;
-  const { state, storage, audio, effects, features, card, tools, world, ui, dom, i18n } = NC;
+  const { state, storage, audio, effects, features, card, tools, world, games, plus, cosmic, ui, dom, i18n } = NC;
 
   const VISITOR_COUNTER_URL = "https://www.besucherzaehler-kostenlos.de/js/counter.js.php?count=1&id=fennertech.github.io&start=0&design=6&token=69404b7a8e27577868db76242c40616d0d55bea371ca4db2cb18e8881a21db19";
   let focusActive = false;
   let visitorScriptLoaded = false;
+  let lastChimeKey = "";
+  let lastActiveSoundMode = "scifi";
+
+  function syncAllAudio() {
+    audio.syncAmbientMixer(state.meta.audioMixer, state.meta.volume);
+  }
+
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   function tr(key, vars) {
     return i18n ? i18n.t(key, vars) : key;
@@ -81,6 +99,21 @@
       }
 
       ui.renderAll(isLiveInterval && elapsed === 1);
+
+      // Stündliches / 30-Min / 15-Min Zeitsignal (#24)
+      if (isLiveInterval && !document.hidden && state.meta.chimeInterval > 0) {
+        const d = new Date(now);
+        const min = d.getMinutes();
+        const sec = d.getSeconds();
+        if (sec <= 1 && min % state.meta.chimeInterval === 0) {
+          const chimeKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}-${min}`;
+          if (chimeKey !== lastChimeKey) {
+            lastChimeKey = chimeKey;
+            audio.ensureAudioContext();
+            audio.playHourlyChime(state.meta.volume);
+          }
+        }
+      }
 
       if (now - state.lastSave >= SAVE_INTERVAL) {
         storage.save();
@@ -214,43 +247,99 @@
         dom.themeToggle.classList.remove("active");
       }
       audio.ensureAudioContext();
-      audio.syncAmbientDrone(state.meta.ambientDrone, state.meta.volume);
+      syncAllAudio();
     });
 
     dom.volumeSlider.addEventListener("input", () => {
       state.meta.volume = Number(dom.volumeSlider.value);
       dom.volumeVal.textContent = `${state.meta.volume}%`;
       audio.ensureAudioContext();
-      audio.syncAmbientDrone(state.meta.ambientDrone, state.meta.volume);
+      syncAllAudio();
     });
 
     dom.volumeSlider.addEventListener("change", () => storage.save());
 
     dom.droneToggle.addEventListener("click", () => {
       state.meta.ambientDrone = !state.meta.ambientDrone;
+      state.meta.audioMixer.space = state.meta.ambientDrone ? Math.max(60, state.meta.audioMixer.space || 0) : 0;
       audio.ensureAudioContext();
-      audio.syncAmbientDrone(state.meta.ambientDrone, state.meta.volume);
+      syncAllAudio();
       ui.renderAudioControls();
       storage.save();
     });
 
+    // 4-Kanal Ambient-Sound-Mixer (#23)
+    ["space", "rain", "ocean", "brown"].forEach(ch => {
+      const sl = document.getElementById("mix-" + ch);
+      if (!sl) return;
+      sl.addEventListener("input", () => {
+        const val = Number(sl.value) || 0;
+        state.meta.audioMixer[ch] = val;
+        if (ch === "space") state.meta.ambientDrone = val > 0;
+        const valEl = document.getElementById("mix-" + ch + "-val");
+        if (valEl) valEl.textContent = `${val}%`;
+        audio.ensureAudioContext();
+        syncAllAudio();
+        ui.renderAudioControls();
+      });
+      sl.addEventListener("change", () => storage.save());
+    });
+
+    // Zeitsignal-Intervall (#24)
+    document.querySelectorAll(".chime-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const iv = Number(btn.dataset.chime) || 0;
+        state.meta.chimeInterval = iv;
+        if (iv > 0) {
+          audio.ensureAudioContext();
+          audio.playHourlyChime(state.meta.volume);
+        }
+        ui.renderAudioControls();
+        storage.save();
+      });
+    });
+
+    // Hintergrund-Animationen (#21)
+    document.querySelectorAll(".bg-anim-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const bg = btn.dataset.bg;
+        const owned = state.meta.shopOwned || {};
+        if ((bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves)) return;
+        state.meta.bgAnim = bg;
+        effects.setBackgroundMode((state.meta.bgDesktop || focusActive) ? bg : "none");
+        ui.renderAudioControls();
+        storage.save();
+      });
+    });
+
+    if (dom.bgDesktopToggle) {
+      dom.bgDesktopToggle.addEventListener("click", () => {
+        state.meta.bgDesktop = !state.meta.bgDesktop;
+        effects.setBackgroundMode((state.meta.bgDesktop || focusActive) ? state.meta.bgAnim : "none");
+        ui.renderAudioControls();
+        storage.save();
+      });
+    }
+
     dom.fxToggle.addEventListener("click", () => {
       state.meta.effectsEnabled = !state.meta.effectsEnabled;
       ui.renderAudioControls();
+      ui.updateSeasonAtmosphere();
       storage.save();
       if (state.meta.effectsEnabled) effects.triggerBurst({ amount: 24 });
     });
 
     const unlockAudioOnce = () => {
-      if (state.meta.soundMode !== "off" || state.meta.ambientDrone) {
+      const hasMix = Object.values(state.meta.audioMixer || {}).some(v => v > 0);
+      if (state.meta.soundMode !== "off" || state.meta.ambientDrone || hasMix) {
         audio.ensureAudioContext();
-        audio.syncAmbientDrone(state.meta.ambientDrone, state.meta.volume);
+        syncAllAudio();
       }
     };
     window.addEventListener("pointerdown", unlockAudioOnce, { once: true });
     window.addEventListener("keydown", unlockAudioOnce, { once: true });
 
-    // Theme-Leiste & Evolutions-Modus
+    // Theme-Leiste, Evolutions-Modus, Tageszeit-Auto (#20), Custom Theme (#19), Ziffern-Stil (#18)
     dom.themeToggle.addEventListener("click", () => {
       const isOpen = dom.themeDrawer.classList.toggle("open");
       dom.themeToggle.classList.toggle("active", isOpen);
@@ -260,6 +349,7 @@
     dom.evoToggle.addEventListener("click", () => {
       state.meta.evolutionMode = !state.meta.evolutionMode;
       if (state.meta.evolutionMode) {
+        state.meta.autoTheme = false;
         const best = ui.getHighestUnlockedTheme();
         state.meta.theme = best.id;
         ui.applyTheme(best.id);
@@ -268,6 +358,58 @@
       }
       storage.save();
     });
+
+    if (dom.autoThemeToggle) {
+      dom.autoThemeToggle.addEventListener("click", () => {
+        state.meta.autoTheme = !state.meta.autoTheme;
+        if (state.meta.autoTheme) {
+          state.meta.evolutionMode = false;
+          const autoId = ui.getAutoThemeForHour(new Date().getHours());
+          state.meta.theme = autoId;
+          ui.applyTheme(autoId);
+        } else {
+          ui.renderThemeSwatches();
+        }
+        storage.save();
+      });
+    }
+
+    if (dom.customPrimary && dom.customAccent) {
+      const applyCustomPick = () => {
+        state.meta.customColors.green = dom.customPrimary.value;
+        state.meta.customColors.cyan = dom.customAccent.value;
+        state.meta.evolutionMode = false;
+        state.meta.autoTheme = false;
+        state.meta.theme = "custom";
+        ui.applyTheme("custom");
+      };
+      dom.customPrimary.addEventListener("input", applyCustomPick);
+      dom.customAccent.addEventListener("input", applyCustomPick);
+      dom.customPrimary.addEventListener("change", () => storage.save());
+      dom.customAccent.addEventListener("change", () => storage.save());
+    }
+
+    document.querySelectorAll(".digit-style-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.digit;
+        const owned = state.meta.shopOwned || {};
+        if (d !== "mono" && !owned["digit_" + d]) return;
+        state.meta.digitStyle = d;
+        ui.applyDigitStyle();
+        storage.save();
+      });
+    });
+
+    // Eigenes Motto (#22)
+    if (dom.mottoEditBtn) {
+      dom.mottoEditBtn.addEventListener("click", () => {
+        const val = prompt(tr("motto_prompt"), state.meta.customMotto || "");
+        if (val === null) return;
+        state.meta.customMotto = val.trim().slice(0, 80);
+        ui.updateMottoUI();
+        storage.save();
+      });
+    }
 
     // Fokus-Modus
     dom.focusToggle.addEventListener("click", () => setFocusMode(!focusActive));
@@ -407,17 +549,26 @@
       ui.showToast({ icon: "⚑", kicker: tr("toast_oracle_k"), title: tr("toast_oracle_date_t") });
     });
 
-    // Zeitkapsel
+    // Zeitkapsel (inkl. optionaler Zukunfts-Versiegelung #2)
     dom.capsuleForm.addEventListener("submit", (e) => {
       e.preventDefault();
       tick(false);
       const note = dom.capsuleInput.value.trim() || tr("capsule_default_note", { num: state.meta.snapshots.length + 1 });
-      state.meta.snapshots.unshift({
+      const snap = {
         id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
         countStr: state.count.toString(),
         timestamp: Date.now(),
         note
-      });
+      };
+      if (dom.capsuleSealDate && dom.capsuleSealDate.value) {
+        const unlockTs = new Date(dom.capsuleSealDate.value).getTime();
+        if (Number.isFinite(unlockTs) && unlockTs > Date.now()) {
+          snap.unlockAt = unlockTs;
+          snap.unsealed = false;
+        }
+        dom.capsuleSealDate.value = "";
+      }
+      state.meta.snapshots.unshift(snap);
       if (state.meta.snapshots.length > 100) state.meta.snapshots.length = 100;
       dom.capsuleInput.value = "";
       if (world && world.recordChallengeEvent) world.recordChallengeEvent("capture");
@@ -436,9 +587,67 @@
       dom.exportMsg.textContent = "";
       dom.importMsg.textContent = "";
       dom.importMsg.classList.remove("err");
+      if (dom.backupMsg) {
+        dom.backupMsg.textContent = "";
+        dom.backupMsg.classList.remove("err");
+      }
       dom.importCodeEl.value = "";
       dom.transferModal.classList.add("open");
     });
+
+    // JSON-Backup & TXT-Export (#28)
+    if (dom.backupJsonDl) {
+      dom.backupJsonDl.addEventListener("click", () => {
+        tick(false);
+        const day = NC.formatters.getLocalDateKey();
+        downloadTextFile(`neon-chronos-backup-${day}.json`, storage.exportJsonBackup(), "application/json;charset=utf-8");
+        features.unlockAchievement("backup_pro");
+        ui.renderAchievements();
+      });
+    }
+
+    if (dom.backupJsonUl && dom.backupJsonFile) {
+      dom.backupJsonUl.addEventListener("click", () => dom.backupJsonFile.click());
+      dom.backupJsonFile.addEventListener("change", () => {
+        const file = dom.backupJsonFile.files && dom.backupJsonFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            storage.importJsonBackup(String(reader.result || ""));
+            ui.resetCaches();
+            tick(false);
+            ui.applyTheme(state.meta.evolutionMode ? ui.getHighestUnlockedTheme().id : state.meta.theme);
+            ui.applyDigitStyle();
+            ui.applyAura();
+            ui.applyFontScale();
+            ui.activateTab(state.meta.pinnedTabs[0]);
+            ui.applyLanguageUI();
+            storage.save();
+            if (dom.backupMsg) {
+              dom.backupMsg.classList.remove("err");
+              dom.backupMsg.textContent = tr("backup_loaded_ok");
+            }
+            dom.exportCodeEl.value = storage.buildTransferCode();
+          } catch (err) {
+            if (dom.backupMsg) {
+              dom.backupMsg.classList.add("err");
+              dom.backupMsg.textContent = err.message || tr("backup_loaded_err");
+            }
+          }
+          dom.backupJsonFile.value = "";
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    if (dom.backupTxtDl) {
+      dom.backupTxtDl.addEventListener("click", () => {
+        tick(false);
+        const day = NC.formatters.getLocalDateKey();
+        downloadTextFile(`neon-chronos-archiv-${day}.txt`, storage.exportTextArchive(), "text/plain;charset=utf-8");
+      });
+    }
 
     dom.transferClose.addEventListener("click", () => dom.transferModal.classList.remove("open"));
     dom.transferModal.addEventListener("click", (e) => {
@@ -465,6 +674,8 @@
         ui.resetCaches();
         tick(false);
         ui.applyTheme(state.meta.evolutionMode ? ui.getHighestUnlockedTheme().id : state.meta.theme);
+        ui.applyDigitStyle();
+        ui.applyAura();
         ui.applyFontScale();
         ui.activateTab(state.meta.pinnedTabs[0]);
         ui.applyLanguageUI();
@@ -502,11 +713,118 @@
       ui.renderAchievements();
     });
 
+    // Chronos Wrapped Modal (#26)
+    const openWrapped = () => {
+      tick(false);
+      ui.renderWrappedModal();
+      if (dom.wrappedModal) dom.wrappedModal.classList.add("open");
+    };
+    if (dom.wrappedOpen) dom.wrappedOpen.addEventListener("click", openWrapped);
+    if (dom.headerWrappedOpen) dom.headerWrappedOpen.addEventListener("click", openWrapped);
+    if (dom.wrappedClose) dom.wrappedClose.addEventListener("click", () => dom.wrappedModal.classList.remove("open"));
+    if (dom.wrappedModal) {
+      dom.wrappedModal.addEventListener("click", (e) => {
+        if (e.target === dom.wrappedModal) dom.wrappedModal.classList.remove("open");
+      });
+    }
+    if (dom.wrappedDl) {
+      dom.wrappedDl.addEventListener("click", () => {
+        tick(false);
+        card.downloadWrappedCard(dom.wrappedCanvas);
+      });
+    }
+
+    // Tastaturkürzel-Modal (#29)
+    if (dom.shortcutsOpen && dom.shortcutsModal) {
+      dom.shortcutsOpen.addEventListener("click", () => dom.shortcutsModal.classList.add("open"));
+    }
+    if (dom.shortcutsClose && dom.shortcutsModal) {
+      dom.shortcutsClose.addEventListener("click", () => dom.shortcutsModal.classList.remove("open"));
+    }
+    if (dom.shortcutsModal) {
+      dom.shortcutsModal.addEventListener("click", (e) => {
+        if (e.target === dom.shortcutsModal) dom.shortcutsModal.classList.remove("open");
+      });
+    }
+
+    // Geheim-Terminal Modal (#5)
+    if (dom.termOpen) {
+      dom.termOpen.addEventListener("click", () => { if (cosmic) cosmic.openTerminal(); });
+    }
+    if (dom.termClose && dom.terminalModal) {
+      dom.termClose.addEventListener("click", () => dom.terminalModal.classList.remove("open"));
+    }
+    if (dom.terminalModal) {
+      dom.terminalModal.addEventListener("click", (e) => {
+        if (e.target === dom.terminalModal) dom.terminalModal.classList.remove("open");
+      });
+    }
+
+    // Globale Tastaturkürzel (#29)
     window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (dom.transferModal.classList.contains("open")) dom.transferModal.classList.remove("open");
-      else if (dom.cardModal.classList.contains("open")) dom.cardModal.classList.remove("open");
-      else if (focusActive) setFocusMode(false);
+      if (e.key === "Escape") {
+        if (dom.transferModal.classList.contains("open")) dom.transferModal.classList.remove("open");
+        else if (dom.cardModal.classList.contains("open")) dom.cardModal.classList.remove("open");
+        else if (dom.wrappedModal && dom.wrappedModal.classList.contains("open")) dom.wrappedModal.classList.remove("open");
+        else if (dom.shortcutsModal && dom.shortcutsModal.classList.contains("open")) dom.shortcutsModal.classList.remove("open");
+        else if (dom.terminalModal && dom.terminalModal.classList.contains("open")) dom.terminalModal.classList.remove("open");
+        else if (focusActive) setFocusMode(false);
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+        return;
+      }
+
+      const k = e.key.toLowerCase();
+      if (k === "f") {
+        setFocusMode(!focusActive);
+      } else if (k === "m") {
+        const hasMix = Object.values(state.meta.audioMixer || {}).some(v => v > 0);
+        if (state.meta.soundMode !== "off" || hasMix) {
+          if (state.meta.soundMode !== "off") lastActiveSoundMode = state.meta.soundMode;
+          state.meta.soundMode = "off";
+          state.meta.ambientDrone = false;
+          state.meta.audioMixer = { space: 0, rain: 0, ocean: 0, brown: 0 };
+          audio.stopAllAmbient();
+        } else {
+          state.meta.soundMode = lastActiveSoundMode || "scifi";
+          audio.ensureAudioContext();
+          audio.playTickSound(state.meta.soundMode, true, state.meta.volume);
+        }
+        ui.renderAudioControls();
+        storage.save();
+      } else if (k >= "1" && k <= "5") {
+        const idx = Number(k) - 1;
+        const targetTab = state.meta.pinnedTabs[idx];
+        if (targetTab) {
+          if (!state.meta.extrasOpen) {
+            state.meta.extrasOpen = true;
+            ui.updateExtrasCollapseUI();
+          }
+          ui.activateTab(targetTab);
+        }
+      } else if (k === "6") {
+        if (!state.meta.extrasOpen) {
+          state.meta.extrasOpen = true;
+          ui.updateExtrasCollapseUI();
+        }
+        ui.activateTab("modules");
+      } else if (k === "c") {
+        if (!state.meta.extrasOpen) {
+          state.meta.extrasOpen = true;
+          ui.updateExtrasCollapseUI();
+        }
+        ui.activateTab("capsule");
+      } else if (k === "w") {
+        openWrapped();
+      } else if (k === "t") {
+        if (cosmic) cosmic.openTerminal();
+      } else if (e.key === "?") {
+        if (dom.shortcutsModal) dom.shortcutsModal.classList.toggle("open");
+      }
     });
 
     // Zurücksetzen
@@ -543,6 +861,9 @@
     effects.initCanvas();
     tools.init();
     world.init();
+    if (games) games.init();
+    if (plus) plus.init();
+    if (cosmic) cosmic.init();
 
     let hiddenSince = null;
     let countAtHide = null;
@@ -554,8 +875,18 @@
 
     dom.tabTickerToggle.checked = state.meta.tabTicker;
     ui.detectDevice();
-    ui.applyTheme(state.meta.evolutionMode ? ui.getHighestUnlockedTheme().id : state.meta.theme);
+    const initialThemeId = state.meta.evolutionMode
+      ? ui.getHighestUnlockedTheme().id
+      : (state.meta.autoTheme ? ui.getAutoThemeForHour(new Date().getHours()) : state.meta.theme);
+    state.meta.theme = initialThemeId;
+    ui.applyTheme(initialThemeId);
+    ui.applyDigitStyle();
+    ui.applyAura();
     ui.applyFontScale();
+    ui.updateSeasonAtmosphere();
+    if (state.meta.bgDesktop && state.meta.bgAnim && state.meta.bgAnim !== "none") {
+      effects.setBackgroundMode(state.meta.bgAnim);
+    }
 
     bindEvents();
     tick(false);
@@ -622,12 +953,15 @@
         features.checkGoalsCompletion(true);
         features.evaluateAchievements({ awaySeconds: awaySec });
 
-        if (state.meta.ambientDrone) {
+        const hasMix = Object.values(state.meta.audioMixer || {}).some(v => v > 0);
+        if (state.meta.ambientDrone || hasMix) {
           audio.ensureAudioContext();
-          audio.syncAmbientDrone(true, state.meta.volume);
+          syncAllAudio();
         }
 
         world.syncVisualizerLoop();
+        if (games) games.syncSniperLoop();
+        if (cosmic) { cosmic.syncOrganismLoop(); cosmic.syncOrbitLoop(); }
         ui.renderPatternLog();
         ui.renderAchievements();
         ui.renderAll(false);
