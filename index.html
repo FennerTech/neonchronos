@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050b0a" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
   <link id="favicon" rel="icon" type="image/svg+xml" href="">
   <title>NEON CHRONOS – Der ewige Sekundenzähler &amp; Zeit-Cockpit</title>
 
@@ -21,7 +23,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://fennertech.github.io/neonchronos/">
   <meta property="og:title" content="NEON CHRONOS – Der ewige Sekundenzähler">
-  <meta property="og:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 16 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Stoppuhr, Zeitgefühl-Test &amp; Zeitkapsel.">
+  <meta property="og:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Minispielen, Sternen-Shop &amp; Zeitkapsel.">
   <meta property="og:image" content="https://fennertech.github.io/neonchronos/neonchronos.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1136">
@@ -31,7 +33,7 @@
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NEON CHRONOS – Der ewige Sekundenzähler">
-  <meta name="twitter:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 16 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Stoppuhr &amp; Zeitkapsel.">
+  <meta name="twitter:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Minispielen &amp; Zeitkapsel.">
   <meta name="twitter:image" content="https://fennertech.github.io/neonchronos/neonchronos.jpg">
   <meta name="twitter:image:alt" content="NEON CHRONOS – Der ewige Sekundenzähler im Neon-Design">
 
@@ -44,7 +46,7 @@
       "alternateName": "Neon Chronos – Der ewige Sekundenzähler",
       "url": "https://fennertech.github.io/neonchronos/",
       "image": "https://fennertech.github.io/neonchronos/neonchronos.jpg",
-      "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 16 anpassbaren Zeit-Modulen, Silvester-Countdown, Zahlen-Labor, Zeitgefühl-Test, Fokus-Timer, Stoppuhr, Weltzeit, Zeitkapsel und Logbuch.",
+      "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 anpassbaren Zeit-Modulen, Silvester-Countdown, Zahlen-Labor, Minispielen, Sternen-Shop, Fokus-Timer, Weltzeit, Zeitkapsel und Logbuch.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web Browser",
       "inLanguage": ["de", "en"],
@@ -82,60 +84,92 @@
   <!-- TOAST-BENACHRICHTIGUNGEN -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+  <!-- SCHWEBENDE ZEIT-ANOMALIE (#3) -->
+  <button id="anomaly-orb" class="anomaly-orb" type="button"></button>
+
   <main class="container">
     <header class="header">
-      <div class="brand-area">
-        <div class="brand-icon">◷</div>
-        <div>
-          <div class="brand-top">
+      <div class="header-top">
+        <div class="brand-area">
+          <div class="brand-icon">◷</div>
+          <div>
             <div class="brand">NEON CHRONOS</div>
-            <span class="rank-pill" id="rank-pill" data-i18n-title="rank_pill_title" title="Dein aktueller Chronos-Rang">
-              <span id="rank-symbol">✦</span>
-              <span id="rank-name">SEKUNDEN-FUNKE</span>
-            </span>
+            <div class="subtitle" data-i18n="subtitle">DER EWIGE SEKUNDENZÄHLER</div>
+            <div class="author-line">(c) 2026 Marco Fenner AKA '<a href="mailto:datenschrauber@gmail.com" class="author-link">Datenschrauber</a>'</div>
           </div>
-          <div class="subtitle" data-i18n="subtitle">DER EWIGE SEKUNDENZÄHLER</div>
-          <div class="author-line">(c) 2026 Marco Fenner AKA '<a href="mailto:datenschrauber@gmail.com" class="author-link">Datenschrauber</a>'</div>
+        </div>
+        <div class="header-badges">
+          <span class="rank-pill" id="rank-pill" data-i18n-title="rank_pill_title" title="Dein aktueller Chronos-Rang">
+            <span id="rank-symbol">✦</span>
+            <span id="rank-name">SEKUNDEN-FUNKE</span>
+          </span>
+          <span class="season-pill" id="season-pill"></span>
+          <div class="status">
+            <span class="status-dot"></span>
+            <span data-i18n="status_active">AKTIV</span>
+          </div>
         </div>
       </div>
       <div class="header-controls">
-        <div class="font-scale-group" role="group" aria-label="Textgröße">
-          <button id="font-dec" class="font-scale-btn" type="button" data-i18n-title="btn_font_dec_title" title="Textgröße verkleinern">A−</button>
-          <button id="font-reset" class="font-scale-btn" type="button" data-i18n-title="btn_font_reset_title" title="Textgröße auf Normal (100 %) zurücksetzen">A</button>
-          <button id="font-inc" class="font-scale-btn" type="button" data-i18n-title="btn_font_inc_title" title="Textgröße vergrößern">A+</button>
+        <div class="controls-group">
+          <div class="font-scale-group" role="group" aria-label="Textgröße">
+            <button id="font-dec" class="font-scale-btn" type="button" data-i18n-title="btn_font_dec_title" title="Textgröße verkleinern">A−</button>
+            <button id="font-reset" class="font-scale-btn" type="button" data-i18n-title="btn_font_reset_title" title="Textgröße auf Normal (100 %) zurücksetzen">A</button>
+            <button id="font-inc" class="font-scale-btn" type="button" data-i18n-title="btn_font_inc_title" title="Textgröße vergrößern">A+</button>
+          </div>
+          <button id="lang-toggle" class="pill-btn" type="button" data-i18n-title="btn_lang_title" title="Switch to English / Sprache wechseln">
+            <span id="lang-label">🌐 EN</span>
+          </button>
         </div>
-        <button id="lang-toggle" class="pill-btn" type="button" data-i18n-title="btn_lang_title" title="Sprache wechseln (Deutsch / Englisch)">
-          <span id="lang-label">🌐 DE</span>
-        </button>
-        <button id="sound-toggle" class="pill-btn" type="button" data-i18n-title="btn_sound_title" title="Klangwelten, Space-Drone & Effekte">
-          <span id="sound-label">TON: AUS</span>
-        </button>
-        <button id="theme-toggle" class="pill-btn" type="button" data-i18n-title="btn_theme_title" title="Farbschema & Evolution">
-          <span data-i18n="btn_theme">THEME</span>
-        </button>
-        <button id="focus-toggle" class="pill-btn" type="button" data-i18n-title="btn_focus_title" title="Fokus- & Schreibtisch-Vollbildmodus">
-          <span data-i18n="btn_focus">◉ FOKUS</span>
-        </button>
-        <button id="card-open" class="pill-btn" type="button" data-i18n-title="btn_card_title" title="Persönliche Chronos-Karte als PNG exportieren">
-          <span data-i18n="btn_card">▣ KARTE</span>
-        </button>
-        <div class="status">
-          <span class="status-dot"></span>
-          <span data-i18n="status_active">AKTIV</span>
+        <div class="controls-group">
+          <button id="sound-toggle" class="pill-btn" type="button" data-i18n-title="btn_sound_title" title="Klangwelten, Sound-Mixer, Zeitsignal &amp; Effekte">
+            <span id="sound-label">TON: AUS</span>
+          </button>
+          <button id="theme-toggle" class="pill-btn" type="button" data-i18n-title="btn_theme_title" title="Farbschema, Custom-Studio &amp; Ziffern-Stil">
+            <span data-i18n="btn_theme">THEME</span>
+          </button>
+          <button id="focus-toggle" class="pill-btn" type="button" data-i18n-title="btn_focus_title" title="Fokus- &amp; Schreibtisch-Vollbildmodus">
+            <span data-i18n="btn_focus">◉ FOKUS</span>
+          </button>
+          <button id="card-open" class="pill-btn" type="button" data-i18n-title="btn_card_title" title="Persönliche Chronos-Karte als PNG exportieren">
+            <span data-i18n="btn_card">▣ KARTE</span>
+          </button>
+          <button id="header-wrapped-open" class="pill-btn" type="button" data-i18n-title="wrapped_title" title="Chronos Wrapped – Dein persönlicher Rückblick">
+            <span data-i18n="btn_wrapped">✨ WRAPPED</span>
+          </button>
+          <button id="term-open" class="pill-btn" type="button" data-i18n-title="btn_term_title" title="Neon-Kommandozeile / Terminal öffnen (Taste T)">&gt;_</button>
+          <button id="shortcuts-open" class="pill-btn" type="button" data-i18n-title="btn_shortcuts_title" title="Tastaturkürzel anzeigen (?)">?</button>
         </div>
       </div>
     </header>
 
-    <!-- THEME-AUSWAHL & EVOLUTIONS-MODUS -->
+    <!-- THEME-AUSWAHL, EVOLUTIONS-MODUS, CUSTOM-STUDIO & ZIFFERN-STIL -->
     <section class="theme-drawer" id="theme-drawer" aria-label="Theme">
       <div class="theme-swatches" id="theme-swatches"></div>
       <div class="evo-wrap">
         <button id="evo-toggle" class="pill-btn" type="button">EVOLUTION: AUS</button>
+        <button id="auto-theme-toggle" class="pill-btn" type="button">TAGESZEIT-AUTO: AUS</button>
         <span id="evo-hint">Freie Farbwahl aktiv</span>
+      </div>
+      <div class="drawer-divider"></div>
+      <div class="drawer-row">
+        <label class="custom-color-wrap" for="custom-primary">
+          <span data-i18n="custom_primary_lbl">HAUPTFARBE</span>
+          <input type="color" id="custom-primary" class="color-input" value="#63ffae">
+        </label>
+        <label class="custom-color-wrap" for="custom-accent">
+          <span data-i18n="custom_accent_lbl">AKZENT</span>
+          <input type="color" id="custom-accent" class="color-input" value="#45e8d0">
+        </label>
+        <span class="custom-color-wrap" data-i18n="digit_style_lbl">ZIFFERN-STIL:</span>
+        <button type="button" class="pill-btn digit-style-btn active" data-digit="mono" data-i18n="digit_mono">MONO</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="led" data-i18n="digit_led">7-SEG LED</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="flip" data-i18n="digit_flip">FLIP-CLOCK</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="crt" data-i18n="digit_crt">RETRO CRT</button>
       </div>
     </section>
 
-    <!-- AUDIO- & EFFEKT-LEISTE -->
+    <!-- AUDIO-, MIXER-, ZEITSIGNAL- & HINTERGRUND-LEISTE -->
     <section class="audio-drawer" id="audio-drawer" aria-label="Audio">
       <div class="audio-profiles" id="audio-profiles"></div>
       <div class="audio-extras">
@@ -146,6 +180,45 @@
         </label>
         <button id="drone-toggle" class="pill-btn" type="button">SPACE-DRONE: AUS</button>
         <button id="fx-toggle" class="pill-btn active" type="button">EFFEKTE: AN</button>
+        <button id="speech-toggle" class="pill-btn" type="button">BORDCOMPUTER-STIMME: AUS</button>
+        <button id="speech-now-btn" class="pill-btn" type="button" data-i18n="speech_now">🗣 ZAHL VORLESEN</button>
+      </div>
+      <div class="drawer-divider"></div>
+      <div class="mixer-grid">
+        <label class="mixer-item" for="mix-space">
+          <span data-i18n="mixer_space">SPACE-HUM</span>
+          <input type="range" id="mix-space" class="volume-slider" min="0" max="100" value="0">
+          <span id="mix-space-val">0%</span>
+        </label>
+        <label class="mixer-item" for="mix-rain">
+          <span data-i18n="mixer_rain">REGEN</span>
+          <input type="range" id="mix-rain" class="volume-slider" min="0" max="100" value="0">
+          <span id="mix-rain-val">0%</span>
+        </label>
+        <label class="mixer-item" for="mix-ocean">
+          <span data-i18n="mixer_ocean">MEER</span>
+          <input type="range" id="mix-ocean" class="volume-slider" min="0" max="100" value="0">
+          <span id="mix-ocean-val">0%</span>
+        </label>
+        <label class="mixer-item" for="mix-brown">
+          <span data-i18n="mixer_brown">RAUSCHEN</span>
+          <input type="range" id="mix-brown" class="volume-slider" min="0" max="100" value="0">
+          <span id="mix-brown-val">0%</span>
+        </label>
+      </div>
+      <div class="drawer-divider"></div>
+      <div class="drawer-row">
+        <span class="custom-color-wrap" data-i18n="chime_lbl">ZEITSIGNAL:</span>
+        <button type="button" class="pill-btn chime-btn active" data-chime="0" data-i18n="chime_off">AUS</button>
+        <button type="button" class="pill-btn chime-btn" data-chime="60" data-i18n="chime_60">STÜNDLICH</button>
+        <button type="button" class="pill-btn chime-btn" data-chime="30" data-i18n="chime_30">30 MIN</button>
+        <button type="button" class="pill-btn chime-btn" data-chime="15" data-i18n="chime_15">15 MIN</button>
+        <span class="custom-color-wrap" style="margin-left:8px" data-i18n="bg_anim_lbl">HINTERGRUND:</span>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="none" data-i18n="bg_none">AUS</button>
+        <button type="button" class="pill-btn bg-anim-btn active" data-bg="stars" data-i18n="bg_stars">STERNE</button>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="matrix" data-i18n="bg_matrix">MATRIX</button>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="waves" data-i18n="bg_waves">WELLEN</button>
+        <button type="button" id="bg-desktop-toggle" class="pill-btn">DESKTOP-BG: AUS</button>
       </div>
     </section>
 
@@ -161,14 +234,17 @@
 
     <section class="intro">
       <div class="intro-label" data-i18n="intro_label">DIE ZEIT STEHT NIEMALS STILL</div>
-      <h1 data-i18n="intro_heading">Jede Sekunde zählt.</h1>
+      <div class="motto-row">
+        <h1 id="motto-heading" data-i18n="intro_heading">Jede Sekunde zählt.</h1>
+        <button type="button" id="motto-edit-btn" class="motto-edit-btn" data-i18n-title="motto_edit_title" title="Eigenes Motto bearbeiten">✎</button>
+      </div>
       <div class="start-since"><span data-i18n="running_since">LÄUFT SEIT:</span> <span id="start-date">–</span></div>
     </section>
 
     <section class="counter-box" id="counter-box">
       <div class="counter-label" data-i18n="counter_label">GESAMTZÄHLER</div>
       <div id="counter">0</div>
-      <div class="counter-unit" data-i18n="counter_unit">VERGANGENE SEKUNDEN</div>
+      <div id="words">null</div>
 
       <div class="milestone-progress-wrap">
         <div class="milestone-meta">
@@ -230,11 +306,6 @@
       </div>
     </section>
 
-    <section class="words-area">
-      <div class="words-label" data-i18n="words_label">ZAHL IN WORTEN</div>
-      <div id="words">null</div>
-    </section>
-
     <!-- EINKLAPPBARER DETAIL- & 5+1 TAB-BEREICH (BEIM ERSTAUFRUF AUSGEKLAPPT) -->
     <div class="extras-shell open" id="extras-shell">
       <button type="button" class="extras-toggle-bar" id="extras-toggle" aria-expanded="true" aria-controls="extras-panel">
@@ -270,7 +341,7 @@
 
           <div class="sub-block">
             <div class="sub-head">
-              <div class="sub-title" data-i18n="modules_catalog_title">ALLE 15 VERFÜGBAREN MODULE</div>
+              <div class="sub-title" data-i18n="modules_catalog_title">ALLE 30 VERFÜGBAREN MODULE</div>
               <div class="filter-row" style="margin-bottom:0">
                 <button class="filter-chip active" type="button" data-mod-cat="all" data-i18n="mod_cat_all">ALLE</button>
                 <button class="filter-chip" type="button" data-mod-cat="core" data-i18n="mod_cat_core">KERN</button>
@@ -367,6 +438,21 @@
 
           <div class="sub-block">
             <div class="sub-head">
+              <div class="sub-title" data-i18n="relics_title">ZEIT-ANOMALIEN &amp; RELIKTE</div>
+              <span class="modal-msg" id="relics-count">0 / 12</span>
+            </div>
+            <div class="ranks-grid" id="relics-grid"></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-head">
+              <div class="sub-title" data-i18n="seasons_title">SAISON- &amp; EVENT-ABZEICHEN</div>
+            </div>
+            <div class="seals-row" id="seasons-row"></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-head">
               <div class="sub-title" data-i18n="ach_title">GEHEIM-ERFOLGE</div>
               <span class="modal-msg" id="ach-summary">0</span>
             </div>
@@ -380,6 +466,10 @@
             <input type="text" id="capsule-note" class="capsule-input" maxlength="80" data-i18n-placeholder="capsule_ph">
             <button type="submit" class="capsule-btn" data-i18n="capsule_btn">MOMENT FESTHALTEN</button>
           </form>
+          <div class="capsule-seal-row">
+            <label for="capsule-seal-date" data-i18n="capsule_seal_lbl">Optional versiegeln bis (Datum/Uhrzeit):</label>
+            <input type="datetime-local" id="capsule-seal-date" class="field-input" style="max-width:250px">
+          </div>
           <div class="capsule-list" id="capsule-list"></div>
         </div>
 
@@ -388,6 +478,7 @@
           <div class="sub-block">
             <div class="sub-head">
               <div class="sub-title" data-i18n="stats_title">DEINE CHRONOS-STATISTIKEN</div>
+              <button type="button" id="wrapped-open" class="capsule-btn" data-i18n="wrapped_open_btn">✨ CHRONOS WRAPPED</button>
             </div>
             <div class="stats-grid">
               <div class="stat-card">
@@ -440,6 +531,30 @@
                   <span class="hm-cell lvl-3"></span>
                   <span data-i18n="heatmap_more"></span>
                 </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-head">
+              <div class="sub-title" data-i18n="seals_title">MONATS-WÄCHTER-SIEGEL</div>
+            </div>
+            <div class="seals-row" id="seals-row"></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-head">
+              <div class="sub-title" data-i18n="analytics_title">DEIN AKTIVITÄTS-PROFIL</div>
+              <span class="radar-badge" id="analytics-archetype">–</span>
+            </div>
+            <div class="analytics-grid">
+              <div class="chart-box">
+                <div class="yc-kicker" data-i18n="analytics_weekdays">BESUCHE NACH WOCHENTAG</div>
+                <div class="mini-bars" id="chart-weekdays"></div>
+              </div>
+              <div class="chart-box">
+                <div class="yc-kicker" data-i18n="analytics_daytime">BESUCHE NACH TAGESZEIT</div>
+                <div class="mini-bars" id="chart-daytime"></div>
               </div>
             </div>
           </div>
@@ -717,6 +832,444 @@
           </div>
           <div class="capsule-list" id="jn-list"></div>
         </div>
+
+        <!-- ==============================================================
+             14 NEUE LANGZEIT- & SPIEL-MODULE (#1, #6–#17, #25)
+             ============================================================== -->
+
+        <!-- STERNEN-SHOP (#1) -->
+        <div class="tab-pane" id="tab-shop" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="shop_title">CHRONOS-STERNEN-SHOP</div>
+            <span class="radar-badge" id="shop-balance">★ 0</span>
+          </div>
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
+
+        <!-- ZEITSTRAHL (#6) + ZEITRAFFER-KINO (#10) -->
+        <div class="tab-pane" id="tab-timeline" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="tl_title">DEIN CHRONOS-ZEITSTRAHL</div>
+            <button type="button" id="tl-play-btn" class="capsule-btn" data-i18n="tl_play_btn">🎞 ZEITRAFFER ABSPIELEN</button>
+          </div>
+          <div class="tl-cinema-stage" id="tl-cinema-stage">
+            <div class="tl-cinema-kicker" id="tl-cinema-kicker"></div>
+            <div class="tl-cinema-title" id="tl-cinema-title"></div>
+            <div class="tl-cinema-sub" id="tl-cinema-sub"></div>
+          </div>
+          <div class="timeline-list" id="tl-list"></div>
+        </div>
+
+        <!-- SEKUNDEN-SNIPER (#7) -->
+        <div class="tab-pane" id="tab-sniper" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="sniper_title">SEKUNDEN-SNIPER</div>
+            <span class="modal-msg" id="sniper-stats"></span>
+          </div>
+          <div class="tg-panel">
+            <p class="tg-desc" data-i18n="sniper_desc"></p>
+            <div class="sniper-track">
+              <div class="sniper-zone"></div>
+              <div class="sniper-needle" id="sniper-needle"></div>
+            </div>
+            <div class="tg-display" id="sniper-ms">.000</div>
+            <button type="button" id="sniper-fire-btn" class="capsule-btn tg-action" data-i18n="sniper_fire">◎ JETZT FEUERN!</button>
+            <div class="tg-feedback" id="sniper-feedback"></div>
+          </div>
+        </div>
+
+        <!-- REAKTIONS-RADAR (#8) -->
+        <div class="tab-pane" id="tab-reflex" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="reflex_title">REAKTIONS-RADAR</div>
+            <span class="modal-msg" id="reflex-best"></span>
+          </div>
+          <div class="tg-panel">
+            <p class="tg-desc" data-i18n="reflex_desc"></p>
+            <button type="button" id="reflex-pad" class="reflex-pad">KLICKEN ZUM STARTEN</button>
+            <div class="tg-feedback" id="reflex-feedback"></div>
+          </div>
+        </div>
+
+        <!-- RHYTHMUS-PULS (#9) -->
+        <div class="tab-pane" id="tab-rhythm" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="rhythm_title">RHYTHMUS-PULS</div>
+            <span class="modal-msg" id="rhythm-best"></span>
+          </div>
+          <div class="tg-panel">
+            <p class="tg-desc" data-i18n="rhythm_desc"></p>
+            <div class="rhythm-lamp" id="rhythm-lamp"></div>
+            <div class="timer-controls">
+              <button type="button" id="rhythm-play-btn" class="capsule-btn"></button>
+              <button type="button" id="rhythm-tap-btn" class="capsule-btn secondary" disabled></button>
+            </div>
+            <div class="tg-feedback" id="rhythm-feedback"></div>
+          </div>
+        </div>
+
+        <!-- ZEIT-QUIZ (#10) -->
+        <div class="tab-pane" id="tab-quiz" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="quiz_title">ZAHLEN- &amp; ZEIT-QUIZ</div>
+            <span class="modal-msg" id="quiz-score"></span>
+          </div>
+          <div class="tg-panel">
+            <div class="mod-card-title" id="quiz-q" style="font-size:16px"></div>
+            <div class="quiz-options" id="quiz-opts" style="width:100%"></div>
+            <div class="tg-feedback" id="quiz-feedback"></div>
+            <button type="button" id="quiz-next-btn" class="capsule-btn secondary" data-i18n="quiz_next">NÄCHSTE FRAGE →</button>
+          </div>
+        </div>
+
+        <!-- MUSTER-KNACKER (#11) -->
+        <div class="tab-pane" id="tab-puzzle" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="puzzle_title">MUSTER-KNACKER</div>
+            <span class="modal-msg" id="puzzle-stats"></span>
+          </div>
+          <div class="tg-panel">
+            <div class="tg-display" id="puzzle-q" style="font-size:22px;word-break:break-word"></div>
+            <form id="puzzle-form" class="capsule-form" style="width:100%;max-width:460px;margin-bottom:0">
+              <input type="text" id="puzzle-input" class="capsule-input" inputmode="numeric" data-i18n-placeholder="puzzle_ph">
+              <button type="submit" class="capsule-btn" data-i18n="puzzle_check">PRÜFEN</button>
+            </form>
+            <button type="button" id="puzzle-skip-btn" class="capsule-btn secondary" data-i18n="puzzle_skip">NEUES RÄTSEL</button>
+            <div class="tg-feedback" id="puzzle-feedback"></div>
+          </div>
+        </div>
+
+        <!-- LEBENS-SEKUNDEN (#12) -->
+        <div class="tab-pane" id="tab-lifesec" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="life_title">LEBENS-SEKUNDEN</div>
+          </div>
+          <div class="drawer-row" style="margin-bottom:12px">
+            <label for="life-birth-input" class="yc-kicker" style="margin:0" data-i18n="life_birth_lbl">DEIN GEBURTSDATUM:</label>
+            <input type="datetime-local" id="life-birth-input" class="field-input" style="max-width:260px">
+          </div>
+          <div class="capsule-empty" id="life-prompt" data-i18n="life_prompt"></div>
+          <div class="stats-grid" id="life-results" style="display:none">
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="life_sec_k"></div>
+              <div class="stat-value" id="life-sec-val">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="life_days_k"></div>
+              <div class="stat-value" id="life-days-val">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="life_giga_k"></div>
+              <div class="stat-value" id="life-giga-val" style="font-size:15px">–</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="life_next100_k"></div>
+              <div class="stat-value" id="life-100m-val" style="font-size:15px">–</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EVENT-COUNTDOWNS (#13) -->
+        <div class="tab-pane" id="tab-countdowns" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="cd_title">EVENT-COUNTDOWNS</div>
+          </div>
+          <form class="tracker-form" id="cd-form">
+            <input type="text" id="cd-title" class="field-input" maxlength="60" data-i18n-placeholder="cd_name_ph">
+            <input type="datetime-local" id="cd-date" class="field-input">
+            <button type="submit" class="capsule-btn" data-i18n="cd_add_btn"></button>
+          </form>
+          <div class="capsule-list" id="cd-list"></div>
+        </div>
+
+        <!-- INTERVALL-TIMER (#14) -->
+        <div class="tab-pane" id="tab-interval" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="iv_title">INTERVALL-TIMER</div>
+          </div>
+          <div class="timer-center">
+            <span class="radar-badge" id="iv-badge"></span>
+            <div class="timer-big" id="iv-display">00:40</div>
+            <div class="timer-controls">
+              <button type="button" id="iv-start-btn" class="capsule-btn"></button>
+              <button type="button" id="iv-reset-btn" class="capsule-btn secondary" data-i18n="pomo_reset"></button>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="filter-chip iv-preset" data-w="40" data-r="20" data-n="8">HIIT 40/20 ×8</button>
+              <button type="button" class="filter-chip iv-preset" data-w="20" data-r="10" data-n="8">Tabata 20/10 ×8</button>
+              <button type="button" class="filter-chip iv-preset" data-w="1200" data-r="20" data-n="6">20-20-20 Augen</button>
+            </div>
+            <div class="pomo-config">
+              <label><span data-i18n="iv_work_lbl"></span>:
+                <input type="number" id="iv-work-in" class="field-input pomo-num" min="5" max="3600" value="40">
+              </label>
+              <label><span data-i18n="iv_rest_lbl"></span>:
+                <input type="number" id="iv-rest-in" class="field-input pomo-num" min="5" max="1800" value="20">
+              </label>
+              <label><span data-i18n="iv_rounds_lbl"></span>:
+                <input type="number" id="iv-rounds-in" class="field-input pomo-num" min="1" max="50" value="8">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEIERABEND-BALKEN (#15) -->
+        <div class="tab-pane" id="tab-workday" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="wd_title">FEIERABEND-BALKEN</div>
+            <div class="drawer-row">
+              <label class="custom-color-wrap"><span data-i18n="wd_start_lbl">Start</span>
+                <input type="time" id="wd-start" class="field-input" value="08:00" style="width:auto;padding:4px 8px">
+              </label>
+              <label class="custom-color-wrap"><span data-i18n="wd_end_lbl">Feierabend</span>
+                <input type="time" id="wd-end" class="field-input" value="17:00" style="width:auto;padding:4px 8px">
+              </label>
+            </div>
+          </div>
+          <div class="tb-list">
+            <div class="tb-row">
+              <div class="tb-head">
+                <span class="tb-name" data-i18n="wd_day_bar"></span>
+                <span class="tb-vals"><span class="tb-pct" id="wd-day-pct">0 %</span><span class="tb-rem" id="wd-day-status">–</span></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="wd-day-bar"></div></div>
+            </div>
+            <div class="tb-row">
+              <div class="tb-head">
+                <span class="tb-name" data-i18n="wd_week_bar"></span>
+                <span class="tb-vals"><span class="tb-pct" id="wd-week-pct">0 %</span></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="wd-week-bar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOND & HIMMEL (#16) -->
+        <div class="tab-pane" id="tab-moon" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="moon_title">MONDPHASE &amp; HIMMEL</div>
+          </div>
+          <div class="moon-layout">
+            <div class="moon-svg-wrap">
+              <div id="moon-svg-wrap"></div>
+              <div class="mod-card-title" id="moon-phase-name">–</div>
+            </div>
+            <div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="stat-card">
+                <div class="stat-kicker" data-i18n="moon_illum"></div>
+                <div class="stat-value" id="moon-illum-val">0 %</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-kicker" data-i18n="moon_age"></div>
+                <div class="stat-value" id="moon-age-val">0 d</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-kicker" data-i18n="moon_next_full"></div>
+                <div class="stat-value" id="moon-full-val" style="font-size:15px">–</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-kicker" data-i18n="moon_next_new"></div>
+                <div class="stat-value" id="moon-new-val" style="font-size:15px">–</div>
+              </div>
+              <div class="stat-card" style="grid-column:1 / -1">
+                <div class="stat-kicker" data-i18n="moon_season_next"></div>
+                <div class="stat-value" id="moon-season-val" style="font-size:15px">–</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DATUMS-RECHNER (#17) -->
+        <div class="tab-pane" id="tab-datecalc" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="dc_title">DATUMS-RECHNER</div>
+          </div>
+          <div class="oracle-grid">
+            <div class="oracle-box">
+              <div class="oracle-label" data-i18n="dc_diff_head"></div>
+              <div class="oracle-row">
+                <input type="date" id="dc-date1" class="field-input">
+                <input type="date" id="dc-date2" class="field-input">
+              </div>
+              <div class="oracle-result" id="dc-diff-out">–</div>
+            </div>
+            <div class="oracle-box">
+              <div class="oracle-label" data-i18n="dc_add_head"></div>
+              <div class="oracle-row">
+                <input type="date" id="dc-base" class="field-input">
+                <input type="number" id="dc-offset" class="field-input" value="100" style="max-width:110px" data-i18n-title="dc_days_lbl">
+              </div>
+              <div class="oracle-result" id="dc-add-out">–</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ATEM-PULS (#25) -->
+        <div class="tab-pane" id="tab-breathe" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="br_title">ATEM-PULS</div>
+            <div class="filter-row" style="margin-bottom:0">
+              <button type="button" class="filter-chip br-mode-btn active" data-br="box" data-i18n="br_mode_box">4-4-4-4 BOX</button>
+              <button type="button" class="filter-chip br-mode-btn" data-br="relax" data-i18n="br_mode_relax">4-7-8 RELAX</button>
+              <button type="button" class="filter-chip br-mode-btn" data-br="calm" data-i18n="br_mode_calm">5-5 RUHE</button>
+            </div>
+          </div>
+          <div class="timer-center">
+            <div class="breathe-stage">
+              <div class="breathe-circle" id="br-circle"></div>
+              <span class="breathe-label" id="br-label">BEREIT</span>
+            </div>
+            <button type="button" id="br-toggle-btn" class="capsule-btn"></button>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+             6 NEUE KOSMOS-, KLANG- & KREATIV-MODULE
+             ============================================================== -->
+
+        <!-- CHRONOS-ORGANISMUS (#1) -->
+        <div class="tab-pane" id="tab-organism" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="org_title">CHRONOS-ORGANISMUS</div>
+            <button type="button" id="org-replay-btn" class="capsule-btn" data-i18n="org_replay_btn">▶ WACHSTUMS-ZEITRAFFER</button>
+          </div>
+          <div class="cosmic-canvas-wrap">
+            <canvas id="org-canvas" width="760" height="260"></canvas>
+          </div>
+          <div class="drawer-row" style="margin-top:8px">
+            <span class="radar-badge" id="org-stage">–</span>
+            <span class="modal-msg" id="org-meta">–</span>
+          </div>
+        </div>
+
+        <!-- PLANETEN & RELATIVITÄT (#2) -->
+        <div class="tab-pane" id="tab-planets" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="pl_title">PLANETEN- &amp; RELATIVITÄTS-UHR</div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_mars"></div>
+              <div class="stat-value" id="pl-mars">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_iss"></div>
+              <div class="stat-value" id="pl-iss">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_jupiter"></div>
+              <div class="stat-value" id="pl-jupiter">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_moon"></div>
+              <div class="stat-value" id="pl-moon">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_venus"></div>
+              <div class="stat-value" id="pl-venus">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-kicker" data-i18n="pl_mercury"></div>
+              <div class="stat-value" id="pl-mercury">0</div>
+            </div>
+          </div>
+          <div class="yc-progress-box" style="margin-top:12px">
+            <div class="yc-kicker" data-i18n="pl_rel_title"></div>
+            <div class="drawer-row" style="margin-top:6px">
+              <span class="modal-msg" data-i18n="pl_rel_net"></span>
+              <span class="stat-value" id="pl-rel-net" style="margin:0">0 ns</span>
+            </div>
+            <div class="stat-sub" style="margin-top:6px" data-i18n="pl_rel_desc"></div>
+          </div>
+        </div>
+
+        <!-- SEKUNDEN-MELODIE (#3) -->
+        <div class="tab-pane" id="tab-melody" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="mel_title">DIE ZAHL ALS MUSIK</div>
+            <div class="filter-row" style="margin-bottom:0">
+              <button type="button" class="filter-chip mel-scale-btn active" data-scale="pentatonic" data-i18n="mel_scale_pentatonic"></button>
+              <button type="button" class="filter-chip mel-scale-btn" data-scale="minor" data-i18n="mel_scale_minor"></button>
+              <button type="button" class="filter-chip mel-scale-btn" data-scale="cyber" data-i18n="mel_scale_cyber"></button>
+            </div>
+          </div>
+          <div class="tg-panel">
+            <div class="tg-display" id="mel-now" style="font-size:28px">0</div>
+            <div class="timer-controls">
+              <button type="button" id="mel-play-btn" class="capsule-btn" data-i18n="mel_play_btn"></button>
+              <button type="button" id="mel-auto-btn" class="capsule-btn secondary"></button>
+            </div>
+            <div class="mel-keys" id="mel-keys"></div>
+            <p class="tg-desc" data-i18n="mel_hint"></p>
+          </div>
+        </div>
+
+        <!-- SEKUNDEN-ZEITREISE (#6) -->
+        <div class="tab-pane" id="tab-history" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="hist_title">SEKUNDEN-ZEITREISE</div>
+            <div class="filter-row" style="margin-bottom:0">
+              <button type="button" class="filter-chip hist-scale-btn active" data-hscale="1" data-i18n="hist_scale_1"></button>
+              <button type="button" class="filter-chip hist-scale-btn" data-hscale="100" data-i18n="hist_scale_100"></button>
+              <button type="button" class="filter-chip hist-scale-btn" data-hscale="1000" data-i18n="hist_scale_1000"></button>
+            </div>
+          </div>
+          <div class="yc-pair">
+            <div class="yc-card">
+              <div class="yc-kicker" data-i18n="hist_equiv_lbl"></div>
+              <div class="yc-big" id="hist-equiv">0</div>
+            </div>
+            <div class="yc-card highlight">
+              <div class="yc-kicker" data-i18n="hist_era_lbl"></div>
+              <div class="yc-big" id="hist-era" style="font-size:clamp(16px,2.2vw,22px)">–</div>
+            </div>
+          </div>
+          <div class="yc-progress-box">
+            <div class="mod-card-desc" id="hist-desc" style="margin-bottom:8px;color:var(--words)"></div>
+            <div class="tb-head">
+              <span class="tb-name" data-i18n="hist_next_lbl"></span>
+              <span class="tb-rem" id="hist-next">–</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="hist-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- GENERATIVER FINGERABDRUCK / SEKUNDEN-KUNST (#8) -->
+        <div class="tab-pane" id="tab-fingerprint" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="fp_title">GENERATIVER FINGERABDRUCK</div>
+            <span class="modal-msg" id="fp-info">–</span>
+          </div>
+          <div class="fp-layout">
+            <canvas id="fp-canvas" width="640" height="640"></canvas>
+            <div class="fp-controls">
+              <div class="timer-controls" style="justify-content:flex-start">
+                <button type="button" id="fp-live-btn" class="capsule-btn"></button>
+                <button type="button" id="fp-dl-btn" class="capsule-btn secondary" data-i18n="fp_dl"></button>
+              </div>
+              <div class="oracle-row">
+                <input type="text" id="fp-seed-in" class="field-input" inputmode="numeric" data-i18n-placeholder="fp_seed_ph">
+                <button type="button" id="fp-apply-btn" class="capsule-btn" data-i18n="fp_apply"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORBIT-KRAFTWERK & RAUMSTATION (#9) -->
+        <div class="tab-pane" id="tab-orbit" role="tabpanel">
+          <div class="sub-head">
+            <div class="sub-title" data-i18n="orb_title">ORBIT-KRAFTWERK</div>
+            <div class="controls-group">
+              <span class="modal-msg" id="orb-progress">0 / 90</span>
+              <span class="radar-badge" id="orb-energy">⚡ 0</span>
+            </div>
+          </div>
+          <div class="cosmic-canvas-wrap" style="margin-bottom:10px">
+            <canvas id="orb-canvas" width="760" height="290"></canvas>
+          </div>
+          <p class="mod-card-desc" style="margin-bottom:10px" data-i18n="orb_desc"></p>
+          <div class="shop-grid" id="orb-grid"></div>
+        </div>
       </section>
     </div>
 
@@ -739,25 +1292,31 @@
 
       <!-- BESUCHERZÄHLER (WIRD ERST NACH EINWILLIGUNG & ONLINE GELADEN) -->
       <div class="visitor-bar inactive" id="visitor-bar">
+        <span class="visitor-brand" data-i18n="vc_brand_label">FENNERTECH-BESUCHER</span>
+        <span class="visitor-pipe" aria-hidden="true">|</span>
         <span class="visitor-item online">
-          <span class="visitor-dot" aria-hidden="true"></span>
           <span data-i18n="vc_online">Online:</span>
           <span class="visitor-val BZonline">–</span>
         </span>
+        <span class="visitor-sep" aria-hidden="true">·</span>
         <span class="visitor-item">
           <span data-i18n="vc_today">Heute:</span>
           <span class="visitor-val BZheute">–</span>
         </span>
+        <span class="visitor-sep" aria-hidden="true">·</span>
         <span class="visitor-item">
           <span data-i18n="vc_yesterday">Gestern:</span>
           <span class="visitor-val BZgestern">–</span>
         </span>
+        <span class="visitor-sep" aria-hidden="true">·</span>
         <span class="visitor-item">
           <span data-i18n="vc_total">Gesamt:</span>
           <span class="visitor-val BZgesamt">–</span>
         </span>
+        <span class="visitor-sep" aria-hidden="true">·</span>
         <span class="visitor-item visitor-since">
-          (<span data-i18n="vc_since">seit</span> <span class="BZseit">–</span>)
+          <span data-i18n="vc_since">Seit:</span>
+          <span class="visitor-val BZseit">–</span>
         </span>
       </div>
     </footer>
@@ -813,6 +1372,70 @@
           <button id="apply-import" class="capsule-btn" type="button" data-i18n="transfer_import_btn"></button>
         </div>
       </div>
+
+      <div class="modal-section" style="margin-bottom:0;border-top:1px solid rgba(var(--green-rgb),0.14);padding-top:12px">
+        <div class="modal-label" data-i18n="backup_section_title">VOLL-BACKUP &amp; TEXT-ARCHIV (JSON / TXT)</div>
+        <div class="drawer-row">
+          <button id="backup-json-dl" class="capsule-btn secondary" type="button" data-i18n="backup_json_dl"></button>
+          <button id="backup-json-ul" class="capsule-btn secondary" type="button" data-i18n="backup_json_ul"></button>
+          <input type="file" id="backup-json-file" accept=".json,application/json" hidden>
+          <button id="backup-txt-dl" class="capsule-btn secondary" type="button" data-i18n="backup_txt_dl"></button>
+        </div>
+        <div class="modal-msg" id="backup-msg" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHRONOS WRAPPED (#26) -->
+  <div class="modal-backdrop" id="wrapped-modal" role="dialog" aria-modal="true" aria-labelledby="wrapped-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="wrapped-modal-title" data-i18n="wrapped_title">CHRONOS WRAPPED</div>
+        <button id="wrapped-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <div class="wrapped-grid" id="wrapped-grid"></div>
+      <div class="card-preview-wrap">
+        <canvas id="wrapped-canvas" width="1200" height="675"></canvas>
+      </div>
+      <div class="modal-row" style="margin-top:12px;justify-content:flex-end">
+        <button id="wrapped-dl" class="capsule-btn" type="button" data-i18n="wrapped_download"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TASTATURKÜRZEL (#29) -->
+  <div class="modal-backdrop" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="shortcuts-modal-title" data-i18n="sc_title">TASTATURKÜRZEL</div>
+        <button id="shortcuts-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="sc-row"><span class="sc-key">F</span><span data-i18n="sc_focus"></span></div>
+        <div class="sc-row"><span class="sc-key">M</span><span data-i18n="sc_mute"></span></div>
+        <div class="sc-row"><span class="sc-key">1–5</span><span data-i18n="sc_tabs"></span></div>
+        <div class="sc-row"><span class="sc-key">6</span><span data-i18n="sc_mod"></span></div>
+        <div class="sc-row"><span class="sc-key">C</span><span data-i18n="sc_cap"></span></div>
+        <div class="sc-row"><span class="sc-key">W</span><span data-i18n="sc_wrap"></span></div>
+        <div class="sc-row"><span class="sc-key">T</span><span data-i18n="sc_term"></span></div>
+        <div class="sc-row"><span class="sc-key">ESC</span><span data-i18n="sc_esc"></span></div>
+        <div class="sc-row"><span class="sc-key">?</span><span data-i18n="sc_help"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GEHEIM-TERMINAL (#5) -->
+  <div class="modal-backdrop" id="terminal-modal" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="term-modal-title" data-i18n="term_title">NEON CHRONOS TERMINAL</div>
+        <button id="term-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <div class="term-output" id="term-output" aria-live="polite"></div>
+      <form class="capsule-form" id="term-form" style="margin-top:10px;margin-bottom:0">
+        <input type="text" id="term-input" class="capsule-input" autocomplete="off" data-i18n-placeholder="term_ph">
+        <button type="submit" class="capsule-btn" data-i18n="term_run">AUSFÜHREN</button>
+      </form>
     </div>
   </div>
 
@@ -836,6 +1459,8 @@
   <!-- Klassische Script-Reihenfolge (100% file://-kompatibel ohne ES-Modul-CORS) -->
   <script src="js/lang-de.js"></script>
   <script src="js/lang-en.js"></script>
+  <script src="js/lang-extra.js"></script>
+  <script src="js/lang-cosmic.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/formatters.js"></script>
@@ -846,6 +1471,9 @@
   <script src="js/features.js"></script>
   <script src="js/modules-tools.js"></script>
   <script src="js/modules-world.js"></script>
+  <script src="js/modules-games.js"></script>
+  <script src="js/modules-plus.js"></script>
+  <script src="js/modules-cosmic.js"></script>
   <script src="js/card.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
