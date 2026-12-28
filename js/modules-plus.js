@@ -211,7 +211,8 @@
       return;
     }
 
-    const birthMs = new Date(val + "T00:00:00").getTime();
+    const parsedIso = val.includes("T") ? val : (val + "T00:00:00");
+    const birthMs = new Date(parsedIso).getTime();
     if (!Number.isFinite(birthMs) || birthMs > Date.now()) {
       box.style.display = "none";
       if (promptEl) promptEl.style.display = "";
@@ -228,6 +229,7 @@
     const nextGigaNum = (Math.floor(ageSec / 1000000000) + 1) * 1000000000;
     const gigaMs = birthMs + nextGigaNum * 1000;
     const gigaRem = BigInt(Math.max(0, Math.floor((gigaMs - Date.now()) / 1000)));
+    const isEn = NC.i18n && NC.i18n.getLang() === "en";
 
     // Nächste 100-Millionen-Marke
     const next100 = (Math.floor(ageSec / 100000000) + 1) * 100000000;
@@ -236,7 +238,7 @@
     document.getElementById("life-sec-val").textContent = formatNumber(ageSec);
     document.getElementById("life-days-val").textContent = formatNumber(daysLived);
     document.getElementById("life-giga-val").textContent =
-      `${formatNumber(nextGigaNum / 1e9)} Mrd. · ${formatDateTime(gigaMs).split(",")[0]} (${formatDurationCompact(gigaRem)})`;
+      `${formatNumber(nextGigaNum / 1e9)} ${isEn ? "B" : "Mrd."} · ${formatDateTime(gigaMs).split(",")[0]} (${formatDurationCompact(gigaRem)})`;
     document.getElementById("life-100m-val").textContent =
       `${formatNumber(next100)} s · ${formatDateTime(next100Ms).split(",")[0]}`;
   }
@@ -587,11 +589,13 @@
   function bindEvents() {
     const birthInp = document.getElementById("life-birth-input");
     if (birthInp) {
-      birthInp.addEventListener("change", () => {
+      const onBirth = () => {
         NC.state.meta.birthDate = birthInp.value;
         NC.storage.save();
         updateLifeSeconds();
-      });
+      };
+      birthInp.addEventListener("input", onBirth);
+      birthInp.addEventListener("change", onBirth);
     }
 
     const cdForm = document.getElementById("cd-form");
