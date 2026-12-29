@@ -4504,11 +4504,116 @@ select.field-input optgroup {
   margin-bottom: 12px;
 }
 
+.rpg-mobile-nav {
+  display: none;
+}
+
 @media (max-width: 780px) {
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: 6px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .modal {
+    max-height: calc(100vh - 12px);
+    max-height: calc((100dvh - 12px) / var(--font-scale, 1));
+    border-radius: 14px;
+    padding: 0 12px 14px;
+    overflow-x: hidden;
+  }
+  .modal > .modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    margin: 0 -12px 10px;
+    padding: 10px 12px;
+    background: var(--panel-grad-1);
+    border-bottom: 1px solid rgba(var(--green-rgb), .32);
+    gap: 8px;
+  }
+  .modal > .modal-head .banner-close {
+    min-width: 38px;
+    min-height: 38px;
+    font-size: 20px;
+    flex: 0 0 auto;
+    border-color: rgba(255, 118, 130, .58);
+    background: rgba(255, 118, 130, .14);
+    color: #ffc2c8;
+  }
   .modal.modal-wide.rpg-modal-box {
-    width: 96vw;
-    max-width: 96vw;
-    padding: 14px;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 10px 14px;
+  }
+  .modal.modal-wide.rpg-modal-box > .modal-head {
+    margin: 0 -10px 10px;
+    padding: 9px 10px;
+  }
+  .rpg-modal-box .modal-title {
+    font-size: 13px;
+    letter-spacing: 1.2px;
+  }
+  .rpg-modal-box > .modal-head .mod-card-desc {
+    display: none;
+  }
+  .rpg-player-banner {
+    padding: 9px 10px;
+    gap: 8px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+  }
+  .rpg-banner-left {
+    flex: 1 1 100%;
+    gap: 9px;
+  }
+  .rpg-lvl-badge {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .rpg-xp-top {
+    font-size: 11.5px;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .rpg-currencies {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .rpg-cur-pill {
+    padding: 6px 4px;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .rpg-cur-pill small {
+    display: none;
+  }
+  .rpg-tabs-bar {
+    display: none;
+  }
+  .rpg-mobile-nav {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .rpg-mobile-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 10px;
+  }
+  .rpg-mobile-qbtn {
+    flex: 0 0 auto;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    white-space: nowrap;
   }
   .rpg-choice-grid,
   .rpg-skill-branches {
@@ -5074,13 +5179,33 @@ body.classic-mode .rpg-comet-orb {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
+  .rpg-st-kpi {
+    padding: 9px 10px;
+  }
   .rpg-st-kpi strong {
     font-size: 15.5px;
+  }
+  .rpg-st-jumps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .rpg-st-jumps .filter-chip {
+    font-size: 10.5px;
+    padding: 6px 8px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .rpg-st-sec-head {
+    padding: 8px 11px;
+    font-size: 11px;
+    letter-spacing: 1px;
   }
   .rpg-st-row {
     grid-template-columns: 1fr;
     gap: 4px;
-    padding: 10px 12px;
+    padding: 9px 11px;
   }
   .rpg-st-lbl {
     font-size: 12.5px;
