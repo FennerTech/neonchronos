@@ -130,6 +130,15 @@
           r.towerFloor = floor + 1;
         }
         NC.rpg.addRewards({ xp, essence: ess, stars: st, seasonXp: isGuardian ? 50 : 20, boosters });
+        if (floor === 100 && r.towerFloor > 100) {
+          NC.rpg.addRewards({ xp: 500, stars: 75, boosters: 3, silent: true });
+          NC.rpg.triggerTriumph("tower_100", {
+            icon: "🗼",
+            titleKey: "triumph_tower_100_t",
+            descKey: "triumph_tower_100_d",
+            rewardKey: "triumph_tower_100_r"
+          });
+        }
         msg = tr("rpg_tw_win", { n: floor, xp, ess, st });
       } else {
         msg = tr("rpg_tw_fail", { n: floor });
@@ -315,6 +324,15 @@
             activeBoss = null;
             if (NC.ui && NC.ui.showToast) {
               NC.ui.showToast({ icon: b.icon, kicker: tr("rpg_bs_defeated"), title: tr("rpg_bs_win", { name: tr(b.nameKey), xp: b.xp, ess: b.ess, st: b.st }), gold: true });
+            }
+            if (Object.keys(r.bossDefeated).length >= BOSSES.length) {
+              NC.rpg.addRewards({ xp: 350, stars: 50, boosters: 2, silent: true });
+              NC.rpg.triggerTriumph("boss_4", {
+                icon: "⚡",
+                titleKey: "triumph_boss_4_t",
+                descKey: "triumph_boss_4_d",
+                rewardKey: "triumph_boss_4_r"
+              });
             }
             NC.rpgHub.renderHub();
           } else {
@@ -550,6 +568,16 @@
     }
     if (node.id === "cos_aura") {
       r.trophies["skill_master_aura"] = Date.now();
+    }
+    if (Object.keys(r.skills).length >= 9) {
+      r.trophies.skills_all_9 = Date.now();
+      NC.rpg.addRewards({ xp: 300, stars: 30, silent: true });
+      NC.rpg.triggerTriumph("skills_9", {
+        icon: "🌳",
+        titleKey: "triumph_skills_9_t",
+        descKey: "triumph_skills_9_d",
+        rewardKey: "triumph_skills_9_r"
+      });
     }
     NC.storage.save();
     return true;

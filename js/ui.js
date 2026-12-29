@@ -1185,8 +1185,8 @@
     document.body.classList.toggle("classic-mode", !isGaming);
     const modeBtn = document.getElementById("mode-toggle");
     const modeLbl = document.getElementById("mode-label");
-    if (modeBtn) modeBtn.classList.toggle("active", isGaming);
-    if (modeLbl) modeLbl.textContent = isGaming ? tr("btn_mode_gaming") : tr("btn_mode_classic");
+    if (modeBtn) modeBtn.classList.toggle("active", !isGaming);
+    if (modeLbl) modeLbl.textContent = isGaming ? tr("btn_mode_classic") : tr("btn_mode_gaming");
     if (!isGaming) {
       const orb = document.getElementById("anomaly-orb");
       if (orb) orb.classList.remove("visible");
@@ -1198,7 +1198,10 @@
   function applyLanguageUI() {
     if (NC.i18n) NC.i18n.applyToDOM(document);
     const lang = NC.i18n ? NC.i18n.getLang() : "de";
-    dom.langLabel.textContent = lang === "de" ? "🌐 EN" : "🌐 DE";
+    const langBtnText = lang === "de" ? "🌐 EN" : "🌐 DE";
+    dom.langLabel.textContent = langBtnText;
+    const mobileLangLbl = document.getElementById("mobile-lang-label");
+    if (mobileLangLbl) mobileLangLbl.textContent = langBtnText;
     applyGamingModeUI();
     updateModuleToolbarUI();
     renderVersionBadge();
@@ -2315,6 +2318,7 @@
       { k: tr("wrapped_stat_sec"), v: formatNumber(count) },
       { k: tr("wrapped_stat_stars"), v: `★ ${formatNumber(meta.challenges.stars || 0)}` },
       { k: tr("wrapped_stat_relics"), v: `${Object.keys(meta.relics || {}).length} / ${ANOMALY_RELICS.length}` },
+      ...(meta.rpg && meta.rpg.aeon && meta.rpg.aeon.unlocked ? [{ k: tr("rpg_ov_aeon_t"), v: `${Object.keys(meta.rpg.aeon.found || {}).length} / 100` }] : []),
       { k: tr("wrapped_stat_pomo"), v: formatNumber(meta.pomodoro.totalCompleted || 0) },
       { k: tr("wrapped_stat_sniper"), v: `${gs.sniperBestCombo || 0}×` },
       { k: tr("wrapped_stat_reflex"), v: gs.reflexBestMs !== null && gs.reflexBestMs !== undefined ? `${gs.reflexBestMs} ms` : "–" }

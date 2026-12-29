@@ -839,6 +839,39 @@
       });
     }
 
+    // Smartphone-Menü (klappt auf <= 640px die Steuerleiste ein/aus; Desktop 100 % unverändert)
+    const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+    const headerControlsEl = document.getElementById("header-controls");
+    const mobileRpgBtn = document.getElementById("mobile-rpg-btn");
+    const mobileLangBtn = document.getElementById("mobile-lang-btn");
+    const closeMobileMenu = () => {
+      if (headerControlsEl) headerControlsEl.classList.remove("mobile-open");
+      if (mobileMenuToggle) {
+        mobileMenuToggle.classList.remove("open");
+        mobileMenuToggle.setAttribute("aria-expanded", "false");
+      }
+    };
+    if (mobileMenuToggle && headerControlsEl) {
+      mobileMenuToggle.addEventListener("click", () => {
+        const isOpen = headerControlsEl.classList.toggle("mobile-open");
+        mobileMenuToggle.classList.toggle("open", isOpen);
+        mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+    if (mobileRpgBtn && NC.rpgHub) {
+      mobileRpgBtn.addEventListener("click", () => {
+        closeMobileMenu();
+        NC.rpgHub.openHub("overview");
+      });
+    }
+    if (mobileLangBtn && dom.langToggle) {
+      mobileLangBtn.addEventListener("click", () => dom.langToggle.click());
+    }
+    ["card-open", "header-wrapped-open", "term-open", "guide-open", "shortcuts-open", "focus-toggle", "rpg-open", "mode-toggle"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", closeMobileMenu);
+    });
+
     // Chronos RPG & Spielstand-Hub (Paket A–C)
     const rpgOpenBtn = document.getElementById("rpg-open");
     const rpgCloseBtn = document.getElementById("rpg-close");
@@ -855,10 +888,31 @@
       });
     }
 
+    // Imposantes Triumph-Feier-Modal (nur für große Haupt-Aufgaben!)
+    const triumphModalEl = document.getElementById("triumph-modal");
+    const triumphCloseBtn = document.getElementById("triumph-close");
+    const triumphOkBtn = document.getElementById("triumph-ok-btn");
+    const triumphHubBtn = document.getElementById("triumph-hub-btn");
+    const closeTriumph = () => { if (triumphModalEl) triumphModalEl.classList.remove("open"); };
+    if (triumphCloseBtn) triumphCloseBtn.addEventListener("click", closeTriumph);
+    if (triumphOkBtn) triumphOkBtn.addEventListener("click", closeTriumph);
+    if (triumphHubBtn) {
+      triumphHubBtn.addEventListener("click", () => {
+        closeTriumph();
+        if (NC.rpgHub && state.meta.gamingMode) NC.rpgHub.openHub("hall");
+      });
+    }
+    if (triumphModalEl) {
+      triumphModalEl.addEventListener("click", (e) => {
+        if (e.target === triumphModalEl) closeTriumph();
+      });
+    }
+
     // Globale Tastaturkürzel (#29)
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) NC.rpgHub.closeHub();
+        if (triumphModalEl && triumphModalEl.classList.contains("open")) closeTriumph();
+        else if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) NC.rpgHub.closeHub();
         else if (dom.changelogModal && dom.changelogModal.classList.contains("open")) ui.closeChangelogModal();
         else if (dom.guideModal && dom.guideModal.classList.contains("open")) ui.closeGuideModal();
         else if (dom.transferModal.classList.contains("open")) dom.transferModal.classList.remove("open");
@@ -1020,6 +1074,9 @@
     ui.applyLanguageUI();
     ui.applyGamingModeUI();
     ui.renderVersionBadge();
+    if (state.meta.gamingMode && NC.rpg && NC.rpg.checkAeonUnlock) {
+      setTimeout(() => NC.rpg.checkAeonUnlock(true), 600);
+    }
     syncVisitorCounter();
     storage.save();
 

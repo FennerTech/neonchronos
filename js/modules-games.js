@@ -23,6 +23,8 @@
   // ====================
   let anomalyTimer = null;
   let anomalyHideTimer = null;
+  let anomalySpawnedAt = 0;
+  let anomalyRarity = "base"; // "base" (<12 Relikte) | "common" | "rare" | "legendary" (Äonen-Archiv!)
   let nextAnomalyAt = Date.now() + 75000 + Math.random() * 65000;
 
   function spawnAnomaly() {
@@ -31,34 +33,84 @@
     if (!orb || document.hidden || document.body.classList.contains("focus-mode")) return;
     if (orb.classList.contains("visible")) return;
 
+    const relicsCount = Object.keys(NC.state.meta.relics || {}).length;
+    const inAeonPhase = relicsCount >= ANOMALY_RELICS.length;
+
+    orb.classList.remove("orb-common", "orb-rare", "orb-legendary");
+    let visibleMs = 15000;
+
+    if (inAeonPhase) {
+      const roll = Math.random();
+      if (roll < 0.01) {
+        anomalyRarity = "legendary";
+        visibleMs = 6000;
+        orb.classList.add("orb-legendary");
+        orb.textContent = tr("aeon_orb_legendary");
+      } else if (roll < 0.19) {
+        anomalyRarity = "rare";
+        visibleMs = 9000;
+        orb.classList.add("orb-rare");
+        orb.textContent = tr("aeon_orb_rare");
+      } else {
+        anomalyRarity = "common";
+        visibleMs = 14000;
+        orb.classList.add("orb-common");
+        orb.textContent = tr("aeon_orb_common");
+      }
+    } else {
+      anomalyRarity = "base";
+      orb.textContent = tr("anomaly_orb_text");
+    }
+
     const topPct = 18 + Math.random() * 58;
     const onLeft = Math.random() < 0.5;
     orb.style.top = topPct + "%";
     orb.style.left = onLeft ? "18px" : "";
     orb.style.right = onLeft ? "" : "18px";
-    orb.textContent = tr("anomaly_orb_text");
+    anomalySpawnedAt = Date.now();
     orb.classList.add("visible");
 
     clearTimeout(anomalyHideTimer);
     anomalyHideTimer = setTimeout(() => {
       orb.classList.remove("visible");
-      nextAnomalyAt = Date.now() + 110000 + Math.random() * 90000;
-    }, 15000);
+      // Phase I (<12 Relikte): ~2–3,5 Min. · Phase II (100-Äonen-Archiv): 20–30 Min. (1–1,5 Jahre Langzeit-Ziel!)
+      nextAnomalyAt = Date.now() + (inAeonPhase ? (1200000 + Math.random() * 600000) : (115000 + Math.random() * 95000));
+    }, visibleMs);
   }
 
   function catchAnomaly() {
     const orb = document.getElementById("anomaly-orb");
     if (orb) orb.classList.remove("visible");
     clearTimeout(anomalyHideTimer);
-    nextAnomalyAt = Date.now() + 120000 + Math.random() * 100000;
-
+    const reactionMs = anomalySpawnedAt ? Math.max(50, Date.now() - anomalySpawnedAt) : null;
     const relics = NC.state.meta.relics;
     const missing = ANOMALY_RELICS.filter(r => !relics[r.id]);
-    const isNewRelic = missing.length > 0;
-    const pick = isNewRelic
-      ? missing[Math.floor(Math.random() * missing.length)]
-      : ANOMALY_RELICS[Math.floor(Math.random() * ANOMALY_RELICS.length)];
+    const inAeonAfter = missing.length <= 1;
+    nextAnomalyAt = Date.now() + (inAeonAfter ? (1200000 + Math.random() * 600000) : (125000 + Math.random() * 105000));
 
+    // Phase II: 100-Äonen-Archiv (sobald alle 12 Basis-Relikte voll sind!)
+    if (missing.length === 0 && NC.rpg && NC.rpg.catchAeonOrb) {
+      const rar = anomalyRarity === "base" ? "common" : anomalyRarity;
+      const res = NC.rpg.catchAeonOrb(rar, reactionMs);
+      if (NC.effects) NC.effects.triggerBurst({ gold: rar === "legendary", amount: rar === "legendary" ? 65 : 42 });
+      if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
+      if (NC.ui && NC.ui.showToast) {
+        const secStr = reactionMs ? (reactionMs / 1000).toFixed(2) : "–";
+        const rIcon = rar === "legendary" ? "🟡" : (rar === "rare" ? "🔵" : "🟢");
+        NC.ui.showToast({
+          icon: rIcon,
+          kicker: tr("aeon_caught_k", { rarity: tr("aeon_r_" + rar) }),
+          title: `${tr("aeon_ep_" + res.epoch)} · #${res.totalFound}/100`,
+          desc: tr(res.isNew ? "aeon_caught_new" : "aeon_caught_dup", { n: res.totalFound, sec: secStr, xp: res.xp, ess: res.ess, st: res.st }),
+          gold: rar === "legendary"
+        });
+      }
+      const rpgModal = document.getElementById("rpg-modal");
+      if (rpgModal && rpgModal.classList.contains("open") && NC.rpgHub) NC.rpgHub.renderHub();
+      return;
+    }
+
+    const pick = missing[Math.floor(Math.random() * missing.length)];
     relics[pick.id] = Date.now();
     addStars(5);
     if (NC.rpg) NC.rpg.addRewards({ xp: 15, essence: 10, seasonXp: 15, silent: true });
@@ -71,11 +123,13 @@
         icon: pick.icon,
         kicker: tr("anomaly_caught_k"),
         title: tr("relic_" + pick.id),
-        desc: isNewRelic ? tr("rpg_anom_new_d", { pct }) : tr("rpg_anom_dup_d", { pct }),
+        desc: tr("rpg_anom_new_d", { pct }),
         gold: true
       });
       NC.ui.renderRelics();
     }
+    // Wenn dies das 12. Basis-Relikt war -> Imposante Triumph-Feier & Phase II freischalten!
+    if (NC.rpg && NC.rpg.checkAeonUnlock) NC.rpg.checkAeonUnlock(true);
     NC.storage.save();
   }
 

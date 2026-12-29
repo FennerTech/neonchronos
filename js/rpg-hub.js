@@ -46,6 +46,7 @@
   function getAllTabs() {
     const core = [
       { id: "overview",  labelKey: "rpg_tab_overview",  render: renderOverview },
+      { id: "stats",     labelKey: "rpg_tab_stats",     render: renderStats },
       { id: "explorer",  labelKey: "rpg_tab_explorer",  render: renderExplorer },
       { id: "caltour",   labelKey: "rpg_tab_caltour",   render: renderCalendarTour },
       { id: "companion", labelKey: "rpg_tab_companion", render: renderCompanion },
@@ -175,6 +176,7 @@
         cards: [
           { icon: "🃏", title: tr("rpg_ov_cards_t"), sub: extraIds.has("cards") ? tr("rpg_ov_cards_s", { n: Object.keys(r.cards).length, b: r.boosters }) : tr("rpg_coming_c"), pct: (Object.keys(r.cards).length / 60) * 100, target: extraIds.has("cards") ? "cards" : null, ready: extraIds.has("cards") },
           { icon: "🕵️", title: tr("rpg_ov_mystery_t"), sub: extraIds.has("mystery") ? tr("rpg_ov_mystery_s", { n: Object.keys(r.mysterySolved).length }) : tr("rpg_coming_c"), pct: (Object.keys(r.mysterySolved).length / 12) * 100, target: extraIds.has("mystery") ? "mystery" : null, ready: extraIds.has("mystery") },
+          { icon: "✨", title: tr("rpg_ov_aeon_t"), sub: (r.aeon && r.aeon.unlocked) ? `${tr("rpg_ov_aeon_s", { n: Object.keys(r.aeon.found || {}).length, ep: Object.keys(r.aeon.epochsDone || {}).length })} · ${tr("rpg_st_open_lbl", { n: Math.max(0, 100 - Object.keys(r.aeon.found || {}).length) })}` : tr("rpg_ov_aeon_locked"), pct: (r.aeon && r.aeon.unlocked) ? Object.keys(r.aeon.found || {}).length : 0, target: extraIds.has("hall") ? "hall" : null, ready: extraIds.has("hall") },
           { icon: "☄️", title: tr("rpg_ov_comets_t"), sub: extraIds.has("hall") ? tr("rpg_ov_comets_s", { n: r.cometsCaught }) : tr("rpg_coming_c"), pct: Math.min(100, r.cometsCaught * 5), target: extraIds.has("hall") ? "hall" : null, ready: extraIds.has("hall") },
           { icon: "🏆", title: tr("rpg_ov_hall_t"), sub: extraIds.has("hall") ? `${tr("rpg_ov_hall_s", { n: Object.keys(r.trophies).length })} · 🔮 ${relicsCount}/12` : tr("rpg_coming_c"), pct: Math.min(100, (Object.keys(r.trophies).length + relicsCount) * 4), target: extraIds.has("hall") ? "hall" : null, ready: extraIds.has("hall") }
         ]
@@ -229,6 +231,175 @@
 
     table.appendChild(tbody);
     host.appendChild(table);
+  }
+
+  // ====================
+  // TAB 2: AUSFÜHRLICHE GAMING-STATISTIK (DESKTOP & MOBIL OPTIMIERT!)
+  // ====================
+  function renderStats(host) {
+    const r = NC.rpg.ensureData();
+    const meta = NC.state.meta || {};
+    const totalMods = NC.config.MODULES.length;
+    const discCount = Object.keys(r.discovered || {}).length;
+    const crownCount = Object.keys(r.catCrowns || {}).length;
+    const calAllIds = NC.rpg.CALENDAR_STAGES.flatMap(s => s.ids);
+    const calDone = calAllIds.filter(id => r.discovered[id]).length;
+    const calStamps = Object.keys(r.calStamps || {}).length;
+
+    const relicsTotal = (NC.config.ANOMALY_RELICS && NC.config.ANOMALY_RELICS.length) || 12;
+    const relicsDone = Object.keys(meta.relics || {}).length;
+
+    const aeonFound = (r.aeon && r.aeon.found) || {};
+    const aeonTotal = Object.keys(aeonFound).length;
+    let aeonReg = 0, aeonLeg = 0;
+    for (const id of Object.keys(aeonFound)) {
+      if (id.endsWith("_10")) aeonLeg++;
+      else aeonReg++;
+    }
+    const aeonEpDone = Object.keys((r.aeon && r.aeon.epochsDone) || {}).length;
+    const aeonStats = (r.aeon && r.aeon.stats) || {};
+    const fastStr = aeonStats.fastestMs ? `${(aeonStats.fastestMs / 1000).toFixed(2)} s` : "–";
+
+    const towerCleared = Math.min(100, Math.max(0, (r.towerFloor || 1) - 1));
+    const bossesDone = Object.keys(r.bossDefeated || {}).length;
+    const skillsDone = Object.keys(r.skills || {}).length;
+    const mystDone = Object.keys(r.mysterySolved || {}).length;
+    const seaTier = NC.rpg.getSeasonTier();
+    const petEvo = NC.rpg.getPetEvolution();
+    const cardsList = (NC.rpgVault && NC.rpgVault.CARDS) || [];
+    const cardsOwned = Object.keys(r.cards || {}).length;
+    const cardByR = { common: 0, rare: 0, epic: 0, legendary: 0 };
+    for (const c of cardsList) { if (r.cards && r.cards[c.id]) cardByR[c.rarity]++; }
+
+    const medCounts = { platinum: 0, gold: 0, silver: 0, bronze: 0 };
+    Object.values(r.dailyMedals || {}).forEach(m => { if (m && medCounts[m.medal] !== undefined) medCounts[m.medal]++; });
+    const medTotal = medCounts.platinum + medCounts.gold + medCounts.silver + medCounts.bronze;
+
+    const gs = meta.gameStats || {};
+    const achTotal = (NC.config.ACHIEVEMENTS && NC.config.ACHIEVEMENTS.length) || 13;
+    const achDone = Object.keys(meta.achievements || {}).length;
+    const xpBonusPct = Math.round(((r.skills && r.skills.exp_xp ? 1.2 : 1) * (1 + NC.rpg.getRelicXpBonusPct() / 100) - 1) * 100);
+    const essBonusPct = Math.round(((r.skills && r.skills.exp_ess ? 1.25 : 1) * (1 + NC.rpg.getAeonEssenceBonusPct() / 100) - 1) * 100);
+    const seaBonusPct = r.skills && r.skills.cos_sea ? 30 : 0;
+
+    // Gesamt-Fortschritt über alle 9 Haupt-Meilenstein-Skalen
+    const overallPct = (
+      (relicsDone / relicsTotal) +
+      (aeonTotal / 100) +
+      (discCount / totalMods) +
+      (calDone / 64) +
+      (towerCleared / 100) +
+      (bossesDone / 4) +
+      (skillsDone / 9) +
+      (cardsOwned / 60) +
+      (mystDone / 12)
+    ) / 9 * 100;
+
+    const fmtPair = (done, tot) => {
+      const left = Math.max(0, tot - done);
+      return {
+        val: `${done} / ${tot}`,
+        rem: left === 0 ? tr("rpg_st_done_lbl") : tr("rpg_st_open_lbl", { n: left }),
+        pct: tot > 0 ? Math.min(100, (done / tot) * 100) : 0
+      };
+    };
+
+    const sections = [
+      {
+        id: "st-hunt",
+        title: tr("rpg_st_sec_hunt"),
+        rows: [
+          { lbl: tr("rpg_st_r_relics"), ...fmtPair(relicsDone, relicsTotal) },
+          { lbl: tr("rpg_st_r_aeon_all"), ...fmtPair(aeonTotal, 100) },
+          { lbl: tr("rpg_st_r_aeon_reg"), ...fmtPair(aeonReg, 90) },
+          { lbl: tr("rpg_st_r_aeon_leg"), ...fmtPair(aeonLeg, 10) },
+          { lbl: tr("rpg_st_r_aeon_ep"), ...fmtPair(aeonEpDone, 10) },
+          { lbl: tr("rpg_st_r_aeon_catches"), val: `${aeonStats.totalCaught || 0}`, rem: `🟢 ${aeonStats.commonCaught || 0} · 🔵 ${aeonStats.rareCaught || 0} · 🟡 ${aeonStats.legendaryCaught || 0}`, pct: null },
+          { lbl: tr("rpg_st_r_aeon_fast"), val: fastStr, rem: "", pct: null },
+          { lbl: tr("rpg_st_r_comets"), val: `${r.cometsCaught || 0}`, rem: "", pct: null }
+        ]
+      },
+      {
+        id: "st-exp",
+        title: tr("rpg_st_sec_exp"),
+        rows: [
+          { lbl: tr("rpg_st_r_mods"), ...fmtPair(discCount, totalMods) },
+          { lbl: tr("rpg_st_r_crowns"), ...fmtPair(crownCount, 13) },
+          { lbl: tr("rpg_st_r_cals"), ...fmtPair(calDone, 64) },
+          { lbl: tr("rpg_st_r_stamps"), ...fmtPair(calStamps, 6) },
+          { lbl: tr("rpg_st_r_myst"), ...fmtPair(mystDone, 12) }
+        ]
+      },
+      {
+        id: "st-act",
+        title: tr("rpg_st_sec_act"),
+        rows: [
+          { lbl: tr("rpg_st_r_tower"), ...fmtPair(towerCleared, 100) },
+          { lbl: tr("rpg_st_r_boss"), ...fmtPair(bossesDone, 4) },
+          { lbl: tr("rpg_st_r_daily"), val: `${medTotal}`, rem: `💎 ${medCounts.platinum} · 🥇 ${medCounts.gold} · 🥈 ${medCounts.silver} · 🥉 ${medCounts.bronze}`, pct: null },
+          { lbl: tr("rpg_st_r_skills"), ...fmtPair(skillsDone, 9) },
+          { lbl: tr("rpg_st_r_minigames"), val: `×${gs.sniperBestCombo || 0} · ${gs.reflexBestMs ? gs.reflexBestMs + "ms" : "–"} · ${gs.quizBest || 0}`, rem: "", pct: null }
+        ]
+      },
+      {
+        id: "st-col",
+        title: tr("rpg_st_sec_col"),
+        rows: [
+          { lbl: tr("rpg_st_r_cards"), ...fmtPair(cardsOwned, 60) },
+          { lbl: tr("rpg_st_r_cards_br"), val: `${cardByR.common}/30 · ${cardByR.rare}/18 · ${cardByR.epic}/8 · ${cardByR.legendary}/4`, rem: "", pct: null },
+          { lbl: tr("rpg_st_r_season"), ...fmtPair(seaTier, 20) },
+          { lbl: tr("rpg_st_r_pet"), ...fmtPair(petEvo.stage, 5) },
+          { lbl: tr("rpg_st_r_trophies"), val: `🏆 ${Object.keys(r.trophies || {}).length} · ★ ${achDone}/${achTotal}`, rem: "", pct: null },
+          { lbl: tr("rpg_st_r_bonuses"), val: `+${xpBonusPct} % XP · +${essBonusPct} % ⚡ · +${seaBonusPct} % 🗓️`, rem: "", pct: null }
+        ]
+      }
+    ];
+
+    host.innerHTML = `
+      <div class="sub-head">
+        <div class="sub-title">${tr("rpg_st_title")}</div>
+        <span class="radar-badge">${tr("rpg_st_total_prog")}: ${overallPct.toFixed(1)} %</span>
+      </div>
+      <p class="mod-card-desc" style="margin-bottom:10px">${tr("rpg_st_desc")}</p>
+      <div class="rpg-st-kpis">
+        <div class="rpg-st-kpi"><span>✨ ${tr("rpg_ov_aeon_t")}</span><strong>${aeonTotal} / 100</strong><small>${aeonTotal >= 100 ? tr("rpg_st_done_lbl") : tr("rpg_st_open_lbl", { n: 100 - aeonTotal })}</small></div>
+        <div class="rpg-st-kpi"><span>🧭 ${tr("rpg_st_r_mods")}</span><strong>${discCount} / ${totalMods}</strong><small>${discCount >= totalMods ? tr("rpg_st_done_lbl") : tr("rpg_st_open_lbl", { n: totalMods - discCount })}</small></div>
+        <div class="rpg-st-kpi"><span>🃏 ${tr("rpg_ov_cards_t")}</span><strong>${cardsOwned} / 60</strong><small>${cardsOwned >= 60 ? tr("rpg_st_done_lbl") : tr("rpg_st_open_lbl", { n: 60 - cardsOwned })}</small></div>
+        <div class="rpg-st-kpi"><span>🗼 ${tr("rpg_ov_tower_t")}</span><strong>${towerCleared} / 100</strong><small>${towerCleared >= 100 ? tr("rpg_st_done_lbl") : tr("rpg_st_open_lbl", { n: 100 - towerCleared })}</small></div>
+      </div>
+      <div class="rpg-st-jumps" id="rpg-st-jumps"></div>
+      <div class="rpg-st-sections" id="rpg-st-sections"></div>
+    `;
+
+    const jumps = host.querySelector("#rpg-st-jumps");
+    const secWrap = host.querySelector("#rpg-st-sections");
+
+    for (const sec of sections) {
+      const jBtn = document.createElement("button");
+      jBtn.type = "button";
+      jBtn.className = "filter-chip";
+      jBtn.textContent = sec.title;
+      jBtn.addEventListener("click", () => {
+        const target = host.querySelector("#" + sec.id);
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      jumps.appendChild(jBtn);
+
+      const box = document.createElement("div");
+      box.className = "rpg-st-sec";
+      box.id = sec.id;
+      box.innerHTML = `<div class="rpg-st-sec-head">${sec.title}</div><div class="rpg-st-rows">${sec.rows.map(row => `
+        <div class="rpg-st-row">
+          <div class="rpg-st-lbl">${row.lbl}</div>
+          <div class="rpg-st-vals">
+            <strong class="rpg-st-val">${row.val}</strong>
+            ${row.rem ? `<span class="rpg-st-rem ${row.pct === 100 ? "done" : ""}">${row.rem}</span>` : ""}
+          </div>
+          ${row.pct !== null ? `<div class="rpg-st-bar"><div class="year-bar-wrap" style="height:6px"><div class="year-bar-fill" style="width:${row.pct.toFixed(1)}%"></div></div></div>` : `<div class="rpg-st-bar"></div>`}
+        </div>
+      `).join("")}</div>`;
+      secWrap.appendChild(box);
+    }
   }
 
   // ====================

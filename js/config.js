@@ -5,12 +5,30 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.06",
+    APP_VERSION: "1.07",
     CHANGELOG: [
+      {
+        version: "1.07",
+        date: "2026-12-29",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Das 100-Äonen-Archiv (Phase II ab 12/12 Basis-Relikten): Langzeit-Fangjagd über ~1–1,5 Jahre (alle 20–30 Min.) mit 100 kosmischen Fragmenten in 10 Epochen (🟢 Äonen-Splitter 81 %, 🔵 Phasen-Kristalle 18 % & 🟡 Legendäre Singularitäts-Kerne 1 % für die 10 Meister-Artefakte).",
+            "Imposante Groß-Triumph-Feiern beim Abschließen der 11 großen Haupt-Aufgaben (u. a. 12/12 Relikte, 100/100 Äonen-Archiv, 200/200 Module, 64/64 Kalender, Turm-Etage 100, 60/60 Karten).",
+            "Neuer Tab 📊 STATISTIK im 🎮 SPIELSTAND mit Gesamt-Fortschritt, 4 KPI-Karten, 4 Bereichen (2-spaltig am Desktop, mobil ohne Quetschen) und klarer „gefangen / noch offen“-Anzeige.",
+            "Volle Desktop-Breite im Game-Hub, anklickbare Relikt-Vitrine mit Funddatum & XP-Bonus-Anzeige, Umschalter für Gaming- & Klassik-Modus, Desktop-Tooltips sowie kompaktes Smartphone-Klappmenü (☰ MENÜ)."
+          ],
+          en: [
+            "The 100-Aeon Archive (Phase II unlocked at 12/12 Core Relics): ~1–1.5 year long-term hunt (every 20–30 min) for 100 cosmic fragments across 10 epochs (🟢 Aeon Shards 81%, 🔵 Phase Crystals 18% & 🟡 Legendary Singularity Cores 1% for the 10 Master Artifacts).",
+            "Grand Triumph celebration banners whenever one of the 11 major goals is completed (12/12 Relics, 100/100 Aeon Archive, 200/200 Modules, 64/64 Calendars, Tower Floor 100, 60/60 Cards, etc.).",
+            "New 📊 STATISTICS tab inside 🎮 GAME HUB with overall progress %, 4 KPI cards, 4 sections (2-column desktop layout, crisp mobile layout) showing both caught and remaining counts.",
+            "Full desktop width for the Game Hub, clickable Relic Showcase with catch dates & XP bonus badges, Gaming vs. Classic Mode toggle, desktop-only tooltips, and collapsible mobile menu (☰ MENU)."
+          ]
+        }
+      },
       {
         version: "1.06",
         date: "2026-12-29",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Großes Chronos RPG & zentrales 🎮 SPIELSTAND-Cockpit (Taste G) – 100 % Einzelspieler bei völlig unmanipulierbarem Sekundenzähler!",

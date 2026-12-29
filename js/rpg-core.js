@@ -80,6 +80,13 @@
     return { tier, needXp, type: "stars", amount: 3 + Math.floor(tier / 4) };
   });
 
+  // 10 Epochen × 10 Fragmente = 100-Äonen-Archiv (freigeschaltet ab 12/12 Basis-Relikten)
+  const AEON_EPOCHS = Array.from({ length: 10 }, (_, i) => ({
+    num: i + 1,
+    key: "aeon_ep_" + (i + 1),
+    ids: Array.from({ length: 10 }, (_, j) => `e${i + 1}_${String(j + 1).padStart(2, "0")}`)
+  }));
+
   const extraTabs = [];
 
   function tr(key, vars) {
@@ -139,6 +146,20 @@
     if (typeof r.cometsEnabled !== "boolean") r.cometsEnabled = true;
     if (!Number.isFinite(r.cometsCaught) || r.cometsCaught < 0) r.cometsCaught = 0;
     if (!r.trophies || typeof r.trophies !== "object") r.trophies = {};
+    if (!r.triumphsShown || typeof r.triumphsShown !== "object") r.triumphsShown = {};
+    if (!r.aeon || typeof r.aeon !== "object") {
+      r.aeon = {
+        unlocked: false,
+        found: {},
+        epochsDone: {},
+        stats: { totalCaught: 0, commonCaught: 0, rareCaught: 0, legendaryCaught: 0, fastestMs: null }
+      };
+    }
+    if (!r.aeon.found || typeof r.aeon.found !== "object") r.aeon.found = {};
+    if (!r.aeon.epochsDone || typeof r.aeon.epochsDone !== "object") r.aeon.epochsDone = {};
+    if (!r.aeon.stats || typeof r.aeon.stats !== "object") {
+      r.aeon.stats = { totalCaught: 0, commonCaught: 0, rareCaught: 0, legendaryCaught: 0, fastestMs: null };
+    }
 
     return r;
   }
@@ -168,13 +189,134 @@
     return Object.keys(relics).length * 2;
   }
 
+  function getAeonEssenceBonusPct() {
+    const r = ensureData();
+    return Object.keys(r.aeon.epochsDone || {}).length * 2;
+  }
+
+  // Imposante Feier-Anzeige – NUR für große Haupt-Aufgaben (1× pro Aufgabe, nie im Klassik-Modus!)
+  function triggerTriumph(key, { icon = "🏆", titleKey, descKey, rewardKey } = {}) {
+    if (!NC.state || !NC.state.meta || !NC.state.meta.gamingMode) return false;
+    const r = ensureData();
+    if (r.triumphsShown[key]) return false;
+    r.triumphsShown[key] = Date.now();
+    NC.storage.save();
+
+    if (NC.effects) NC.effects.triggerBurst({ gold: true, amount: 75 });
+    if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
+
+    const modal = typeof document !== "undefined" ? document.getElementById("triumph-modal") : null;
+    if (modal) {
+      const kEl = document.getElementById("triumph-kicker");
+      const iEl = document.getElementById("triumph-icon");
+      const tEl = document.getElementById("triumph-title");
+      const dEl = document.getElementById("triumph-desc");
+      const rEl = document.getElementById("triumph-reward");
+      if (kEl) kEl.textContent = tr("triumph_kicker");
+      if (iEl) iEl.textContent = icon;
+      if (tEl) tEl.textContent = tr(titleKey);
+      if (dEl) dEl.textContent = tr(descKey);
+      if (rEl) rEl.textContent = rewardKey ? tr(rewardKey) : "";
+      modal.classList.add("open");
+    }
+    return true;
+  }
+
+  function checkAeonUnlock(showCelebration = true) {
+    const r = ensureData();
+    const totalReq = (NC.config && NC.config.ANOMALY_RELICS && NC.config.ANOMALY_RELICS.length) || 12;
+    const have = Object.keys((NC.state && NC.state.meta && NC.state.meta.relics) || {}).length;
+    if (have < totalReq) return false;
+
+    const firstUnlock = !r.aeon.unlocked;
+    r.aeon.unlocked = true;
+    if (firstUnlock) {
+      r.trophies.relics_12_master = Date.now();
+      addRewards({ xp: 100, essence: 25, boosters: 2, seasonXp: 60, silent: true });
+    }
+    if (showCelebration && !r.triumphsShown.aeon_unlock) {
+      triggerTriumph("aeon_unlock", {
+        icon: "✨",
+        titleKey: "triumph_aeon_unlock_t",
+        descKey: "triumph_aeon_unlock_d",
+        rewardKey: "triumph_aeon_unlock_r"
+      });
+    }
+    NC.storage.save();
+    return true;
+  }
+
+  function catchAeonOrb(rarity = "common", reactionMs = null) {
+    const r = ensureData();
+    const ae = r.aeon;
+    ae.unlocked = true;
+    ae.stats.totalCaught = (ae.stats.totalCaught || 0) + 1;
+    if (rarity === "legendary") ae.stats.legendaryCaught = (ae.stats.legendaryCaught || 0) + 1;
+    else if (rarity === "rare") ae.stats.rareCaught = (ae.stats.rareCaught || 0) + 1;
+    else ae.stats.commonCaught = (ae.stats.commonCaught || 0) + 1;
+
+    if (Number.isFinite(reactionMs) && reactionMs > 0) {
+      if (ae.stats.fastestMs === null || reactionMs < ae.stats.fastestMs) {
+        ae.stats.fastestMs = Math.round(reactionMs);
+      }
+    }
+
+    // Sammelalbum-Ziehung (1–1,5 Jahre Langzeit-Horizont bei ~4 Std./Tag!):
+    // - Legendärer Singularitäts-Kern (1 %): zieht zufällig aus den 10 Meister-Artefakten (#10 jeder Epoche)
+    // - Splitter (81 %) & Phasen-Kristall (18 %): ziehen zufällig aus den 90 regulären Fragmenten (#1–#9)
+    let chosenId = null;
+    let chosenEp = 1;
+    if (rarity === "legendary") {
+      const ep = AEON_EPOCHS[Math.floor(Math.random() * AEON_EPOCHS.length)];
+      chosenId = ep.ids[9];
+      chosenEp = ep.num;
+    } else {
+      const ep = AEON_EPOCHS[Math.floor(Math.random() * AEON_EPOCHS.length)];
+      const slotIdx = Math.floor(Math.random() * 9);
+      chosenId = ep.ids[slotIdx];
+      chosenEp = ep.num;
+    }
+
+    const isNew = Boolean(chosenId && !ae.found[chosenId]);
+    if (isNew) ae.found[chosenId] = Date.now();
+
+    // Epochen-Siegel prüfen
+    for (const ep of AEON_EPOCHS) {
+      if (!ae.epochsDone[String(ep.num)] && ep.ids.every(id => ae.found[id])) {
+        ae.epochsDone[String(ep.num)] = Date.now();
+        r.trophies["aeon_ep_" + ep.num] = Date.now();
+        addRewards({ xp: 150, essence: 40, stars: 15, seasonXp: 60, boosters: 1, silent: true });
+      }
+    }
+
+    const totalFound = Object.keys(ae.found).length;
+    const rew = rarity === "legendary"
+      ? { xp: 80, ess: 40, st: 12, boosters: 1 }
+      : (rarity === "rare" ? { xp: 40, ess: 24, st: 8, boosters: 0 } : { xp: 20, ess: 12, st: 5, boosters: 0 });
+    addRewards({ xp: rew.xp, essence: rew.ess, stars: rew.st, seasonXp: 25, boosters: rew.boosters, silent: true });
+
+    if (totalFound >= 100 && !r.triumphsShown.aeon_100) {
+      r.trophies.aeon_100_eternal = Date.now();
+      addRewards({ xp: 500, stars: 100, silent: true });
+      triggerTriumph("aeon_100", {
+        icon: "♾️",
+        titleKey: "triumph_aeon_100_t",
+        descKey: "triumph_aeon_100_d",
+        rewardKey: "triumph_aeon_100_r"
+      });
+    }
+
+    NC.storage.save();
+    return { isNew, fragId: chosenId, epoch: chosenEp, totalFound, ...rew };
+  }
+
   function addRewards({ xp = 0, essence = 0, stars = 0, seasonXp = 0, boosters = 0, silent = false } = {}) {
     const r = ensureData();
     const beforeLvl = getLevelInfo().level;
 
-    // Boni aus Fähigkeitenbaum (Paket B) + Relikt-Sammlung (+2 % XP je Relikt)
+    // Boni aus Fähigkeitenbaum + Relikt-Sammlung (+2 % XP/Relikt) + Äonen-Epochen (+2 % Essenz/Epoche)
     const expBonus = (r.skills && r.skills.exp_xp ? 1.2 : 1) * (1 + getRelicXpBonusPct() / 100);
-    const essBonus = r.skills && r.skills.exp_ess ? 1.25 : 1;
+    const essBonus = (r.skills && r.skills.exp_ess ? 1.25 : 1) * (1 + getAeonEssenceBonusPct() / 100);
     const seaBonus = r.skills && r.skills.cos_sea ? 1.3 : 1;
     const finalXp = Math.round(xp * expBonus);
     const finalEss = Math.round(essence * essBonus);
@@ -246,6 +388,30 @@
       }
     }
 
+    // Prüfe große Haupt-Aufgabe: Alle 200 Module entdeckt!
+    if (Object.keys(r.discovered).length >= NC.config.MODULES.length && !r.triumphsShown.exp_200) {
+      r.trophies.explorer_200 = Date.now();
+      addRewards({ xp: 400, stars: 50, boosters: 3, silent: true });
+      triggerTriumph("exp_200", {
+        icon: "🧭",
+        titleKey: "triumph_exp_200_t",
+        descKey: "triumph_exp_200_d",
+        rewardKey: "triumph_exp_200_r"
+      });
+    }
+
+    // Prüfe große Haupt-Aufgabe: Alle 6/6 Kalender-Weltreise-Stempel (64 Kalender)!
+    if (Object.keys(r.calStamps).length >= CALENDAR_STAGES.length && !r.triumphsShown.cal_64) {
+      r.trophies.cal_grandmaster_64 = Date.now();
+      addRewards({ xp: 350, stars: 50, boosters: 3, silent: true });
+      triggerTriumph("cal_64", {
+        icon: "🛂",
+        titleKey: "triumph_cal_64_t",
+        descKey: "triumph_cal_64_d",
+        rewardKey: "triumph_cal_64_r"
+      });
+    }
+
     NC.storage.save();
     return true;
   }
@@ -270,6 +436,11 @@
     r.pet.lastPetDay = today;
     r.pet.affection += Math.round(15 * mult);
     addRewards({ xp: 15, essence: 5, seasonXp: 15 });
+    if (getPetEvolution().stage >= 5 && !r.triumphsShown.pet_5) {
+      r.trophies.pet_avatar_5 = Date.now();
+      addRewards({ xp: 250, stars: 25, silent: true });
+      triggerTriumph("pet_5", { icon: "🐉", titleKey: "triumph_pet_5_t", descKey: "triumph_pet_5_d", rewardKey: "triumph_pet_5_r" });
+    }
     return true;
   }
 
@@ -280,6 +451,11 @@
     r.essence -= 10;
     r.pet.affection += Math.round(25 * mult);
     addRewards({ xp: 30, seasonXp: 20 });
+    if (getPetEvolution().stage >= 5 && !r.triumphsShown.pet_5) {
+      r.trophies.pet_avatar_5 = Date.now();
+      addRewards({ xp: 250, stars: 25, silent: true });
+      triggerTriumph("pet_5", { icon: "🐉", titleKey: "triumph_pet_5_t", descKey: "triumph_pet_5_d", rewardKey: "triumph_pet_5_r" });
+    }
     return true;
   }
 
@@ -304,7 +480,37 @@
       r.season.badges[r.season.key] = Date.now();
       r.trophies["season_" + r.season.key] = Date.now();
       addRewards({ stars: def.stars, boosters: def.boosters, silent: true });
+      triggerTriumph("season_" + r.season.key, {
+        icon: "🗓️",
+        titleKey: "triumph_season_20_t",
+        descKey: "triumph_season_20_d",
+        rewardKey: "triumph_season_20_r"
+      });
     }
+    // Prüfe große Haupt-Aufgabe: Alle 200 Module entdeckt!
+    if (Object.keys(r.discovered).length >= NC.config.MODULES.length && !r.triumphsShown.exp_200) {
+      r.trophies.explorer_200 = Date.now();
+      addRewards({ xp: 400, stars: 50, boosters: 3, silent: true });
+      triggerTriumph("exp_200", {
+        icon: "🧭",
+        titleKey: "triumph_exp_200_t",
+        descKey: "triumph_exp_200_d",
+        rewardKey: "triumph_exp_200_r"
+      });
+    }
+
+    // Prüfe große Haupt-Aufgabe: Alle 6/6 Kalender-Weltreise-Stempel (64 Kalender)!
+    if (Object.keys(r.calStamps).length >= CALENDAR_STAGES.length && !r.triumphsShown.cal_64) {
+      r.trophies.cal_grandmaster_64 = Date.now();
+      addRewards({ xp: 350, stars: 50, boosters: 3, silent: true });
+      triggerTriumph("cal_64", {
+        icon: "🛂",
+        titleKey: "triumph_cal_64_t",
+        descKey: "triumph_cal_64_d",
+        rewardKey: "triumph_cal_64_r"
+      });
+    }
+
     NC.storage.save();
     return true;
   }
@@ -329,10 +535,15 @@
   NC.rpg = {
     CALENDAR_STAGES,
     SEASON_TIERS,
+    AEON_EPOCHS,
     ensureData,
     getCurrentSeasonInfo,
     getLevelInfo,
     getRelicXpBonusPct,
+    getAeonEssenceBonusPct,
+    triggerTriumph,
+    checkAeonUnlock,
+    catchAeonOrb,
     addRewards,
     recordModuleVisit,
     getPetEvolution,

@@ -114,6 +114,13 @@
     }
     if (Object.keys(r.cards).length >= 60 && !r.trophies.cards_60) {
       r.trophies.cards_60 = Date.now();
+      NC.rpg.addRewards({ xp: 400, stars: 60, silent: true });
+      NC.rpg.triggerTriumph("cards_60", {
+        icon: "🃏",
+        titleKey: "triumph_cards_60_t",
+        descKey: "triumph_cards_60_d",
+        rewardKey: "triumph_cards_60_r"
+      });
     }
     NC.rpg.addRewards({ xp: 20, seasonXp: 20, silent: true });
     NC.storage.save();
@@ -139,6 +146,13 @@
     r.cards[chosen.id] = 1;
     if (Object.keys(r.cards).length >= 60 && !r.trophies.cards_60) {
       r.trophies.cards_60 = Date.now();
+      NC.rpg.addRewards({ xp: 400, stars: 60, silent: true });
+      NC.rpg.triggerTriumph("cards_60", {
+        icon: "🃏",
+        titleKey: "triumph_cards_60_t",
+        descKey: "triumph_cards_60_d",
+        rewardKey: "triumph_cards_60_r"
+      });
     }
     NC.storage.save();
     return chosen;
@@ -357,11 +371,18 @@
             seasonXp: 45,
             boosters: isFinal ? 3 : 1
           });
-          if (NC.ui) {
+          if (isFinal) {
+            NC.rpg.triggerTriumph("mystery_12", {
+              icon: "🕵️",
+              titleKey: "triumph_mystery_12_t",
+              descKey: "triumph_mystery_12_d",
+              rewardKey: "triumph_mystery_12_r"
+            });
+          } else if (NC.ui) {
             NC.ui.showToast({
               icon: "🕵️",
               kicker: tr("rpg_my_chapter", { n: nextCh.id }),
-              title: isFinal ? tr("rpg_my_all_done") : tr("rpg_my_solved_ok", { n: nextCh.id }),
+              title: tr("rpg_my_solved_ok", { n: nextCh.id }),
               gold: true
             });
           }
@@ -465,6 +486,14 @@
         <div class="rpg-vault-sec-t">${tr("rpg_hl_sec_relics")} (${relicsDone} / ${allRelics.length})</div>
         <p class="mod-card-desc" style="margin-bottom:10px;color:var(--cyan)">${tr("rpg_hl_relics_explain", { pct: NC.rpg.getRelicXpBonusPct ? NC.rpg.getRelicXpBonusPct() : relicsDone * 2 })}</p>
         <div class="rpg-relics-grid" id="hl-relics"></div>
+        <div class="rpg-relic-detail" id="hl-relic-detail" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="rpg-vault-sec" id="hl-aeon-sec" style="display:${r.aeon && r.aeon.unlocked ? "block" : "none"}">
+        <div class="rpg-vault-sec-t">${tr("aeon_sec_title")} (${Object.keys((r.aeon && r.aeon.found) || {}).length} / 100)</div>
+        <p class="mod-card-desc" style="margin-bottom:10px;color:var(--cyan)">${tr("aeon_sec_desc", { pct: NC.rpg.getAeonEssenceBonusPct ? NC.rpg.getAeonEssenceBonusPct() : 0 })}</p>
+        <div class="aeon-stats-strip" id="hl-aeon-stats"></div>
+        <div class="aeon-epochs-grid" id="hl-aeon-epochs"></div>
       </div>
 
       <div class="rpg-vault-sec">
@@ -484,12 +513,61 @@
     host.querySelector("#hl-shop-btn").addEventListener("click", () => NC.rpgHub.openModuleFromHub("shop"));
 
     const relGrid = host.querySelector("#hl-relics");
+    const relDetail = host.querySelector("#hl-relic-detail");
+    const locale = NC.i18n.getLang() === "en" ? "en-GB" : "de-DE";
     for (const rel of allRelics) {
       const ts = relicsMap[rel.id];
-      const box = document.createElement("div");
-      box.className = "rpg-trophy-tile" + (ts ? " owned" : "");
-      box.innerHTML = `<span class="rpg-tr-ico">${ts ? rel.icon : "❔"}</span><span class="rpg-tr-nm">${ts ? tr("relic_" + rel.id) : "???"}</span>`;
+      const box = document.createElement("button");
+      box.type = "button";
+      box.className = "rpg-trophy-tile rpg-relic-tile" + (ts ? " owned" : "");
+      box.innerHTML = `<span class="rpg-tr-main"><span class="rpg-tr-ico">${ts ? rel.icon : "❔"}</span><span class="rpg-tr-nm">${ts ? tr("relic_" + rel.id) : "???"}</span></span><span class="rpg-tr-tag ${ts ? "" : "locked"}">${ts ? tr("rpg_hl_relic_tag_on") : tr("rpg_hl_relic_tag_off")}</span>`;
+      box.addEventListener("click", () => {
+        relGrid.querySelectorAll(".rpg-relic-tile.selected").forEach(el => el.classList.remove("selected"));
+        box.classList.add("selected");
+        if (relDetail) {
+          if (ts) {
+            const dStr = typeof ts === "number" ? new Date(ts).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : "–";
+            relDetail.textContent = tr("rpg_hl_relic_info_on", { icon: rel.icon, name: tr("relic_" + rel.id), date: dStr });
+          } else {
+            relDetail.textContent = tr("rpg_hl_relic_info_off");
+          }
+          relDetail.classList.add("open");
+        }
+      });
       relGrid.appendChild(box);
+    }
+
+    // 100-Äonen-Archiv Statistik & 10 Epochen (ab 12/12 Basis-Relikten!)
+    if (r.aeon && r.aeon.unlocked) {
+      const st = r.aeon.stats || {};
+      const fastStr = st.fastestMs ? (st.fastestMs / 1000).toFixed(2) : "–";
+      const bonusPct = NC.rpg.getAeonEssenceBonusPct ? NC.rpg.getAeonEssenceBonusPct() : 0;
+      const statsWrap = host.querySelector("#hl-aeon-stats");
+      if (statsWrap) {
+        statsWrap.innerHTML = `
+          <span class="rpg-cur-pill">${tr("aeon_stat_tot", { n: st.totalCaught || 0 })}</span>
+          <span class="rpg-cur-pill cyan">${tr("aeon_stat_br", { c: st.commonCaught || 0, r: st.rareCaught || 0, l: st.legendaryCaught || 0 })}</span>
+          <span class="rpg-cur-pill gold">${tr("aeon_stat_fast", { sec: fastStr })}</span>
+          <span class="rpg-cur-pill violet">${tr("aeon_stat_bonus", { pct: bonusPct })}</span>
+        `;
+      }
+      const epWrap = host.querySelector("#hl-aeon-epochs");
+      if (epWrap) {
+        for (const ep of NC.rpg.AEON_EPOCHS) {
+          const got = ep.ids.filter(id => r.aeon.found[id]).length;
+          const isDone = got === 10;
+          const card = document.createElement("div");
+          card.className = "aeon-ep-card" + (isDone ? " done" : "");
+          card.innerHTML = `
+            <div class="aeon-ep-head">
+              <span>${tr(ep.key)}</span>
+              <span class="rpg-stamp-badge ${isDone ? "done" : ""}">${isDone ? tr("aeon_ep_done") : `${got} / 10`}</span>
+            </div>
+            <div class="aeon-dots">${ep.ids.map((id, idx) => `<span class="aeon-dot ${idx === 9 ? "master" : ""} ${r.aeon.found[id] ? "got" : ""}"></span>`).join("")}</div>
+          `;
+          epWrap.appendChild(card);
+        }
+      }
     }
 
     const trGrid = host.querySelector("#hl-trophies");
@@ -508,8 +586,15 @@
           icon = b ? b.icon : "⚡"; label = b ? tr(b.nameKey) : tid;
         }
         else if (tid === "skill_master_aura") { icon = "🌟"; label = tr("rpg_sk_cos_aura_n"); }
+        else if (tid === "skills_all_9") { icon = "🌳"; label = tr("rpg_sk_title"); }
         else if (tid === "cards_60") { icon = "🃏"; label = tr("rpg_cd_title"); }
         else if (tid === "mystery_master") { icon = "🕵️"; label = tr("rpg_my_title"); }
+        else if (tid === "relics_12_master") { icon = "🔮"; label = "12/12 Relikte"; }
+        else if (tid === "aeon_100_eternal") { icon = "♾️"; label = tr("rpg_ov_aeon_t"); }
+        else if (tid.startsWith("aeon_ep_")) { icon = "✨"; label = tr(tid); }
+        else if (tid === "explorer_200") { icon = "🧭"; label = tr("rpg_ov_explorer_t"); }
+        else if (tid === "cal_grandmaster_64") { icon = "🛂"; label = tr("rpg_ov_caltour_t"); }
+        else if (tid === "pet_avatar_5") { icon = "🐉"; label = tr("rpg_pet_evo_5"); }
         else if (tid.startsWith("comet_")) { icon = "☄️"; label = `${tr("rpg_ov_comets_t")} (${tid.slice(6)}+)`; }
         else if (tid.startsWith("season_")) { icon = "🗓️"; label = `Saison ${tid.slice(7)}`; }
         box.innerHTML = `<span class="rpg-tr-ico">${icon}</span><span class="rpg-tr-nm">${label}</span>`;
