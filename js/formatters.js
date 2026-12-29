@@ -155,7 +155,8 @@
     return n.toLocaleString(getLocale());
   }
 
-  function formatDurationCompact(secBig) {
+  function formatDurationCompact(secVal) {
+    const secBig = typeof secVal === "bigint" ? secVal : BigInt(Math.max(0, Math.floor(Number(secVal) || 0)));
     const s = secBig < 0n ? 0n : secBig;
     const days = s / 86400n;
     const hours = (s % 86400n) / 3600n;

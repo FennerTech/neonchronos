@@ -145,6 +145,48 @@
     return true;
   }
 
+  function placeModuleAtSlot(id, targetIdx) {
+    if (!getModuleDef(id)) return false;
+    const slot = Math.max(0, Math.min(MAX_PINNED_TABS - 1, Number(targetIdx) || 0));
+    const pinned = NC.state.meta.pinnedTabs;
+    const oldIdx = pinned.indexOf(id);
+
+    if (oldIdx !== -1) {
+      const dest = Math.min(slot, pinned.length - 1);
+      if (oldIdx === dest) return false;
+      const tmp = pinned[dest];
+      pinned[dest] = pinned[oldIdx];
+      pinned[oldIdx] = tmp;
+      NC.storage.save();
+      if (NC.ui && NC.ui.showToast) {
+        NC.ui.showToast({
+          icon: dest === 0 ? "★" : "⇄",
+          kicker: dest === 0 ? tr("mod_slot_fav") : tr("mod_slot_num", { num: dest + 1 }),
+          title: tr("mod_dnd_swap_toast"),
+          gold: dest === 0
+        });
+      }
+      return true;
+    }
+
+    if (slot < pinned.length) {
+      pinned[slot] = id;
+    } else {
+      pinned.push(id);
+    }
+    const finalSlot = pinned.indexOf(id) + 1;
+    NC.storage.save();
+    if (NC.ui && NC.ui.showToast) {
+      NC.ui.showToast({
+        icon: finalSlot === 1 ? "★" : "⊞",
+        kicker: finalSlot === 1 ? tr("mod_slot_fav") : tr("mod_slot_num", { num: finalSlot }),
+        title: tr("mod_dnd_toast", { name: getModuleName(id), slot: finalSlot }),
+        gold: finalSlot === 1
+      });
+    }
+    return true;
+  }
+
   function resetPinnedModules() {
     NC.state.meta.pinnedTabs = DEFAULT_PINNED_TABS.slice();
     NC.storage.save();
@@ -170,6 +212,7 @@
   }
 
   function checkRankUp(notify = true) {
+    if (!NC.state.meta.gamingMode) return false;
     const current = getCurrentRank(NC.state.count);
     const prevIdx = getRankIndex(NC.state.meta.highestRankId);
     const currIdx = getRankIndex(current.id);
@@ -200,6 +243,7 @@
   // GEHEIM-ERFOLGE (ACHIEVEMENTS)
   // ====================
   function unlockAchievement(id, silent = false) {
+    if (!NC.state.meta.gamingMode) return false;
     const def = ACHIEVEMENTS.find(a => a.id === id);
     if (!def) return false;
     if (NC.state.meta.achievements[id]) return false;
@@ -226,6 +270,7 @@
   }
 
   function evaluateAchievements(extra = {}) {
+    if (!NC.state.meta.gamingMode) return;
     const { count, meta } = NC.state;
 
     if (count >= 60n) unlockAchievement("first_minute");
@@ -311,6 +356,7 @@
   }
 
   function recordBackgroundPatterns(prevCount, newCount) {
+    if (!NC.state.meta.gamingMode) return 0;
     if (newCount <= prevCount) return 0;
     const crossed = findCrossedPatterns(prevCount, newCount, 12);
     let added = 0;
@@ -412,6 +458,7 @@
     unpinModule,
     setFavoriteModule,
     movePinnedModule,
+    placeModuleAtSlot,
     resetPinnedModules,
     translatePatternType,
     translateNextPatternLabel,

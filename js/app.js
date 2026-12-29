@@ -188,14 +188,36 @@
       storage.save();
     });
 
-    // Modul-Manager Kategorie-Filter & Reset
-    document.querySelectorAll(".filter-chip[data-mod-cat]").forEach(chip => {
-      chip.addEventListener("click", () => {
-        const cat = chip.dataset.modCat;
-        document.querySelectorAll(".filter-chip[data-mod-cat]").forEach(c => c.classList.toggle("active", c === chip));
-        ui.setModuleCategoryFilter(cat);
+    // Modul-Vollbild (Seitengröße) & Direkt-Erklärung öffnen/schließen
+    if (dom.moduleHelpBtn) {
+      dom.moduleHelpBtn.addEventListener("click", () => ui.openGuideForModule(state.activeTabId));
+    }
+    if (dom.moduleExpandBtn) {
+      dom.moduleExpandBtn.addEventListener("click", () => ui.setModuleStageMode(true));
+    }
+    if (dom.stageCloseBtn) {
+      dom.stageCloseBtn.addEventListener("click", () => ui.setModuleStageMode(false));
+    }
+
+    // Modul-Manager 2.0 Suche, Profile & Reset
+    if (dom.modSearch) {
+      dom.modSearch.addEventListener("input", () => ui.setModuleSearchQuery(dom.modSearch.value));
+    }
+    if (dom.saveProfileBtn) {
+      dom.saveProfileBtn.addEventListener("click", () => {
+        const name = prompt(tr("mod_profile_prompt"), "");
+        if (!name || !name.trim()) return;
+        state.meta.tabProfiles = state.meta.tabProfiles || [];
+        state.meta.tabProfiles.push({
+          id: "prof-" + Date.now(),
+          name: name.trim().slice(0, 32),
+          tabs: state.meta.pinnedTabs.slice()
+        });
+        if (state.meta.tabProfiles.length > 12) state.meta.tabProfiles.shift();
+        storage.save();
+        ui.renderModuleManager();
       });
-    });
+    }
 
     dom.resetTabsBtn.addEventListener("click", () => {
       features.resetPinnedModules();
@@ -760,14 +782,91 @@
       });
     }
 
+    // Versions-Badge (v1.05) & Changelog-Modal
+    if (dom.versionBtn) {
+      dom.versionBtn.addEventListener("click", () => ui.openChangelogModal());
+    }
+    if (dom.changelogClose) {
+      dom.changelogClose.addEventListener("click", () => ui.closeChangelogModal());
+    }
+    if (dom.changelogModal) {
+      dom.changelogModal.addEventListener("click", (e) => {
+        if (e.target === dom.changelogModal) ui.closeChangelogModal();
+      });
+    }
+
+    // Anleitung & 200-Module-Handbuch (A–Z)
+    if (dom.guideOpen) {
+      dom.guideOpen.addEventListener("click", () => ui.openGuideModal("intro"));
+    }
+    if (dom.guideClose) {
+      dom.guideClose.addEventListener("click", () => ui.closeGuideModal());
+    }
+    if (dom.guideModal) {
+      dom.guideModal.addEventListener("click", (e) => {
+        if (e.target === dom.guideModal) ui.closeGuideModal();
+      });
+    }
+    if (dom.guideTabIntroBtn) {
+      dom.guideTabIntroBtn.addEventListener("click", () => ui.setGuideTab("intro"));
+    }
+    if (dom.guideTabAzBtn) {
+      dom.guideTabAzBtn.addEventListener("click", () => ui.setGuideTab("az"));
+    }
+    if (dom.guideSearch) {
+      dom.guideSearch.addEventListener("input", () => ui.setGuideSearch(dom.guideSearch.value));
+    }
+    if (dom.guideCatSelect) {
+      dom.guideCatSelect.addEventListener("change", () => ui.setGuideCategory(dom.guideCatSelect.value));
+    }
+    if (dom.guideModSelect) {
+      dom.guideModSelect.addEventListener("change", () => ui.selectGuideModule(dom.guideModSelect.value));
+    }
+    if (dom.guidePrevBtn) {
+      dom.guidePrevBtn.addEventListener("click", () => ui.stepGuideModule(-1));
+    }
+    if (dom.guideNextBtn) {
+      dom.guideNextBtn.addEventListener("click", () => ui.stepGuideModule(1));
+    }
+
+    // Gaming- vs. Klassik-Modus Umschalter
+    const modeToggleBtn = document.getElementById("mode-toggle");
+    if (modeToggleBtn) {
+      modeToggleBtn.addEventListener("click", () => {
+        state.meta.gamingMode = !state.meta.gamingMode;
+        ui.applyGamingModeUI();
+        storage.save();
+      });
+    }
+
+    // Chronos RPG & Spielstand-Hub (Paket A–C)
+    const rpgOpenBtn = document.getElementById("rpg-open");
+    const rpgCloseBtn = document.getElementById("rpg-close");
+    const rpgModalEl = document.getElementById("rpg-modal");
+    if (rpgOpenBtn && NC.rpgHub) {
+      rpgOpenBtn.addEventListener("click", () => NC.rpgHub.openHub("overview"));
+    }
+    if (rpgCloseBtn && NC.rpgHub) {
+      rpgCloseBtn.addEventListener("click", () => NC.rpgHub.closeHub());
+    }
+    if (rpgModalEl && NC.rpgHub) {
+      rpgModalEl.addEventListener("click", (e) => {
+        if (e.target === rpgModalEl) NC.rpgHub.closeHub();
+      });
+    }
+
     // Globale Tastaturkürzel (#29)
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (dom.transferModal.classList.contains("open")) dom.transferModal.classList.remove("open");
+        if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) NC.rpgHub.closeHub();
+        else if (dom.changelogModal && dom.changelogModal.classList.contains("open")) ui.closeChangelogModal();
+        else if (dom.guideModal && dom.guideModal.classList.contains("open")) ui.closeGuideModal();
+        else if (dom.transferModal.classList.contains("open")) dom.transferModal.classList.remove("open");
         else if (dom.cardModal.classList.contains("open")) dom.cardModal.classList.remove("open");
         else if (dom.wrappedModal && dom.wrappedModal.classList.contains("open")) dom.wrappedModal.classList.remove("open");
         else if (dom.shortcutsModal && dom.shortcutsModal.classList.contains("open")) dom.shortcutsModal.classList.remove("open");
         else if (dom.terminalModal && dom.terminalModal.classList.contains("open")) dom.terminalModal.classList.remove("open");
+        else if (ui.isModuleStageActive && ui.isModuleStageActive()) ui.setModuleStageMode(false);
         else if (focusActive) setFocusMode(false);
         return;
       }
@@ -780,7 +879,11 @@
 
       const k = e.key.toLowerCase();
       if (k === "f") {
+        if (ui.isModuleStageActive && ui.isModuleStageActive()) ui.setModuleStageMode(false);
         setFocusMode(!focusActive);
+      } else if (k === "e") {
+        if (focusActive) setFocusMode(false);
+        ui.setModuleStageMode(!(ui.isModuleStageActive && ui.isModuleStageActive()));
       } else if (k === "m") {
         const hasMix = Object.values(state.meta.audioMixer || {}).some(v => v > 0);
         if (state.meta.soundMode !== "off" || hasMix) {
@@ -822,6 +925,13 @@
         openWrapped();
       } else if (k === "t") {
         if (cosmic) cosmic.openTerminal();
+      } else if (k === "h") {
+        if (dom.guideModal && dom.guideModal.classList.contains("open")) ui.closeGuideModal();
+        else ui.openGuideModal();
+      } else if (k === "g") {
+        if (!state.meta.gamingMode) return;
+        if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) NC.rpgHub.closeHub();
+        else if (NC.rpgHub) NC.rpgHub.openHub("overview");
       } else if (e.key === "?") {
         if (dom.shortcutsModal) dom.shortcutsModal.classList.toggle("open");
       }
@@ -846,6 +956,7 @@
 
     const onViewportChange = () => {
       ui.detectDevice();
+      if (NC.i18n) NC.i18n.applyToDOM(document);
       ui.fitCounter();
     };
     window.addEventListener("resize", onViewportChange);
@@ -864,6 +975,7 @@
     if (games) games.init();
     if (plus) plus.init();
     if (cosmic) cosmic.init();
+    if (NC.ext) NC.ext.onInit();
 
     let hiddenSince = null;
     let countAtHide = null;
@@ -906,6 +1018,8 @@
     // Persönlichen Favoriten (Tab 1) aktivieren
     ui.activateTab(state.meta.pinnedTabs[0]);
     ui.applyLanguageUI();
+    ui.applyGamingModeUI();
+    ui.renderVersionBadge();
     syncVisitorCounter();
     storage.save();
 

@@ -107,6 +107,10 @@
       orbitBuilt: {},
       orbitSpentEnergy: 0,
       terminalSecrets: {},
+      tabProfiles: [],
+      extData: {},
+      rpg: {},
+      gamingMode: true,
       effectsEnabled: true,
       focusStarfield: true,
       extendedTime: false,
@@ -170,20 +174,36 @@
   // ====================
   // SANITIZER
   // ====================
-  const validModuleIds = new Set(MODULES.map(m => m.id));
   const validCityTzs = new Set(WORLD_CITIES.map(c => c.tz));
   const validMoodIds = new Set(JOURNAL_MOODS.map(m => m.id));
 
   function sanitizePinnedTabs(arr) {
     if (!Array.isArray(arr)) return DEFAULT_PINNED_TABS.slice();
+    const validIds = new Set(MODULES.map(m => m.id));
     const unique = [];
     for (const id of arr) {
-      if (typeof id === "string" && validModuleIds.has(id) && !unique.includes(id)) {
+      if (typeof id === "string" && validIds.has(id) && !unique.includes(id)) {
         unique.push(id);
         if (unique.length >= MAX_PINNED_TABS) break;
       }
     }
     return unique.length ? unique : DEFAULT_PINNED_TABS.slice();
+  }
+
+  function sanitizeTabProfiles(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(p => p && typeof p.id === "string" && typeof p.name === "string" && Array.isArray(p.tabs))
+      .map(p => ({ id: p.id, name: p.name.slice(0, 32), tabs: sanitizePinnedTabs(p.tabs) }))
+      .slice(0, 12);
+  }
+
+  function sanitizeExtData(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+    try {
+      return JSON.parse(JSON.stringify(obj));
+    } catch {
+      return {};
+    }
   }
 
   function sanitizeSnapshots(arr) {
@@ -381,6 +401,10 @@
     state.meta.orbitBuilt = sanitizeMapTs(p.orbitBuilt);
     if (Number.isFinite(p.orbitSpentEnergy) && p.orbitSpentEnergy >= 0) state.meta.orbitSpentEnergy = Math.floor(p.orbitSpentEnergy);
     state.meta.terminalSecrets = sanitizeMapTs(p.terminalSecrets);
+    state.meta.tabProfiles = sanitizeTabProfiles(p.tabProfiles);
+    state.meta.extData = sanitizeExtData(p.extData);
+    state.meta.rpg = sanitizeExtData(p.rpg);
+    state.meta.gamingMode = p.gamingMode !== false;
     state.meta.effectsEnabled = p.effectsEnabled !== false;
     state.meta.focusStarfield = p.focusStarfield !== false;
     state.meta.extendedTime = Boolean(p.extendedTime);

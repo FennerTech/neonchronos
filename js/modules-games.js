@@ -26,6 +26,7 @@
   let nextAnomalyAt = Date.now() + 75000 + Math.random() * 65000;
 
   function spawnAnomaly() {
+    if (!NC.state || !NC.state.meta || !NC.state.meta.gamingMode) return;
     const orb = document.getElementById("anomaly-orb");
     if (!orb || document.hidden || document.body.classList.contains("focus-mode")) return;
     if (orb.classList.contains("visible")) return;
@@ -53,21 +54,24 @@
 
     const relics = NC.state.meta.relics;
     const missing = ANOMALY_RELICS.filter(r => !relics[r.id]);
-    const pick = missing.length
+    const isNewRelic = missing.length > 0;
+    const pick = isNewRelic
       ? missing[Math.floor(Math.random() * missing.length)]
       : ANOMALY_RELICS[Math.floor(Math.random() * ANOMALY_RELICS.length)];
 
     relics[pick.id] = Date.now();
     addStars(5);
+    if (NC.rpg) NC.rpg.addRewards({ xp: 15, essence: 10, seasonXp: 15, silent: true });
     NC.features.unlockAchievement("anomaly_hunter");
     if (NC.effects) NC.effects.triggerBurst({ gold: true, amount: 46 });
     if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
     if (NC.ui && NC.ui.showToast) {
+      const pct = NC.rpg ? NC.rpg.getRelicXpBonusPct() : Object.keys(relics).length * 2;
       NC.ui.showToast({
         icon: pick.icon,
         kicker: tr("anomaly_caught_k"),
         title: tr("relic_" + pick.id),
-        desc: tr("anomaly_caught_d", { name: tr("relic_" + pick.id) }),
+        desc: isNewRelic ? tr("rpg_anom_new_d", { pct }) : tr("rpg_anom_dup_d", { pct }),
         gold: true
       });
       NC.ui.renderRelics();
@@ -76,6 +80,7 @@
   }
 
   function checkAnomalySpawn() {
+    if (!NC.state || !NC.state.meta || !NC.state.meta.gamingMode) return;
     if (document.hidden || document.body.classList.contains("focus-mode")) return;
     if (Date.now() >= nextAnomalyAt) {
       spawnAnomaly();

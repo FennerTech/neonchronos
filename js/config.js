@@ -5,6 +5,100 @@
   "use strict";
 
   NC.config = {
+    APP_VERSION: "1.06",
+    CHANGELOG: [
+      {
+        version: "1.06",
+        date: "2026-12-29",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Großes Chronos RPG & zentrales 🎮 SPIELSTAND-Cockpit (Taste G) – 100 % Einzelspieler bei völlig unmanipulierbarem Sekundenzähler!",
+            "Alle 12 vernetzten Langzeit-Systeme: Spieler-Level 1–100, 200-Module-Entdecker-Pass, 64-Kalender-Weltreise, Chrono-Gefährte (5 Stufen), Kostenloser Jahreszeiten-Pass (20 Stufen), 100-Etagen-Chronos-Turm, 4 Zeit-Bosskämpfe, Tägliche 3-Disziplinen-Prüfung, 9-Talente-Fähigkeitenbaum, 60-Karten-Sammelalbum mit Booster-Packs, 12-Kapitel-Schnitzeljagd „Das Chronos-Mysterium“, Live-Zeit-Kometen & Ruhmeshalle/Schatzkammer (inkl. Quanten-Splitter & Relikte).",
+            "Ausführliche, laienverständliche Erklärungen (DE/EN) für alle 200 Module in ruhiger Einzelansicht + direkter „? ERKLÄRUNG“-Button über jedem Modul."
+          ],
+          en: [
+            "Major Chronos RPG & central 🎮 GAME HUB (key G) – 100% single-player with a completely untouchable total second counter!",
+            "All 12 interconnected long-term systems: Player Level 1–100, 200-Module Explorer Pass, 64-Calendar World Tour, Chrono Companion (5 stages), Free Seasonal Pass (20 tiers), 100-Floor Chronos Tower, 4 Time Boss Battles, Daily 3-Discipline Trial, 9-Talent Skill Tree, 60-Card Collection Album with free Boosters, 12-Chapter 'Chronos Mystery' Hunt, Live Time Comets & Hall of Fame / Treasure Vault (incl. Quantum Shards & Relics).",
+            "Beginner-friendly explanations (DE/EN) for all 200 modules in a clean single-module dropdown reader + direct '? EXPLAIN' button above every active module."
+          ]
+        }
+      },
+      {
+        version: "1.05",
+        date: "2026-12-29",
+        items: {
+          de: [
+            "200 einzigartige Module komplett erreicht – darunter 64 faszinierende Kalender (Antike, Weltkulturen, Reformen, Astronomie & Popkultur), alle mit eigener Live-Uhr!",
+            "Neues Modul #200: Master 20-Kalender-Live-Vergleich für heute oder jedes Wunschdatum.",
+            "Drag & Drop im Modul-Manager inkl. schwebendem Neon-Drag-Dock beim Scrollen durch den Katalog.",
+            "Modul-Vollbild (Seitengröße) für alle 200 Module (Button ⛶ / Taste E, Schließen mit ✕ oder ESC) – mit dezent mit-tickender Sekundenzahl oben links.",
+            "Neues Handbuch (📖 ANLEITUNG) mit Schnellstart & alphabetischer A–Z-Erklärung aller 200 Module sowie dieser Versionsverlauf (v1.05)."
+          ],
+          en: [
+            "Reached 200 unique modules – including 64 fascinating calendars (ancient, world cultures, reforms, astronomy & pop culture), each with its own live clock!",
+            "New Module #200: Master 20-Calendar Live Comparator for today or any custom date.",
+            "Drag & Drop in the Module Manager including a floating Neon Drag-Dock when scrolling down the catalog.",
+            "Module Fullscreen (page-size stage mode) for all 200 modules (button ⛶ / key E, close with ✕ or ESC) with subtle live total seconds top-left.",
+            "New Guide (📖 GUIDE) with Quick Start & alphabetical A–Z directory of all 200 modules plus this changelog (v1.05)."
+          ]
+        }
+      },
+      {
+        version: "1.04",
+        date: "2026-12-28",
+        items: {
+          de: [
+            "Große 10-Welten-Erweiterung: Exotische Uhren, Mathematik, Kosmos, Generative Kunst, Web-Audio-Synthese (0 Audiodateien), Minispiele, Alltags-Tools, Kultur, Abenteuer & Power-Tools.",
+            "Modul-Manager 2.0 mit Live-Suche, dynamischen Kategorie-Filtern, Favoriten-Sets & Lazy-Mount (0 % Leerlauf-Last)."
+          ],
+          en: [
+            "Major 10-Worlds expansion: exotic clocks, math, cosmos, generative art, Web Audio synthesis (0 audio files), mini-games, daily tools, culture, quests & power tools.",
+            "Module Manager 2.0 with live search, dynamic category chips, favorite tab profiles & lazy-mount (0% idle load)."
+          ]
+        }
+      },
+      {
+        version: "1.03",
+        date: "2026-12-28",
+        items: {
+          de: [
+            "Kosmische Spezial-Module: Orbit-Raumstation (18 Strukturen × 5 Ausbaustufen), Lebender Zeit-Organismus, Geheim-Terminal, Generativer Fingerabdruck & Chronos Wrapped.",
+            "Verbesserte Kopfzeile, Zahl in Worten direkt unter dem Hauptzähler & umgekehrte Sprachumschaltung (EN/DE)."
+          ],
+          en: [
+            "Cosmic special modules: Orbit Station (18 structures × 5 upgrade tiers), Living Time Organism, Secret Terminal, Generative Fingerprint & Chronos Wrapped.",
+            "Refined header layout, number-in-words directly below the main counter & intuitive EN/DE language toggle."
+          ]
+        }
+      },
+      {
+        version: "1.02",
+        date: "2026-12-27",
+        items: {
+          de: [
+            "5+1 anpassbare Tab-Leiste mit persönlichem Favoriten (Tab 1), Silvester-Countdown, DSGVO-konformem Besucherzähler & Impressum/Datenschutz.",
+            "Textgrößen-Steuerung (A− / A / A+), Responsive Smartphone-/Tablet-Ansicht & Zweisprachigkeit (DE/EN)."
+          ],
+          en: [
+            "5+1 customizable tab bar with personal favorite (Tab 1), New Year's Eve countdown, GDPR-compliant visitor counter & legal notice.",
+            "Font-size controls (A− / A / A+), responsive mobile/tablet layout & full bilingual DE/EN support."
+          ]
+        }
+      },
+      {
+        version: "1.00",
+        date: "2026-12-26",
+        items: {
+          de: [
+            "Erstveröffentlichung von NEON CHRONOS – Der ewige Echtzeit-Sekundenzähler im Neon-Design mit Hintergrund-Weiterzählung, Meilensteinen, Muster-Radar & lokaler Speicherung."
+          ],
+          en: [
+            "Initial release of NEON CHRONOS – the eternal real-time neon second counter with background persistence, milestones, pattern radar & local storage."
+          ]
+        }
+      }
+    ],
     STORAGE_KEY: "tickCounter",
     TIME_KEY: "tickCounterTimestamp",
     META_KEY: "neonChronosMeta",

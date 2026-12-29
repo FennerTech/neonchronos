@@ -60,8 +60,26 @@
     root.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
+    const rootEl = document.documentElement;
+    const isMobileOrTouch = Boolean(
+      rootEl && (
+        (typeof rootEl.getAttribute === "function" && rootEl.getAttribute("data-device") === "mobile") ||
+        (typeof rootEl.getAttribute === "function" && rootEl.getAttribute("data-touch") === "true")
+      )
+    );
     root.querySelectorAll("[data-i18n-title]").forEach(el => {
-      el.title = t(el.dataset.i18nTitle);
+      const txt = t(el.dataset.i18nTitle);
+      if (isMobileOrTouch) {
+        if (el.removeAttribute) {
+          el.removeAttribute("title");
+          el.removeAttribute("data-tip");
+        }
+      } else if (el.classList && el.classList.contains("has-tip")) {
+        if (el.removeAttribute) el.removeAttribute("title");
+        if (el.setAttribute) el.setAttribute("data-tip", txt);
+      } else {
+        el.title = txt;
+      }
     });
     root.querySelectorAll("[data-i18n-aria]").forEach(el => {
       el.setAttribute("aria-label", t(el.dataset.i18nAria));

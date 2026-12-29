@@ -114,8 +114,24 @@
     extrasPanel: document.getElementById("extras-panel"),
     tabBar: document.getElementById("tab-bar"),
     previewNotice: document.getElementById("preview-notice"),
+    moduleStageBar: document.getElementById("module-stage-bar"),
+    stageCounter: document.getElementById("stage-counter"),
+    stageModuleTitle: document.getElementById("stage-module-title"),
+    stageCloseBtn: document.getElementById("stage-close-btn"),
+    moduleToolbar: document.getElementById("module-toolbar"),
+    moduleToolbarName: document.getElementById("module-toolbar-name"),
+    moduleHelpBtn: document.getElementById("module-help-btn"),
+    moduleExpandBtn: document.getElementById("module-expand-btn"),
+    dragDock: document.getElementById("drag-dock"),
+    dragDockTitle: document.getElementById("drag-dock-title"),
+    dragDockSlots: document.getElementById("drag-dock-slots"),
     activeSlotsGrid: document.getElementById("active-slots-grid"),
     modCatalogGrid: document.getElementById("mod-catalog-grid"),
+    modProfilesBar: document.getElementById("mod-profiles-bar"),
+    modCatBar: document.getElementById("mod-cat-bar"),
+    modSearch: document.getElementById("mod-search"),
+    modMatchCount: document.getElementById("mod-match-count"),
+    saveProfileBtn: document.getElementById("save-profile-btn"),
     resetTabsBtn: document.getElementById("reset-tabs-btn"),
 
     // Meilensteine
@@ -217,7 +233,27 @@
     shortcutsClose: document.getElementById("shortcuts-close"),
 
     terminalModal: document.getElementById("terminal-modal"),
-    termClose: document.getElementById("term-close")
+    termClose: document.getElementById("term-close"),
+
+    // Version & Changelog + Anleitung (Handbuch)
+    versionBtn: document.getElementById("version-btn"),
+    changelogModal: document.getElementById("changelog-modal"),
+    changelogClose: document.getElementById("changelog-close"),
+    changelogList: document.getElementById("changelog-list"),
+    guideOpen: document.getElementById("guide-open"),
+    guideModal: document.getElementById("guide-modal"),
+    guideClose: document.getElementById("guide-close"),
+    guideTabIntroBtn: document.getElementById("guide-tab-intro-btn"),
+    guideTabAzBtn: document.getElementById("guide-tab-az-btn"),
+    guidePaneIntro: document.getElementById("guide-pane-intro"),
+    guidePaneAz: document.getElementById("guide-pane-az"),
+    guideSearch: document.getElementById("guide-search"),
+    guideCatSelect: document.getElementById("guide-cat-select"),
+    guideModSelect: document.getElementById("guide-mod-select"),
+    guidePrevBtn: document.getElementById("guide-prev-btn"),
+    guideNextBtn: document.getElementById("guide-next-btn"),
+    guideCountInfo: document.getElementById("guide-count-info"),
+    guideDetailCard: document.getElementById("guide-detail-card")
   };
 
   let cachedNextPattern = null;
@@ -226,11 +262,440 @@
   let lastRankId = null;
   let activePatternFilter = "all";
   let activeModCategory = "all";
+  let activeModSearch = "";
+  let draggedModuleId = null;
+  let moduleStageActive = false;
+  const guideState = { tab: "intro", cat: "all", search: "", selectedId: null, list: [] };
+
+  // ====================
+  // VERSIONS-BADGE (v1.05), CHANGELOG & 200-MODULE-HANDBUCH (A–Z)
+  // ====================
+  function renderVersionBadge() {
+    if (dom.versionBtn) {
+      dom.versionBtn.textContent = "v" + (NC.config.APP_VERSION || "1.05");
+    }
+  }
+
+  function renderChangelogModal() {
+    if (!dom.changelogList) return;
+    const lang = NC.i18n ? NC.i18n.getLang() : "de";
+    const entries = NC.config.CHANGELOG || [];
+    dom.changelogList.textContent = "";
+
+    entries.forEach((entry, idx) => {
+      const box = document.createElement("div");
+      box.className = "changelog-entry" + (idx === 0 ? " current" : "");
+
+      const head = document.createElement("div");
+      head.className = "changelog-entry-head";
+
+      const verWrap = document.createElement("div");
+      const ver = document.createElement("span");
+      ver.className = "changelog-ver";
+      ver.textContent = "v" + entry.version;
+      verWrap.appendChild(ver);
+
+      if (entry.badge) {
+        const b = document.createElement("span");
+        b.className = "changelog-badge";
+        b.textContent = entry.badge[lang] || entry.badge.de || "";
+        verWrap.appendChild(b);
+      }
+
+      const dateEl = document.createElement("span");
+      dateEl.className = "changelog-date";
+      dateEl.textContent = entry.date || "";
+      head.append(verWrap, dateEl);
+
+      const ul = document.createElement("ul");
+      ul.className = "changelog-ul";
+      const list = (entry.items && (entry.items[lang] || entry.items.de)) || [];
+      for (const text of list) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        ul.appendChild(li);
+      }
+
+      box.append(head, ul);
+      dom.changelogList.appendChild(box);
+    });
+  }
+
+  function openChangelogModal() {
+    renderVersionBadge();
+    renderChangelogModal();
+    if (dom.changelogModal) dom.changelogModal.classList.add("open");
+  }
+
+  function closeChangelogModal() {
+    if (dom.changelogModal) dom.changelogModal.classList.remove("open");
+  }
+
+  function getGuideExplanation(mod) {
+    const lang = NC.i18n ? NC.i18n.getLang() : "de";
+    const entry = NC.guideData && NC.guideData[mod.id];
+    if (entry && (entry[lang] || entry.de)) return entry[lang] || entry.de;
+    return tr(mod.descKey);
+  }
+
+  function renderGuideCategories() {
+    if (!dom.guideCatSelect) return;
+    const prev = guideState.cat;
+    dom.guideCatSelect.textContent = "";
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = tr("guide_cat_all", { n: MODULES.length });
+    dom.guideCatSelect.appendChild(allOpt);
+
+    const presentCats = new Set(MODULES.map(m => m.cat));
+    const catOrder = ["core", "calendars", "clocks", "tools", "time", "math", "space", "art", "audio", "play", "culture", "quest", "power"];
+    for (const cat of catOrder) {
+      if (!presentCats.has(cat)) continue;
+      const count = MODULES.filter(m => m.cat === cat).length;
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = `${tr("mod_cat_" + cat)} (${count})`;
+      dom.guideCatSelect.appendChild(opt);
+    }
+    dom.guideCatSelect.value = prev;
+  }
+
+  function renderGuideAZ() {
+    if (!dom.guideModSelect || !dom.guideDetailCard) return;
+    const loc = NC.i18n ? NC.i18n.getLocale() : "de-DE";
+    const q = guideState.search.trim().toLowerCase();
+
+    const sorted = MODULES.map(m => ({
+      mod: m,
+      name: tr(m.nameKey),
+      desc: getGuideExplanation(m)
+    }))
+      .filter(x => {
+        if (guideState.cat !== "all" && x.mod.cat !== guideState.cat) return false;
+        if (q) {
+          const hay = `${x.name} ${x.desc} ${x.mod.id}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, loc, { sensitivity: "base" }));
+
+    guideState.list = sorted;
+    dom.guideModSelect.textContent = "";
+
+    if (!sorted.length) {
+      if (dom.guideCountInfo) dom.guideCountInfo.textContent = tr("guide_count_info", { shown: 0, total: MODULES.length });
+      if (dom.guidePrevBtn) dom.guidePrevBtn.disabled = true;
+      if (dom.guideNextBtn) dom.guideNextBtn.disabled = true;
+      dom.guideDetailCard.textContent = "";
+      const empty = document.createElement("div");
+      empty.className = "capsule-empty";
+      empty.textContent = tr("mod_no_match");
+      dom.guideDetailCard.appendChild(empty);
+      return;
+    }
+
+    // Aktuelle Auswahl beibehalten oder ersten Treffer wählen
+    let activeIdx = sorted.findIndex(x => x.mod.id === guideState.selectedId);
+    if (activeIdx === -1) {
+      activeIdx = 0;
+      guideState.selectedId = sorted[0].mod.id;
+    }
+
+    for (const item of sorted) {
+      const opt = document.createElement("option");
+      opt.value = item.mod.id;
+      opt.textContent = `${item.mod.icon} ${item.name}`;
+      dom.guideModSelect.appendChild(opt);
+    }
+    dom.guideModSelect.value = guideState.selectedId;
+
+    if (dom.guidePrevBtn) dom.guidePrevBtn.disabled = sorted.length <= 1;
+    if (dom.guideNextBtn) dom.guideNextBtn.disabled = sorted.length <= 1;
+    if (dom.guideCountInfo) {
+      dom.guideCountInfo.textContent = tr("guide_position_info", { idx: activeIdx + 1, shown: sorted.length });
+    }
+
+    const current = sorted[activeIdx];
+    dom.guideDetailCard.textContent = "";
+
+    const head = document.createElement("div");
+    head.className = "guide-detail-head";
+
+    const title = document.createElement("div");
+    title.className = "guide-detail-title";
+    title.textContent = `${current.mod.icon} ${current.name}`;
+
+    const catBadge = document.createElement("span");
+    catBadge.className = "guide-mod-cat";
+    catBadge.textContent = tr("mod_cat_" + current.mod.cat);
+
+    head.append(title, catBadge);
+
+    const body = document.createElement("p");
+    body.className = "guide-detail-body";
+    body.textContent = current.desc;
+
+    const actions = document.createElement("div");
+    actions.className = "guide-detail-actions";
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "capsule-btn";
+    openBtn.textContent = tr("guide_open_btn");
+    openBtn.addEventListener("click", () => {
+      closeGuideModal();
+      if (!NC.state.meta.extrasOpen) {
+        NC.state.meta.extrasOpen = true;
+        updateExtrasCollapseUI();
+        NC.storage.save();
+      }
+      activateTab(current.mod.id);
+    });
+
+    const stageBtn = document.createElement("button");
+    stageBtn.type = "button";
+    stageBtn.className = "capsule-btn secondary";
+    stageBtn.textContent = tr("guide_open_stage_btn");
+    stageBtn.addEventListener("click", () => {
+      closeGuideModal();
+      activateTab(current.mod.id);
+      setModuleStageMode(true);
+    });
+
+    actions.append(openBtn, stageBtn);
+    dom.guideDetailCard.append(head, body, actions);
+  }
+
+  function selectGuideModule(modId) {
+    guideState.selectedId = modId || null;
+    renderGuideAZ();
+  }
+
+  function stepGuideModule(delta) {
+    const list = guideState.list || [];
+    if (list.length <= 1) return;
+    const idx = Math.max(0, list.findIndex(x => x.mod.id === guideState.selectedId));
+    const nextIdx = (idx + delta + list.length) % list.length;
+    guideState.selectedId = list[nextIdx].mod.id;
+    renderGuideAZ();
+  }
+
+  function openGuideForModule(modId) {
+    guideState.cat = "all";
+    guideState.search = "";
+    if (dom.guideSearch) dom.guideSearch.value = "";
+    guideState.selectedId = modId || null;
+    openGuideModal("az");
+  }
+
+  function setGuideTab(tabName) {
+    guideState.tab = tabName === "az" ? "az" : "intro";
+    if (dom.guideTabIntroBtn) dom.guideTabIntroBtn.classList.toggle("active", guideState.tab === "intro");
+    if (dom.guideTabAzBtn) dom.guideTabAzBtn.classList.toggle("active", guideState.tab === "az");
+    if (dom.guidePaneIntro) dom.guidePaneIntro.classList.toggle("active", guideState.tab === "intro");
+    if (dom.guidePaneAz) dom.guidePaneAz.classList.toggle("active", guideState.tab === "az");
+    if (guideState.tab === "az") {
+      renderGuideCategories();
+      renderGuideAZ();
+    }
+  }
+
+  function setGuideCategory(cat) {
+    guideState.cat = cat || "all";
+    renderGuideAZ();
+  }
+
+  function setGuideSearch(q) {
+    guideState.search = String(q || "");
+    renderGuideAZ();
+  }
+
+  function openGuideModal(initialTab) {
+    renderGuideCategories();
+    setGuideTab(initialTab || guideState.tab || "intro");
+    if (dom.guideModal) dom.guideModal.classList.add("open");
+  }
+
+  function closeGuideModal() {
+    if (dom.guideModal) dom.guideModal.classList.remove("open");
+  }
 
   function resetCaches() {
     cachedNextPattern = null;
     lastUnlockedCount = -1;
     lastRankId = null;
+  }
+
+  // ====================
+  // DRAG & DROP HELFER + MODUL-VOLLBILD (SEITENGRÖSSE)
+  // ====================
+  function clearDragHighlights() {
+    document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+    document.querySelectorAll(".dragging").forEach(el => el.classList.remove("dragging"));
+  }
+
+  function hideDragDock() {
+    if (!dom.dragDock) return;
+    dom.dragDock.classList.remove("visible");
+    dom.dragDock.setAttribute("aria-hidden", "true");
+  }
+
+  function showDragDockFor(modId) {
+    if (!dom.dragDock || !dom.dragDockSlots) return;
+    // Nur einblenden, wenn die reguläre 5-Slot-Leiste oben nicht (vollständig) im Blickfeld ist
+    if (dom.activeSlotsGrid && typeof dom.activeSlotsGrid.getBoundingClientRect === "function") {
+      const rect = dom.activeSlotsGrid.getBoundingClientRect();
+      if (rect.top >= 12 && rect.bottom <= (window.innerHeight || 900)) return;
+    }
+
+    const pinned = NC.state.meta.pinnedTabs;
+    const maxSlots = NC.config.MAX_PINNED_TABS || 5;
+    if (dom.dragDockTitle) {
+      dom.dragDockTitle.textContent = tr("mod_dock_title", { name: NC.features.getModuleName(modId) });
+    }
+
+    dom.dragDockSlots.textContent = "";
+    for (let idx = 0; idx < maxSlots; idx++) {
+      const slotModId = pinned[idx];
+      const slotDef = slotModId ? NC.features.getModuleDef(slotModId) : null;
+      const box = document.createElement("div");
+      box.className = "dock-slot" + (idx === 0 ? " fav" : "");
+
+      const badge = document.createElement("div");
+      badge.className = "dock-slot-badge";
+      badge.textContent = idx === 0 ? tr("mod_slot_fav") : tr("mod_slot_num", { num: idx + 1 });
+
+      const name = document.createElement("div");
+      name.className = "dock-slot-name";
+      name.textContent = slotDef ? `${slotDef.icon} ${tr(slotDef.nameKey)}` : tr("mod_dnd_empty");
+
+      box.append(badge, name);
+      bindSlotDropTarget(box, idx);
+      dom.dragDockSlots.appendChild(box);
+    }
+
+    dom.dragDock.classList.add("visible");
+    dom.dragDock.setAttribute("aria-hidden", "false");
+  }
+
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("blur", hideDragDock);
+    window.addEventListener("scroll", () => {
+      if (!draggedModuleId || !dom.dragDock) return;
+      const rect = dom.activeSlotsGrid && dom.activeSlotsGrid.getBoundingClientRect ? dom.activeSlotsGrid.getBoundingClientRect() : null;
+      if (rect && rect.top >= 12) hideDragDock();
+      else if (!dom.dragDock.classList.contains("visible")) showDragDockFor(draggedModuleId);
+    }, { passive: true });
+  }
+
+  function bindDragSource(el, modId, allowFloatingDock = false) {
+    el.draggable = true;
+    el.addEventListener("dragstart", (e) => {
+      draggedModuleId = modId;
+      el.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", modId); } catch {}
+      }
+      if (allowFloatingDock) {
+        requestAnimationFrame(() => {
+          if (draggedModuleId === modId) showDragDockFor(modId);
+        });
+      }
+    });
+    el.addEventListener("dragend", () => {
+      draggedModuleId = null;
+      hideDragDock();
+      clearDragHighlights();
+    });
+  }
+
+  function bindSlotDropTarget(el, slotIdx) {
+    el.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      el.classList.add("drag-over");
+    });
+    el.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      el.classList.add("drag-over");
+    });
+    el.addEventListener("dragleave", (e) => {
+      if (!el.contains(e.relatedTarget)) {
+        el.classList.remove("drag-over");
+      }
+    });
+    el.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.classList.remove("drag-over");
+      let droppedId = draggedModuleId;
+      if (!droppedId && e.dataTransfer) {
+        try { droppedId = e.dataTransfer.getData("text/plain"); } catch {}
+      }
+      draggedModuleId = null;
+      hideDragDock();
+      clearDragHighlights();
+      if (droppedId && NC.features.placeModuleAtSlot(droppedId, slotIdx)) {
+        renderTabBar();
+        renderModuleManager();
+      }
+    });
+  }
+
+  function updateModuleToolbarUI() {
+    const active = NC.state.activeTabId;
+    const isRealModule = Boolean(active && active !== "modules");
+    const def = isRealModule ? NC.features.getModuleDef(active) : null;
+    const label = def ? `${def.icon} ${tr(def.nameKey)}` : "";
+
+    if (dom.moduleToolbar) {
+      dom.moduleToolbar.classList.toggle("visible", isRealModule);
+    }
+    if (dom.moduleToolbarName) {
+      dom.moduleToolbarName.textContent = label;
+    }
+    if (dom.stageModuleTitle) {
+      dom.stageModuleTitle.textContent = label;
+    }
+    if (dom.moduleExpandBtn) {
+      dom.moduleExpandBtn.title = tr("mod_stage_btn_title");
+    }
+    if (dom.moduleHelpBtn) {
+      dom.moduleHelpBtn.title = tr("mod_help_btn_title");
+    }
+  }
+
+  function setModuleStageMode(on) {
+    const want = Boolean(on);
+    if (want) {
+      if (!NC.state.activeTabId || NC.state.activeTabId === "modules") {
+        const fallback = NC.state.meta.pinnedTabs[0];
+        if (!fallback) return;
+        activateTab(fallback);
+      }
+      if (!NC.state.meta.extrasOpen) {
+        NC.state.meta.extrasOpen = true;
+        updateExtrasCollapseUI();
+      }
+    }
+    moduleStageActive = want;
+    document.body.classList.toggle("module-stage-mode", moduleStageActive);
+    if (dom.moduleStageBar) {
+      dom.moduleStageBar.setAttribute("aria-hidden", String(!moduleStageActive));
+    }
+    if (dom.stageCounter) {
+      dom.stageCounter.textContent = formatNumber(NC.state.count);
+    }
+    updateModuleToolbarUI();
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+  }
+
+  function isModuleStageActive() {
+    return moduleStageActive;
   }
 
   // ====================
@@ -263,6 +728,7 @@
       btn.textContent = prefix + tr(def.nameKey).toUpperCase();
       btn.title = tr(def.descKey);
       btn.addEventListener("click", () => activateTab(id));
+      bindSlotDropTarget(btn, idx);
       dom.tabBar.appendChild(btn);
     });
 
@@ -284,12 +750,19 @@
     NC.state.activeTabId = tabId;
     const pinned = NC.state.meta.pinnedTabs;
 
+    if (NC.ext) NC.ext.ensurePane(tabId);
+
     document.querySelectorAll(".tab-pane").forEach(pane => {
       pane.classList.toggle("active", pane.id === "tab-" + tabId);
     });
 
     const isPreview = tabId !== "modules" && !pinned.includes(tabId);
     dom.previewNotice.classList.toggle("visible", isPreview);
+
+    if (tabId === "modules" && moduleStageActive) {
+      setModuleStageMode(false);
+    }
+    updateModuleToolbarUI();
 
     renderTabBar();
 
@@ -329,6 +802,8 @@
     else if (tabId === "fingerprint" && NC.cosmic) NC.cosmic.renderFingerprint();
     else if (tabId === "orbit" && NC.cosmic) NC.cosmic.renderOrbitGrid();
 
+    if (NC.ext) NC.ext.onActivate(tabId);
+    if (NC.rpg) NC.rpg.recordModuleVisit(tabId);
     if (NC.world) NC.world.syncVisualizerLoop();
     if (NC.games) NC.games.syncSniperLoop();
     if (NC.cosmic) {
@@ -343,17 +818,128 @@
     renderModuleManager();
   }
 
+  function setModuleSearchQuery(q) {
+    activeModSearch = String(q || "").trim().toLowerCase();
+    renderModuleManager();
+  }
+
+  function applyTabProfile(tabs) {
+    const valid = new Set(MODULES.map(m => m.id));
+    const next = (tabs || []).filter(id => valid.has(id)).slice(0, 5);
+    if (!next.length) return;
+    NC.state.meta.pinnedTabs = next;
+    NC.storage.save();
+    renderTabBar();
+    renderModuleManager();
+  }
+
+  function renderModuleProfilesBar() {
+    if (!dom.modProfilesBar) return;
+    dom.modProfilesBar.textContent = "";
+
+    const lbl = document.createElement("span");
+    lbl.className = "mod-profiles-lbl";
+    lbl.textContent = tr("mod_profiles_lbl");
+    dom.modProfilesBar.appendChild(lbl);
+
+    const presets = [
+      { key: "mod_profile_preset_default", tabs: ["yearcount", "numlab", "timebars", "milestones", "chronicle"] },
+      { key: "mod_profile_preset_focus",   tabs: ["pomodoro", "workday", "countdowns", "stopwatch", "datecalc"] },
+      { key: "mod_profile_preset_games",   tabs: ["sniper", "reflex", "rhythm", "quiz", "puzzle"] },
+      { key: "mod_profile_preset_cosmos",    tabs: ["organism", "planets", "orbit", "fingerprint", "moon"] },
+      { key: "mod_profile_preset_calendars", tabs: ["cal_french_rev", "cal_mars_darian", "cal_roman_auc", "cal_13month", "cal_fibonacci_clock"] },
+      { key: "mod_profile_preset_power",     tabs: ["mod_profiles", "future_sandbox", "custom_alarms", "ics_export", "diagnostics"] }
+    ];
+
+    for (const p of presets) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip";
+      btn.textContent = tr(p.key);
+      btn.addEventListener("click", () => applyTabProfile(p.tabs));
+      dom.modProfilesBar.appendChild(btn);
+    }
+
+    const userProfiles = NC.state.meta.tabProfiles || [];
+    for (const up of userProfiles) {
+      const wrap = document.createElement("span");
+      wrap.style.display = "inline-flex";
+      wrap.style.alignItems = "center";
+      wrap.style.gap = "2px";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip active";
+      btn.textContent = `★ ${up.name}`;
+      btn.addEventListener("click", () => applyTabProfile(up.tabs));
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "wc-del";
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        NC.state.meta.tabProfiles = userProfiles.filter(x => x.id !== up.id);
+        NC.storage.save();
+        renderModuleProfilesBar();
+      });
+
+      wrap.append(btn, del);
+      dom.modProfilesBar.appendChild(wrap);
+    }
+  }
+
+  function renderModuleCategoryBar() {
+    if (!dom.modCatBar) return;
+    dom.modCatBar.textContent = "";
+
+    const presentCats = new Set(MODULES.map(m => m.cat));
+    const catOrder = ["all", "core", "calendars", "clocks", "tools", "time", "math", "space", "art", "audio", "play", "culture", "quest", "power"];
+
+    for (const cat of catOrder) {
+      if (cat !== "all" && !presentCats.has(cat)) continue;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "filter-chip" + (activeModCategory === cat ? " active" : "");
+      const count = cat === "all" ? MODULES.length : MODULES.filter(m => m.cat === cat).length;
+      chip.textContent = `${tr("mod_cat_" + cat)} (${count})`;
+      chip.addEventListener("click", () => setModuleCategoryFilter(cat));
+      dom.modCatBar.appendChild(chip);
+    }
+  }
+
   function renderModuleManager() {
     const pinned = NC.state.meta.pinnedTabs;
+    renderModuleProfilesBar();
+    renderModuleCategoryBar();
 
-    // 1. Oben: Die 5 aktiven Slots
+    // 1. Oben: Die 5 aktiven Slots (mit Drag & Drop zum Umsortieren & Befüllen)
     dom.activeSlotsGrid.textContent = "";
-    pinned.forEach((id, idx) => {
+    const maxSlots = NC.config.MAX_PINNED_TABS || 5;
+    for (let idx = 0; idx < maxSlots; idx++) {
+      const id = pinned[idx];
+      if (!id) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "slot-card empty-slot";
+        const badge = document.createElement("div");
+        badge.className = "slot-badge";
+        badge.textContent = tr("mod_slot_num", { num: idx + 1 });
+        const emptyLbl = document.createElement("div");
+        emptyLbl.className = "slot-empty-label";
+        emptyLbl.textContent = tr("mod_dnd_empty");
+        emptyCard.append(badge, emptyLbl);
+        bindSlotDropTarget(emptyCard, idx);
+        dom.activeSlotsGrid.appendChild(emptyCard);
+        continue;
+      }
+
       const def = NC.features.getModuleDef(id);
-      if (!def) return;
+      if (!def) continue;
 
       const card = document.createElement("div");
       card.className = "slot-card" + (idx === 0 ? " fav" : "");
+      card.title = tr("mod_dnd_hint");
+      bindDragSource(card, id);
+      bindSlotDropTarget(card, idx);
 
       const top = document.createElement("div");
       const badge = document.createElement("div");
@@ -362,7 +948,11 @@
 
       const name = document.createElement("div");
       name.className = "slot-name";
-      name.textContent = `${def.icon} ${tr(def.nameKey)}`;
+      const grip = document.createElement("span");
+      grip.className = "drag-grip";
+      grip.setAttribute("aria-hidden", "true");
+      grip.textContent = "⋮⋮";
+      name.append(grip, document.createTextNode(`${def.icon} ${tr(def.nameKey)}`));
       top.append(badge, name);
 
       const acts = document.createElement("div");
@@ -422,13 +1012,31 @@
 
       card.append(top, acts);
       dom.activeSlotsGrid.appendChild(card);
+    }
+
+    // 2. Unten: Alle verfügbaren Module im Katalog (gefiltert nach Kategorie & Suche)
+    dom.modCatalogGrid.textContent = "";
+    const filtered = MODULES.filter(m => {
+      if (activeModCategory !== "all" && m.cat !== activeModCategory) return false;
+      if (activeModSearch) {
+        const hay = `${tr(m.nameKey)} ${tr(m.descKey)} ${m.id} ${m.icon}`.toLowerCase();
+        if (!hay.includes(activeModSearch)) return false;
+      }
+      return true;
     });
 
-    // 2. Unten: Alle 15 Module im Katalog
-    dom.modCatalogGrid.textContent = "";
-    const filtered = activeModCategory === "all"
-      ? MODULES
-      : MODULES.filter(m => m.cat === activeModCategory);
+    if (dom.modMatchCount) {
+      dom.modMatchCount.textContent = tr("mod_match_info", { shown: filtered.length, total: MODULES.length });
+    }
+
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "capsule-empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = tr("mod_no_match");
+      dom.modCatalogGrid.appendChild(empty);
+      return;
+    }
 
     for (const mod of filtered) {
       const slotIdx = pinned.indexOf(mod.id);
@@ -437,13 +1045,19 @@
 
       const card = document.createElement("div");
       card.className = "mod-card" + (isPinned ? " pinned" : "") + (isFav ? " fav" : "");
+      card.title = tr("mod_dnd_hint");
+      bindDragSource(card, mod.id, true);
 
       const head = document.createElement("div");
       head.className = "mod-card-head";
 
       const title = document.createElement("div");
       title.className = "mod-card-title";
-      title.textContent = `${mod.icon} ${tr(mod.nameKey)}`;
+      const grip = document.createElement("span");
+      grip.className = "drag-grip";
+      grip.setAttribute("aria-hidden", "true");
+      grip.textContent = "⋮⋮";
+      title.append(grip, document.createTextNode(`${mod.icon} ${tr(mod.nameKey)}`));
 
       const stateEl = document.createElement("span");
       stateEl.className = "mod-card-state";
@@ -491,6 +1105,17 @@
       openBtn.textContent = tr("mod_btn_open");
       openBtn.addEventListener("click", () => activateTab(mod.id));
       actions.appendChild(openBtn);
+
+      const stageBtn = document.createElement("button");
+      stageBtn.type = "button";
+      stageBtn.className = "slot-mini-btn stage-expand-btn";
+      stageBtn.textContent = "⛶";
+      stageBtn.title = tr("mod_stage_btn_title");
+      stageBtn.addEventListener("click", () => {
+        activateTab(mod.id);
+        setModuleStageMode(true);
+      });
+      actions.appendChild(stageBtn);
 
       card.append(head, desc, actions);
       dom.modCatalogGrid.appendChild(card);
@@ -555,10 +1180,37 @@
   // ====================
   // SPRACHE & STATISCHE TEXTE
   // ====================
+  function applyGamingModeUI() {
+    const isGaming = NC.state.meta.gamingMode !== false;
+    document.body.classList.toggle("classic-mode", !isGaming);
+    const modeBtn = document.getElementById("mode-toggle");
+    const modeLbl = document.getElementById("mode-label");
+    if (modeBtn) modeBtn.classList.toggle("active", isGaming);
+    if (modeLbl) modeLbl.textContent = isGaming ? tr("btn_mode_gaming") : tr("btn_mode_classic");
+    if (!isGaming) {
+      const orb = document.getElementById("anomaly-orb");
+      if (orb) orb.classList.remove("visible");
+      if (NC.rpgVault && NC.rpgVault.removeActiveComet) NC.rpgVault.removeActiveComet();
+      if (NC.rpgHub && NC.rpgHub.closeHub) NC.rpgHub.closeHub();
+    }
+  }
+
   function applyLanguageUI() {
     if (NC.i18n) NC.i18n.applyToDOM(document);
     const lang = NC.i18n ? NC.i18n.getLang() : "de";
     dom.langLabel.textContent = lang === "de" ? "🌐 EN" : "🌐 DE";
+    applyGamingModeUI();
+    updateModuleToolbarUI();
+    renderVersionBadge();
+    if (dom.changelogModal && dom.changelogModal.classList.contains("open")) renderChangelogModal();
+    if (dom.guideModal && dom.guideModal.classList.contains("open")) {
+      renderGuideCategories();
+      if (guideState.tab === "az") renderGuideAZ();
+    }
+    const rpgModalEl = document.getElementById("rpg-modal");
+    if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) {
+      NC.rpgHub.renderHub();
+    }
 
     updateMottoUI();
     updateConsentUI();
@@ -586,6 +1238,7 @@
     if (NC.games) NC.games.renderAll();
     if (NC.plus) NC.plus.renderAll();
     if (NC.cosmic) NC.cosmic.renderAll();
+    if (NC.ext) NC.ext.onLanguageChange();
     renderAll(false);
   }
 
@@ -941,6 +1594,10 @@
   }
 
   function updateRadar(triggerVisualPulse) {
+    if (!NC.state.meta.gamingMode) {
+      if (dom.counterBox) dom.counterBox.classList.remove("pattern-hit");
+      return false;
+    }
     const count = NC.state.count;
     const hit = detectPattern(count);
 
@@ -1756,6 +2413,7 @@
     const formatted = formatNumber(count);
 
     dom.counter.textContent = formatted;
+    if (dom.stageCounter) dom.stageCounter.textContent = formatted;
     if (isLiveTick && meta.digitStyle === "flip") {
       dom.counter.classList.remove("flip-tick");
       void dom.counter.offsetWidth;
@@ -1787,6 +2445,7 @@
 
     const patternHit = updateRadar(isLiveTick);
     if (NC.cosmic) NC.cosmic.onTick(isLiveTick, patternHit);
+    if (NC.ext) NC.ext.onTick(isLiveTick);
 
     if (isLiveTick) {
       NC.features.checkRankUp(true);
@@ -1820,9 +2479,27 @@
     resetCaches,
     renderTabBar,
     activateTab,
+    setModuleStageMode,
+    isModuleStageActive,
+    updateModuleToolbarUI,
+    renderVersionBadge,
+    openChangelogModal,
+    closeChangelogModal,
+    openGuideModal,
+    openGuideForModule,
+    closeGuideModal,
+    setGuideTab,
+    setGuideCategory,
+    setGuideSearch,
+    selectGuideModule,
+    stepGuideModule,
+    renderGuideAZ,
     setModuleCategoryFilter,
+    setModuleSearchQuery,
+    applyTabProfile,
     renderModuleManager,
     updateMottoUI,
+    applyGamingModeUI,
     applyLanguageUI,
     detectDevice,
     applyFontScale,
