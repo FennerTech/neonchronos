@@ -3851,11 +3851,11 @@ select.field-input optgroup {
   box-shadow: 0 0 14px rgba(214, 189, 120, .28);
 }
 
-.rpg-modal-box {
-  width: min(1240px, 95vw);
-  max-width: 1240px;
-  max-height: 92vh;
-  padding: clamp(18px, 2.4vw, 28px);
+.modal.modal-wide.rpg-modal-box {
+  width: calc(100vw - 28px);
+  max-width: min(1760px, calc((100vw - 28px) / var(--font-scale, 1)));
+  max-height: calc(94vh / var(--font-scale, 1));
+  padding: clamp(18px, 2vw, 28px);
 }
 
 .rpg-modal-box .modal-title {
@@ -4505,8 +4505,9 @@ select.field-input optgroup {
 }
 
 @media (max-width: 780px) {
-  .rpg-modal-box {
+  .modal.modal-wide.rpg-modal-box {
     width: 96vw;
+    max-width: 96vw;
     padding: 14px;
   }
   .rpg-choice-grid,
@@ -4602,7 +4603,7 @@ select.field-input optgroup {
 
 .rpg-relics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 8px;
 }
 
@@ -4614,7 +4615,10 @@ select.field-input optgroup {
   border-radius: 9px;
   border: 1px solid var(--border);
   background: rgba(0, 0, 0, .32);
-  opacity: .42;
+  opacity: .48;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
 }
 
 .rpg-trophy-tile.owned {
@@ -4623,8 +4627,61 @@ select.field-input optgroup {
   background: linear-gradient(145deg, rgba(var(--green-rgb), .09), rgba(0, 0, 0, .35));
 }
 
-.rpg-tr-ico { font-size: 18px; }
+.rpg-relic-tile {
+  cursor: pointer;
+  justify-content: space-between;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .14s ease;
+}
+
+.rpg-relic-tile:hover,
+.rpg-relic-tile.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(214, 189, 120, .22);
+  transform: translateY(-1px);
+}
+
+.rpg-tr-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rpg-tr-ico { font-size: 18px; flex: 0 0 auto; }
 .rpg-tr-nm { font-size: 12px; font-weight: 800; color: #eef9f2; }
+
+.rpg-tr-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 189, 120, .38);
+  background: rgba(214, 189, 120, .1);
+}
+
+.rpg-tr-tag.locked {
+  color: var(--muted);
+  border-color: var(--border);
+  background: rgba(0, 0, 0, .28);
+}
+
+.rpg-relic-detail {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 189, 120, .42);
+  background: rgba(214, 189, 120, .08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #e8f5ee;
+  display: none;
+}
+
+.rpg-relic-detail.open {
+  display: block;
+}
 
 /* SCHWEBENDER ZEIT-KOMET AUF DEM COCKPIT */
 @keyframes cometGlide {
@@ -4724,6 +4781,315 @@ body.classic-mode .rpg-comet-orb {
     right: 0;
     transform: none;
     text-align: right;
+  }
+}
+
+/* ==========================================================================
+   IMPOSANTES TRIUMPH-FEIER-MODAL (GROSSE HAUPT-AUFGABEN) & 100-ÄONEN-ARCHIV
+   ========================================================================== */
+.triumph-backdrop {
+  z-index: 420;
+  background: radial-gradient(circle at 50% 45%, rgba(214, 189, 120, .24), rgba(2, 6, 6, .88));
+}
+
+.triumph-box {
+  position: relative;
+  max-width: 580px;
+  text-align: center;
+  padding: 28px 26px 24px;
+  border: 2px solid var(--gold);
+  background: radial-gradient(ellipse at 50% 0%, rgba(214, 189, 120, .22), rgba(7, 16, 14, .97) 68%);
+  box-shadow:
+    0 0 60px rgba(214, 189, 120, .38),
+    0 0 28px rgba(var(--green-rgb), .24),
+    0 24px 70px rgba(0, 0, 0, .85);
+}
+
+.triumph-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.triumph-kicker {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.triumph-icon {
+  font-size: 62px;
+  line-height: 1.1;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 22px rgba(214, 189, 120, .65));
+}
+
+.triumph-title {
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #fff6d6;
+  text-shadow: 0 0 18px rgba(214, 189, 120, .45);
+  margin-bottom: 12px;
+}
+
+.triumph-desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #d7ebe1;
+}
+
+.triumph-reward {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1px solid rgba(var(--green-rgb), .52);
+  background: rgba(var(--green-rgb), .12);
+  color: var(--green);
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.triumph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* 3 SELTENHEITEN FÜR ÄONEN-KUGELN (#anomaly-orb) */
+.anomaly-orb.orb-common {
+  border-color: var(--green);
+  background: radial-gradient(circle at 30% 30%, rgba(var(--green-rgb), .32), rgba(8, 22, 16, .94));
+  box-shadow: 0 0 24px rgba(var(--green-rgb), .55);
+}
+
+.anomaly-orb.orb-rare {
+  border-color: var(--cyan);
+  background: radial-gradient(circle at 30% 30%, rgba(var(--cyan-rgb), .4), rgba(6, 18, 26, .95));
+  color: #e6fbff;
+  box-shadow: 0 0 30px rgba(var(--cyan-rgb), .7), 0 0 14px rgba(100, 210, 255, .45);
+}
+
+.anomaly-orb.orb-legendary {
+  border-color: #ffe27a;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 225, 110, .55), rgba(34, 22, 6, .96));
+  color: #fffbe6;
+  box-shadow: 0 0 38px rgba(255, 215, 80, .88), 0 0 18px rgba(255, 140, 60, .6);
+}
+
+/* ÄONEN-ARCHIV STATISTIK & 10 EPOCHEN */
+.aeon-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aeon-epochs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 9px;
+}
+
+.aeon-ep-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, .3);
+}
+
+.aeon-ep-card.done {
+  border-color: rgba(214, 189, 120, .68);
+  background: linear-gradient(145deg, rgba(214, 189, 120, .14), rgba(0, 0, 0, .36));
+}
+
+.aeon-ep-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #eef9f2;
+}
+
+.aeon-dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.aeon-dot {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .1);
+}
+
+.aeon-dot.got {
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(var(--green-rgb), .55);
+}
+
+.aeon-dot.master {
+  border: 1px solid rgba(214, 189, 120, .5);
+}
+
+.aeon-dot.master.got {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(214, 189, 120, .8);
+}
+
+/* AUSFÜHRLICHE GAMING-STATISTIK (DESKTOP & MOBIL OPTIMIERT, 0 HORIZONTAL-SCROLL) */
+.rpg-st-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.rpg-st-kpi {
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(var(--green-rgb), .32);
+  background: linear-gradient(145deg, rgba(var(--green-rgb), .08), rgba(0, 0, 0, .38));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rpg-st-kpi span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: .8px;
+}
+
+.rpg-st-kpi strong {
+  font-family: "Consolas", monospace;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+.rpg-st-kpi small {
+  font-size: 11px;
+  color: #b7d2c6;
+}
+
+.rpg-st-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.rpg-st-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.rpg-st-sec {
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, .26);
+  overflow: hidden;
+}
+
+.rpg-st-sec-head {
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  background: rgba(214, 189, 120, .08);
+  border-bottom: 1px solid rgba(214, 189, 120, .2);
+}
+
+.rpg-st-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.rpg-st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(90px, .7fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(var(--green-rgb), .08);
+}
+
+.rpg-st-row:last-child {
+  border-bottom: none;
+}
+
+.rpg-st-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e8f5ee;
+  word-break: break-word;
+}
+
+.rpg-st-vals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rpg-st-val {
+  font-family: "Consolas", monospace;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+.rpg-st-rem {
+  font-size: 11.5px;
+  color: var(--cyan);
+}
+
+.rpg-st-rem.done {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+@media (max-width: 1020px) {
+  .rpg-st-sections {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .rpg-st-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .rpg-st-kpi strong {
+    font-size: 15.5px;
+  }
+  .rpg-st-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+  .rpg-st-lbl {
+    font-size: 12.5px;
+  }
+  .rpg-st-val {
+    font-size: 13px;
+  }
+  .rpg-st-bar:empty {
+    display: none;
   }
 }
 

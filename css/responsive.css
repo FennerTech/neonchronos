@@ -90,9 +90,78 @@ html[data-device="tablet"] .stat-sub {
   }
 }
 
+/* Smartphone-Schnellleiste: auf Desktop & Tablet komplett ausgeblendet! */
+.mobile-quick-bar {
+  display: none;
+}
+
+.mobile-menu-arrow {
+  display: inline-block;
+  margin-left: 5px;
+  transition: transform .18s ease;
+}
+
+.mobile-menu-btn.open .mobile-menu-arrow {
+  transform: rotate(180deg);
+}
+
 /* ==========================================================================
-   SMARTPHONE-OPTIMIERUNG (<= 600px bzw. data-device="mobile")
+   SMARTPHONE-OPTIMIERUNG (<= 640px bzw. data-device="mobile")
    ========================================================================== */
+@media (max-width: 640px) {
+  .mobile-quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+  }
+  .mobile-quick-bar .mobile-menu-btn {
+    flex: 1;
+    justify-content: center;
+    border-color: rgba(var(--cyan-rgb), .42);
+    color: var(--cyan);
+  }
+  .mobile-quick-bar .mobile-menu-btn.open {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(var(--green-rgb), .12);
+  }
+  body.classic-mode #mobile-rpg-btn {
+    display: none !important;
+  }
+  #header-controls {
+    display: none;
+    padding-top: 8px;
+    border-top: 1px solid rgba(var(--green-rgb), .12);
+  }
+  #header-controls.mobile-open {
+    display: flex;
+  }
+  .header-badges {
+    gap: 5px;
+  }
+  .intro {
+    margin: 10px 0 12px;
+  }
+}
+
+html[data-device="mobile"] .mobile-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+html[data-device="mobile"] #header-controls {
+  display: none;
+  padding-top: 8px;
+  border-top: 1px solid rgba(var(--green-rgb), .12);
+}
+
+html[data-device="mobile"] #header-controls.mobile-open {
+  display: flex;
+}
+
 html[data-device="mobile"] body {
   align-items: flex-start;
   padding: 8px;
