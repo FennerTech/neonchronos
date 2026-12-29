@@ -23,7 +23,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://fennertech.github.io/neonchronos/">
   <meta property="og:title" content="NEON CHRONOS – Der ewige Sekundenzähler">
-  <meta property="og:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Minispielen, Sternen-Shop &amp; Zeitkapsel.">
+  <meta property="og:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 200 frei wählbaren Modulen – 64 Live-Kalender, Uhren, Kosmos, Mathe, Klang-Synthese, Minispiele &amp; Zeitkapsel.">
   <meta property="og:image" content="https://fennertech.github.io/neonchronos/neonchronos.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1136">
@@ -33,7 +33,7 @@
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NEON CHRONOS – Der ewige Sekundenzähler">
-  <meta name="twitter:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 frei wählbaren Modulen, Silvester-Countdown, Fokus-Timer, Minispielen &amp; Zeitkapsel.">
+  <meta name="twitter:description" content="Jede Sekunde zählt: Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 200 frei wählbaren Modulen – 64 Live-Kalender, Uhren, Kosmos, Mathe, Minispiele &amp; Zeitkapsel.">
   <meta name="twitter:image" content="https://fennertech.github.io/neonchronos/neonchronos.jpg">
   <meta name="twitter:image:alt" content="NEON CHRONOS – Der ewige Sekundenzähler im Neon-Design">
 
@@ -46,7 +46,7 @@
       "alternateName": "Neon Chronos – Der ewige Sekundenzähler",
       "url": "https://fennertech.github.io/neonchronos/",
       "image": "https://fennertech.github.io/neonchronos/neonchronos.jpg",
-      "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 36 anpassbaren Zeit-Modulen, Silvester-Countdown, Zahlen-Labor, Minispielen, Sternen-Shop, Fokus-Timer, Weltzeit, Zeitkapsel und Logbuch.",
+      "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 200 anpassbaren Zeit-Modulen: 64 ungewöhnliche Kalender mit Live-Uhren, exotische Uhren, Kosmos, Mathematik, generative Kunst, Web-Audio-Synthese, Minispiele, Fokus-Werkzeuge und Zeitkapsel.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web Browser",
       "inLanguage": ["de", "en"],
@@ -113,32 +113,37 @@
       <div class="header-controls">
         <div class="controls-group">
           <div class="font-scale-group" role="group" aria-label="Textgröße">
-            <button id="font-dec" class="font-scale-btn" type="button" data-i18n-title="btn_font_dec_title" title="Textgröße verkleinern">A−</button>
-            <button id="font-reset" class="font-scale-btn" type="button" data-i18n-title="btn_font_reset_title" title="Textgröße auf Normal (100 %) zurücksetzen">A</button>
-            <button id="font-inc" class="font-scale-btn" type="button" data-i18n-title="btn_font_inc_title" title="Textgröße vergrößern">A+</button>
+            <button id="font-dec" class="font-scale-btn has-tip" type="button" data-i18n-title="btn_font_dec_title">A−</button>
+            <button id="font-reset" class="font-scale-btn has-tip" type="button" data-i18n-title="btn_font_reset_title">A</button>
+            <button id="font-inc" class="font-scale-btn has-tip" type="button" data-i18n-title="btn_font_inc_title">A+</button>
           </div>
-          <button id="lang-toggle" class="pill-btn" type="button" data-i18n-title="btn_lang_title" title="Switch to English / Sprache wechseln">
+          <button id="lang-toggle" class="pill-btn has-tip" type="button" data-i18n-title="btn_lang_title">
             <span id="lang-label">🌐 EN</span>
           </button>
         </div>
         <div class="controls-group">
-          <button id="sound-toggle" class="pill-btn" type="button" data-i18n-title="btn_sound_title" title="Klangwelten, Sound-Mixer, Zeitsignal &amp; Effekte">
+          <button id="sound-toggle" class="pill-btn has-tip" type="button" data-i18n-title="btn_sound_title">
             <span id="sound-label">TON: AUS</span>
           </button>
-          <button id="theme-toggle" class="pill-btn" type="button" data-i18n-title="btn_theme_title" title="Farbschema, Custom-Studio &amp; Ziffern-Stil">
+          <button id="theme-toggle" class="pill-btn has-tip" type="button" data-i18n-title="btn_theme_title">
             <span data-i18n="btn_theme">THEME</span>
           </button>
-          <button id="focus-toggle" class="pill-btn" type="button" data-i18n-title="btn_focus_title" title="Fokus- &amp; Schreibtisch-Vollbildmodus">
+          <button id="focus-toggle" class="pill-btn has-tip" type="button" data-i18n-title="btn_focus_title">
             <span data-i18n="btn_focus">◉ FOKUS</span>
           </button>
-          <button id="card-open" class="pill-btn" type="button" data-i18n-title="btn_card_title" title="Persönliche Chronos-Karte als PNG exportieren">
+          <button id="card-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_card_title">
             <span data-i18n="btn_card">▣ KARTE</span>
           </button>
-          <button id="header-wrapped-open" class="pill-btn" type="button" data-i18n-title="wrapped_title" title="Chronos Wrapped – Dein persönlicher Rückblick">
+          <button id="header-wrapped-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_wrapped_tip">
             <span data-i18n="btn_wrapped">✨ WRAPPED</span>
           </button>
-          <button id="term-open" class="pill-btn" type="button" data-i18n-title="btn_term_title" title="Neon-Kommandozeile / Terminal öffnen (Taste T)">&gt;_</button>
-          <button id="shortcuts-open" class="pill-btn" type="button" data-i18n-title="btn_shortcuts_title" title="Tastaturkürzel anzeigen (?)">?</button>
+          <button id="term-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_term_title">&gt;_</button>
+          <button id="mode-toggle" class="pill-btn mode-pill-btn has-tip active" type="button" data-i18n-title="btn_mode_title">
+            <span id="mode-label">🎮 GAMING</span>
+          </button>
+          <button id="rpg-open" class="pill-btn rpg-pill-btn has-tip" type="button" data-i18n-title="btn_rpg_title"><span data-i18n="btn_rpg">🎮 SPIELSTAND</span></button>
+          <button id="guide-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_guide_title"><span data-i18n="btn_guide">📖 ANLEITUNG</span></button>
+          <button id="shortcuts-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_shortcuts_title">?</button>
         </div>
       </div>
     </header>
@@ -320,12 +325,35 @@
       </button>
 
       <section class="extras-panel" id="extras-panel">
+        <!-- Vollbild-Bühnen-Kopfzeile (nur im Modul-Vollbild sichtbar) -->
+        <div class="module-stage-bar" id="module-stage-bar" aria-hidden="true">
+          <div class="stage-counter-wrap">
+            <span class="stage-brand">NEON CHRONOS</span>
+            <span class="stage-counter-val" id="stage-counter">0</span>
+            <span class="stage-counter-unit" data-i18n="stage_sec_unit">SEK.</span>
+          </div>
+          <div class="stage-module-title" id="stage-module-title"></div>
+          <button type="button" id="stage-close-btn" class="stage-close-btn" data-i18n-aria="stage_close_aria" aria-label="Vollbild schließen (ESC)">
+            <span aria-hidden="true">✕</span>
+            <span class="stage-close-esc">ESC</span>
+          </button>
+        </div>
+
         <!-- Dynamische 5+1 Tab-Leiste (Slots 1–5 + fester 6. Tab "⊞ MODULE") -->
         <div class="tab-bar" id="tab-bar" role="tablist"></div>
         <div class="preview-notice" id="preview-notice" data-i18n="mod_preview_banner"></div>
 
+        <!-- Dezente Modul-Toolbar für Vollbild- & Erklärungs-Buttons (bei allen 200 Modulen) -->
+        <div class="module-toolbar" id="module-toolbar">
+          <span class="module-toolbar-hint" id="module-toolbar-name"></span>
+          <div class="module-toolbar-actions">
+            <button type="button" id="module-help-btn" class="slot-mini-btn" data-i18n="mod_help_btn">? ERKLÄRUNG</button>
+            <button type="button" id="module-expand-btn" class="slot-mini-btn stage-expand-btn" data-i18n="mod_stage_btn">⛶ VOLLBILD</button>
+          </div>
+        </div>
+
         <!-- ==============================================================
-             6. FESTER TAB: MODUL-MANAGER (5 FAVORITEN-SLOTS + 15 MODULE)
+             6. FESTER TAB: MODUL-MANAGER 2.0 (PROFILE, SUCHE & ALLE MODULE)
              ============================================================== -->
         <div class="tab-pane" id="tab-modules" role="tabpanel">
           <div class="sub-block">
@@ -334,22 +362,24 @@
                 <div class="sub-title" data-i18n="modules_active_title">DEINE 5 AKTIVEN TABS (TAB 1 = ★ FAVORIT)</div>
                 <div class="mod-card-desc" style="margin-top:3px" data-i18n="modules_active_hint"></div>
               </div>
-              <button type="button" id="reset-tabs-btn" class="slot-mini-btn" data-i18n="modules_reset_btn">STANDARD-TABS</button>
+              <div class="controls-group">
+                <button type="button" id="save-profile-btn" class="slot-mini-btn gold" data-i18n="mod_profile_save">+ SET SPEICHERN</button>
+                <button type="button" id="reset-tabs-btn" class="slot-mini-btn" data-i18n="modules_reset_btn">STANDARD-TABS</button>
+              </div>
             </div>
+            <div class="mod-profiles-bar" id="mod-profiles-bar"></div>
             <div class="active-slots-grid" id="active-slots-grid"></div>
           </div>
 
           <div class="sub-block">
             <div class="sub-head">
-              <div class="sub-title" data-i18n="modules_catalog_title">ALLE 30 VERFÜGBAREN MODULE</div>
-              <div class="filter-row" style="margin-bottom:0">
-                <button class="filter-chip active" type="button" data-mod-cat="all" data-i18n="mod_cat_all">ALLE</button>
-                <button class="filter-chip" type="button" data-mod-cat="core" data-i18n="mod_cat_core">KERN</button>
-                <button class="filter-chip" type="button" data-mod-cat="tools" data-i18n="mod_cat_tools">WERKZEUGE</button>
-                <button class="filter-chip" type="button" data-mod-cat="time" data-i18n="mod_cat_time">ZEIT &amp; LABOR</button>
-                <button class="filter-chip" type="button" data-mod-cat="play" data-i18n="mod_cat_play">SPIEL &amp; LOG</button>
-              </div>
+              <div class="sub-title" data-i18n="modules_catalog_title">ALLE 36 VERFÜGBAREN MODULE</div>
+              <span class="modal-msg" id="mod-match-count"></span>
             </div>
+            <div class="mod-search-row">
+              <input type="search" id="mod-search" class="field-input" data-i18n-placeholder="mod_search_ph">
+            </div>
+            <div class="filter-row" id="mod-cat-bar"></div>
             <div class="mod-catalog-grid" id="mod-catalog-grid"></div>
           </div>
         </div>
@@ -1328,9 +1358,20 @@
         <span aria-hidden="true">·</span>
         <button type="button" id="consent-reopen" class="legal-btn" data-i18n="footer_cookie_settings">DATENSCHUTZEINSTELLUNGEN</button>
       </div>
-      <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
+      <div class="bottom-note-right">
+        <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.06</button>
+      </div>
     </div>
   </main>
+
+  <!-- SCHWEBENDES NEON-DRAG-DOCK (ERSCHEINT BEIM ZIEHEN WEITER UNTEN LIEGENDER MODULE) -->
+  <aside class="drag-dock" id="drag-dock" aria-hidden="true">
+    <div class="drag-dock-inner">
+      <div class="drag-dock-head" id="drag-dock-title"></div>
+      <div class="drag-dock-slots" id="drag-dock-slots"></div>
+    </div>
+  </aside>
 
   <!-- COOKIE- & SPEICHER-HINWEIS-BANNER -->
   <aside class="consent-banner" id="consent-banner" role="dialog" aria-labelledby="consent-title" aria-live="polite">
@@ -1412,12 +1453,15 @@
       </div>
       <div class="shortcuts-grid">
         <div class="sc-row"><span class="sc-key">F</span><span data-i18n="sc_focus"></span></div>
+        <div class="sc-row"><span class="sc-key">E</span><span data-i18n="sc_stage"></span></div>
         <div class="sc-row"><span class="sc-key">M</span><span data-i18n="sc_mute"></span></div>
         <div class="sc-row"><span class="sc-key">1–5</span><span data-i18n="sc_tabs"></span></div>
         <div class="sc-row"><span class="sc-key">6</span><span data-i18n="sc_mod"></span></div>
         <div class="sc-row"><span class="sc-key">C</span><span data-i18n="sc_cap"></span></div>
         <div class="sc-row"><span class="sc-key">W</span><span data-i18n="sc_wrap"></span></div>
         <div class="sc-row"><span class="sc-key">T</span><span data-i18n="sc_term"></span></div>
+        <div class="sc-row"><span class="sc-key">H</span><span data-i18n="sc_guide"></span></div>
+        <div class="sc-row"><span class="sc-key">G</span><span data-i18n="sc_rpg"></span></div>
         <div class="sc-row"><span class="sc-key">ESC</span><span data-i18n="sc_esc"></span></div>
         <div class="sc-row"><span class="sc-key">?</span><span data-i18n="sc_help"></span></div>
       </div>
@@ -1436,6 +1480,90 @@
         <input type="text" id="term-input" class="capsule-input" autocomplete="off" data-i18n-placeholder="term_ph">
         <button type="submit" class="capsule-btn" data-i18n="term_run">AUSFÜHREN</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VERSIONSVERLAUF & NEUHEITEN (v1.05) -->
+  <div class="modal-backdrop" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelog-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="changelog-modal-title" data-i18n="changelog_title">VERSIONSVERLAUF &amp; NEUHEITEN</div>
+        <button id="changelog-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <p class="mod-card-desc" style="margin-bottom:12px" data-i18n="changelog_sub"></p>
+      <div class="changelog-list" id="changelog-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ANLEITUNG & 200-MODULE-HANDBUCH (A–Z) -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal modal-wide guide-modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="guide-modal-title" data-i18n="guide_title">NEON CHRONOS · ANLEITUNG &amp; HANDBUCH</div>
+        <button id="guide-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <div class="guide-tabs" role="tablist">
+        <button type="button" class="filter-chip active" id="guide-tab-intro-btn" data-guide-tab="intro" data-i18n="guide_tab_intro"></button>
+        <button type="button" class="filter-chip" id="guide-tab-az-btn" data-guide-tab="az" data-i18n="guide_tab_az"></button>
+      </div>
+
+      <!-- REITER 1: SCHNELLSTART & SINN -->
+      <div class="guide-pane active" id="guide-pane-intro">
+        <p class="guide-lead" data-i18n="guide_intro_lead"></p>
+        <div class="guide-intro-grid">
+          <div class="guide-intro-card">
+            <div class="guide-card-t" data-i18n="guide_c1_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c1_d"></div>
+          </div>
+          <div class="guide-intro-card">
+            <div class="guide-card-t" data-i18n="guide_c2_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c2_d"></div>
+          </div>
+          <div class="guide-intro-card">
+            <div class="guide-card-t" data-i18n="guide_c3_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c3_d"></div>
+          </div>
+          <div class="guide-intro-card">
+            <div class="guide-card-t" data-i18n="guide_c4_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c4_d"></div>
+          </div>
+          <div class="guide-intro-card guide-intro-wide">
+            <div class="guide-card-t" data-i18n="guide_c5_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c5_d"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REITER 2: ALLE 200 MODULE ALPHABETISCH (A–Z) ALS RUHIGE EINZELANSICHT -->
+      <div class="guide-pane" id="guide-pane-az">
+        <div class="guide-controls">
+          <select id="guide-cat-select" class="field-input" aria-label="Kategorie"></select>
+          <input type="search" id="guide-search" class="field-input" data-i18n-placeholder="guide_search_ph">
+        </div>
+        <div class="guide-picker-row">
+          <button type="button" id="guide-prev-btn" class="slot-mini-btn" data-i18n="guide_prev_btn">◀ ZURÜCK</button>
+          <select id="guide-mod-select" class="field-input guide-mod-select" aria-label="Modul auswählen"></select>
+          <button type="button" id="guide-next-btn" class="slot-mini-btn" data-i18n="guide_next_btn">WEITER ▶</button>
+        </div>
+        <div class="guide-pos-line" id="guide-count-info"></div>
+        <div class="guide-detail-card" id="guide-detail-card"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHRONOS SPIELSTAND & GAME-HUB (PAKET A–C) -->
+  <div class="modal-backdrop" id="rpg-modal" role="dialog" aria-modal="true" aria-labelledby="rpg-modal-title">
+    <div class="modal modal-wide rpg-modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="rpg-modal-title" data-i18n="rpg_modal_title">NEON CHRONOS · DEIN SPIELSTAND &amp; GAME-HUB</div>
+          <div class="mod-card-desc" style="margin-top:2px" data-i18n="rpg_sacred_note"></div>
+        </div>
+        <button id="rpg-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <div class="rpg-player-banner" id="rpg-player-banner"></div>
+      <div class="rpg-tabs-bar" id="rpg-tabs-bar" role="tablist"></div>
+      <div class="rpg-body" id="rpg-body"></div>
     </div>
   </div>
 
@@ -1461,6 +1589,7 @@
   <script src="js/lang-en.js"></script>
   <script src="js/lang-extra.js"></script>
   <script src="js/lang-cosmic.js"></script>
+  <script src="js/rpg-lang.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/formatters.js"></script>
@@ -1474,6 +1603,31 @@
   <script src="js/modules-games.js"></script>
   <script src="js/modules-plus.js"></script>
   <script src="js/modules-cosmic.js"></script>
+  <script src="js/ext-core.js"></script>
+  <script src="js/world-10-power.js"></script>
+  <script src="js/world-1-clocks.js"></script>
+  <script src="js/world-2-math.js"></script>
+  <script src="js/world-3-space.js"></script>
+  <script src="js/world-4-art.js"></script>
+  <script src="js/world-5-audio.js"></script>
+  <script src="js/world-6-games.js"></script>
+  <script src="js/world-7-daily.js"></script>
+  <script src="js/world-8-culture.js"></script>
+  <script src="js/world-9-quest.js"></script>
+  <script src="js/world-11-calendars.js"></script>
+  <script src="js/world-12-cal-ancient.js"></script>
+  <script src="js/world-13-cal-world.js"></script>
+  <script src="js/world-14-cal-reform.js"></script>
+  <script src="js/world-15-cal-astro.js"></script>
+  <script src="js/world-16-cal-pop.js"></script>
+  <script src="js/guide-data-1.js"></script>
+  <script src="js/guide-data-2.js"></script>
+  <script src="js/guide-data-3.js"></script>
+  <script src="js/guide-data-4.js"></script>
+  <script src="js/rpg-core.js"></script>
+  <script src="js/rpg-hub.js"></script>
+  <script src="js/rpg-arena.js"></script>
+  <script src="js/rpg-vault.js"></script>
   <script src="js/card.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
