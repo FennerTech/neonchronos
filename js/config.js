@@ -5,12 +5,26 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.08",
+    APP_VERSION: "1.09",
     CHANGELOG: [
+      {
+        version: "1.09",
+        date: "2026-12-29",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Smartphone-Optimierung für Spielstand, Statistik & alle Popups: Das Schließen-„×“ klebt jetzt fest sichtbar oben am Bildschirmrand (kein Abschneiden mehr durch mobile Browser-Leisten dank 100dvh).",
+            "Kompakte mobile Navigation im 🎮 SPIELSTAND: Statt 7 Reihen Tab-Buttons gibt es am Handy nun eine platzsparende 2-Zeilen-Statusleiste und ein einzelnes Auswahlfeld + 1-Klick-Button für Übersicht/Statistik – so sind alle Werte sofort ohne Scrollen sichtbar!"
+          ],
+          en: [
+            "Smartphone overhaul for Game Hub, Statistics & all modals: the close '×' button now stays pinned cleanly at the top edge (never cut off by mobile browser toolbars thanks to 100dvh).",
+            "Compact mobile navigation inside 🎮 GAME HUB: replaces 7 rows of tab buttons on phones with a slim 2-line player bar plus a single dropdown switcher & 1-tap Overview/Stats toggle so your numbers appear immediately!"
+          ]
+        }
+      },
       {
         version: "1.08",
         date: "2026-12-29",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Echter Komplett-Reset (↺ ZURÜCKSETZEN): Löscht nach deutlicher Sicherheitsabfrage nun restlos den gesamten Spiel- und Zählerstand aus dem Browser-Speicher (Zähler, Statistiken, Level/XP, Sammelkarten, Relikte, 100-Äonen-Archiv, Turm, Bosse, Erfolge, Zeitkapseln, Ziele & Einstellungen) und startet NEON CHRONOS sauber bei 0 neu."

@@ -25,6 +25,8 @@
     if (!modal) return;
     renderHub();
     modal.classList.add("open");
+    const box = modal.querySelector(".rpg-modal-box");
+    if (box) box.scrollTop = 0;
   }
 
   function closeHub() {
@@ -103,21 +105,58 @@
     });
   }
 
+  let mobileNavBound = false;
+
   function renderTabBar() {
     const bar = getEl("rpg-tabs-bar");
-    if (!bar) return;
-    bar.textContent = "";
-    for (const t of getAllTabs()) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "filter-chip" + (activeTab === t.id ? " active" : "");
-      btn.textContent = tr(t.labelKey);
-      btn.addEventListener("click", () => {
-        activeTab = t.id;
-        renderHub();
-      });
-      bar.appendChild(btn);
+    const tabs = getAllTabs();
+    if (bar) {
+      bar.textContent = "";
+      for (const t of tabs) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-chip" + (activeTab === t.id ? " active" : "");
+        btn.textContent = tr(t.labelKey);
+        btn.addEventListener("click", () => {
+          activeTab = t.id;
+          renderHub();
+        });
+        bar.appendChild(btn);
+      }
     }
+
+    // Kompaktes Smartphone-Auswahlfeld (ersetzt am Handy die 7 Reihen Tab-Buttons!)
+    const sel = getEl("rpg-mobile-select");
+    const qBtn = getEl("rpg-mobile-quick-btn");
+    if (sel) {
+      sel.textContent = "";
+      for (const t of tabs) {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = tr(t.labelKey);
+        if (t.id === activeTab) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      sel.value = activeTab;
+      if (!mobileNavBound) {
+        sel.addEventListener("change", () => {
+          activeTab = sel.value;
+          renderHub();
+        });
+      }
+    }
+    if (qBtn) {
+      const targetTab = activeTab === "stats" ? "overview" : "stats";
+      qBtn.textContent = tr(targetTab === "stats" ? "rpg_tab_stats" : "rpg_tab_overview");
+      qBtn.dataset.targetTab = targetTab;
+      if (!mobileNavBound) {
+        qBtn.addEventListener("click", () => {
+          activeTab = qBtn.dataset.targetTab || "stats";
+          renderHub();
+        });
+      }
+    }
+    mobileNavBound = true;
   }
 
   function renderHub() {
