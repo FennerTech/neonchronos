@@ -4,6 +4,7 @@
 
 :root {
   --font-scale: 1;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -772,6 +773,87 @@ body.focus-mode .counter-box {
   font-size: 10px;
   color: var(--words);
   line-height: 1.35;
+}
+
+/* BARRIEREFREIHEIT & KONTRAST-MODI (#97) + PURIST-SCHALTER (#98) */
+html[data-a11y="high-contrast"] {
+  --bg: #000000;
+  --panel-grad-1: #0a1410;
+  --panel-grad-2: #000000;
+  --card-grad-1: #10241b;
+  --card-grad-2: #050a08;
+  --green: #88ffbe;
+  --cyan: #80f8ff;
+  --gold: #ffe066;
+  --words: #ffffff;
+  --muted: #cde6da;
+  --border: rgba(136, 255, 190, .48);
+}
+
+html[data-a11y="deuteranopia"] {
+  --green: #4cc9f0;
+  --cyan: #ffd166;
+  --gold: #f8961e;
+  --green-rgb: 76, 201, 240;
+  --cyan-rgb: 255, 209, 102;
+}
+
+html[data-a11y="protanopia"] {
+  --green: #56cfe1;
+  --cyan: #ffe66d;
+  --gold: #ffbe0b;
+  --green-rgb: 86, 207, 225;
+  --cyan-rgb: 255, 230, 109;
+}
+
+body.purist-hide-radar .radar-bar { display: none !important; }
+body.purist-hide-time .time-section { display: none !important; }
+body.purist-hide-words #words { display: none !important; }
+body.purist-hide-ms .milestone-progress-wrap { display: none !important; }
+body.purist-hide-intro .intro { display: none !important; }
+
+/* BILDSCHIRMSCHONER-STUDIO OVERLAY (#92) */
+.ss-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: radial-gradient(circle at 50% 40%, #071914, #020605 80%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.ss-overlay.open {
+  display: flex;
+}
+
+.ss-exit-btn {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  opacity: .5;
+}
+
+.ss-exit-btn:hover { opacity: 1; }
+
+.ss-big-val {
+  font-family: Consolas, monospace;
+  font-size: clamp(44px, 11vw, 132px);
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 36px rgba(var(--green-rgb), .5);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-sub-val {
+  font-family: Consolas, monospace;
+  font-size: clamp(14px, 2.5vw, 24px);
+  color: var(--cyan);
+  letter-spacing: 3px;
 }
 
 @keyframes toastIn {
