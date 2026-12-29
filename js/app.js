@@ -991,21 +991,23 @@
       }
     });
 
-    // Zurücksetzen
+    // Komplett-Zurücksetzen (Werkszustand: Zähler, Statistik, Spielstand & localStorage komplett auf 0)
     dom.resetBtn.addEventListener("click", () => {
       if (!confirm(tr("confirm_reset"))) return;
 
       storage.resetCounterState();
+      if (window.location && typeof window.location.reload === "function") {
+        window.location.reload();
+        return;
+      }
+
       ui.resetCaches();
       ui.hideWelcomeBanner();
-
-      if (state.meta.evolutionMode) ui.applyTheme("green");
-
+      ui.applyTheme("green");
       ui.renderMilestonesGrid();
       ui.renderRanksGrid();
       ui.renderGoals();
       ui.renderAll(false);
-      storage.save();
     });
 
     const onViewportChange = () => {

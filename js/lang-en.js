@@ -586,7 +586,7 @@
     toast_oracle_k: "ADDED FROM ORACLE",
     toast_oracle_sec_t: "{val} s saved as a goal",
     toast_oracle_date_t: "Date saved as a personal goal",
-    confirm_reset: "Do you really want to reset the counter to zero?",
+    confirm_reset: "Really reset EVERYTHING back to 0?\n\nYour counter, all statistics, Player Level, collectible cards, Relics, 100-Aeon Archive, Tower, Bosses, achievements, time capsules, goals, journal, and settings will be permanently erased – NEON CHRONOS will restart fresh from 0!",
 
     // Legal Notice / Impressum Page
     imp_page_title: "Legal Notice & Privacy · NEON CHRONOS",

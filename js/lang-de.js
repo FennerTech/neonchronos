@@ -586,7 +586,7 @@
     toast_oracle_k: "AUS ORAKEL ÜBERNOMMEN",
     toast_oracle_sec_t: "{val} s als Ziel gespeichert",
     toast_oracle_date_t: "Datum als persönliches Ziel gespeichert",
-    confirm_reset: "Möchtest du den Zähler wirklich auf null zurücksetzen?",
+    confirm_reset: "Wirklich ALLES komplett auf 0 zurücksetzen?\n\nZählerstand, alle Statistiken, Spieler-Level, Sammelkarten, Relikte, 100-Äonen-Archiv, Turm, Bosse, Erfolge, Zeitkapseln, Ziele, Logbuch und Einstellungen werden dauerhaft gelöscht – NEON CHRONOS startet danach komplett neu bei 0!",
 
     // Impressum-Seite
     imp_page_title: "Impressum & Datenschutz · NEON CHRONOS",

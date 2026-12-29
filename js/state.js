@@ -71,16 +71,10 @@
     };
   }
 
-  const state = {
-    count: 0n,
-    lastUpdate: Date.now(),
-    lastSave: Date.now(),
-    startTimestamp: Date.now(),
-    hasExistingSave: false,
-    sessionStartTime: Date.now(),
-    currentSessionSec: 0,
-    activeTabId: DEFAULT_PINNED_TABS[0],
-    meta: {
+  let isResetting = false;
+
+  function createDefaultMeta(keepLang) {
+    return {
       startTimestamp: null,
       lastVisibleTime: null,
       lastVisibleCount: null,
@@ -91,7 +85,7 @@
       bgAnim: "stars",
       bgDesktop: false,
       customMotto: "",
-      lang: NC.i18n ? NC.i18n.getLang() : "de",
+      lang: keepLang || (NC.i18n ? NC.i18n.getLang() : "de"),
       fontScale: 1,
       extrasOpen: true,
       pinnedTabs: DEFAULT_PINNED_TABS.slice(),
@@ -136,7 +130,19 @@
       visualizerMode: "binary",
       challenges: createDefaultChallenges(),
       journal: []
-    }
+    };
+  }
+
+  const state = {
+    count: 0n,
+    lastUpdate: Date.now(),
+    lastSave: Date.now(),
+    startTimestamp: Date.now(),
+    hasExistingSave: false,
+    sessionStartTime: Date.now(),
+    currentSessionSec: 0,
+    activeTabId: DEFAULT_PINNED_TABS[0],
+    meta: createDefaultMeta()
   };
 
   // ====================
@@ -482,7 +488,7 @@
   }
 
   function save() {
-    if (!canPersist()) return;
+    if (isResetting || !canPersist()) return;
     try {
       state.meta.startTimestamp = state.startTimestamp;
       if (NC.i18n) state.meta.lang = NC.i18n.getLang();
@@ -542,15 +548,32 @@
   }
 
   function resetCounterState() {
+    isResetting = true;
     const now = Date.now();
+    const keepLang = NC.i18n ? NC.i18n.getLang() : state.meta.lang;
     state.count = 0n;
     state.lastUpdate = now;
+    state.lastSave = now;
     state.startTimestamp = now;
-    state.meta.startTimestamp = now;
-    state.meta.highestRankId = "spark";
+    state.hasExistingSave = false;
     state.currentSessionSec = 0;
     state.sessionStartTime = now;
-    if (state.meta.evolutionMode) state.meta.theme = "green";
+    state.activeTabId = DEFAULT_PINNED_TABS[0];
+    state.meta = createDefaultMeta(keepLang);
+    state.meta.startTimestamp = now;
+
+    // Alle Spiel- & Zählerdaten restlos aus dem Browser-Speicher löschen
+    // (Einwilligung & gewählte Sprache bleiben erhalten, damit kein neues Cookie-Popup stört)
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TIME_KEY);
+      localStorage.removeItem(META_KEY);
+      localStorage.removeItem(FONT_SCALE_KEY);
+    } catch {}
+    try {
+      sessionStorage.removeItem("neonChronosExtrasOpen");
+      sessionStorage.removeItem(FONT_SCALE_KEY);
+    } catch {}
   }
 
   // ====================

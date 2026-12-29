@@ -5,12 +5,24 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.07",
+    APP_VERSION: "1.08",
     CHANGELOG: [
+      {
+        version: "1.08",
+        date: "2026-12-29",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Echter Komplett-Reset (↺ ZURÜCKSETZEN): Löscht nach deutlicher Sicherheitsabfrage nun restlos den gesamten Spiel- und Zählerstand aus dem Browser-Speicher (Zähler, Statistiken, Level/XP, Sammelkarten, Relikte, 100-Äonen-Archiv, Turm, Bosse, Erfolge, Zeitkapseln, Ziele & Einstellungen) und startet NEON CHRONOS sauber bei 0 neu."
+          ],
+          en: [
+            "True Full Factory Reset (↺ RESET): After a clear confirmation prompt, now completely wipes all saved game & counter data from localStorage (counter, statistics, Level/XP, collectible cards, Relics, 100-Aeon Archive, Tower, Bosses, achievements, time capsules, goals & settings) and restarts NEON CHRONOS fresh from 0."
+          ]
+        }
+      },
       {
         version: "1.07",
         date: "2026-12-29",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Das 100-Äonen-Archiv (Phase II ab 12/12 Basis-Relikten): Langzeit-Fangjagd über ~1–1,5 Jahre (alle 20–30 Min.) mit 100 kosmischen Fragmenten in 10 Epochen (🟢 Äonen-Splitter 81 %, 🔵 Phasen-Kristalle 18 % & 🟡 Legendäre Singularitäts-Kerne 1 % für die 10 Meister-Artefakte).",
