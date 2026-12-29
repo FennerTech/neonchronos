@@ -110,7 +110,20 @@
           </div>
         </div>
       </div>
-      <div class="header-controls">
+      <!-- Kompakte Smartphone-Schnellleiste (nur mobil sichtbar, Desktop 100 % unverändert) -->
+      <div class="mobile-quick-bar" id="mobile-quick-bar">
+        <button id="mobile-menu-toggle" class="pill-btn mobile-menu-btn" type="button" aria-expanded="false" aria-controls="header-controls">
+          <span id="mobile-menu-label" data-i18n="btn_mobile_menu">☰ MENÜ</span>
+          <span class="mobile-menu-arrow" aria-hidden="true">▾</span>
+        </button>
+        <button id="mobile-rpg-btn" class="pill-btn rpg-pill-btn" type="button">
+          <span data-i18n="btn_rpg">🎮 SPIELSTAND</span>
+        </button>
+        <button id="mobile-lang-btn" class="pill-btn" type="button">
+          <span id="mobile-lang-label">🌐 EN</span>
+        </button>
+      </div>
+      <div class="header-controls" id="header-controls">
         <div class="controls-group">
           <div class="font-scale-group" role="group" aria-label="Textgröße">
             <button id="font-dec" class="font-scale-btn has-tip" type="button" data-i18n-title="btn_font_dec_title">A−</button>
@@ -138,8 +151,8 @@
             <span data-i18n="btn_wrapped">✨ WRAPPED</span>
           </button>
           <button id="term-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_term_title">&gt;_</button>
-          <button id="mode-toggle" class="pill-btn mode-pill-btn has-tip active" type="button" data-i18n-title="btn_mode_title">
-            <span id="mode-label">🎮 GAMING</span>
+          <button id="mode-toggle" class="pill-btn mode-pill-btn has-tip" type="button" data-i18n-title="btn_mode_title">
+            <span id="mode-label">⏱ KLASSIK</span>
           </button>
           <button id="rpg-open" class="pill-btn rpg-pill-btn has-tip" type="button" data-i18n-title="btn_rpg_title"><span data-i18n="btn_rpg">🎮 SPIELSTAND</span></button>
           <button id="guide-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_guide_title"><span data-i18n="btn_guide">📖 ANLEITUNG</span></button>
@@ -1360,7 +1373,7 @@
       </div>
       <div class="bottom-note-right">
         <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
-        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.06</button>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.07</button>
       </div>
     </div>
   </main>
@@ -1547,6 +1560,22 @@
         </div>
         <div class="guide-pos-line" id="guide-count-info"></div>
         <div class="guide-detail-card" id="guide-detail-card"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPOSANTE TRIUMPH-FEIER (NUR FÜR GROSSE HAUPT-AUFGABEN!) -->
+  <div class="modal-backdrop triumph-backdrop" id="triumph-modal" role="dialog" aria-modal="true" aria-labelledby="triumph-title">
+    <div class="modal triumph-box">
+      <button id="triumph-close" class="banner-close triumph-x" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      <div class="triumph-kicker" id="triumph-kicker">★ GROSSER MEILENSTEIN ★</div>
+      <div class="triumph-icon" id="triumph-icon">🏆</div>
+      <div class="triumph-title" id="triumph-title">AUFGABE VOLLENDET!</div>
+      <p class="triumph-desc" id="triumph-desc"></p>
+      <div class="triumph-reward" id="triumph-reward"></div>
+      <div class="triumph-actions">
+        <button type="button" id="triumph-hub-btn" class="capsule-btn" data-i18n="triumph_open_hall">🏆 ZUR RUHMESHALLE</button>
+        <button type="button" id="triumph-ok-btn" class="capsule-btn secondary" data-i18n="triumph_continue">WEITER</button>
       </div>
     </div>
   </div>
