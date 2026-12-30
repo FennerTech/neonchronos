@@ -282,7 +282,14 @@
         <span class="radar-badge" id="radar-status">BEREIT</span>
         <button id="catch-pattern-btn" class="catch-btn" type="button">✦ MUSTER FANGEN</button>
       </div>
-      <div class="radar-next" id="radar-next" data-i18n="radar_calc">Berechne nächstes Muster …</div>
+      <div class="radar-right">
+        <div class="radar-next" id="radar-next" data-i18n="radar_calc">Berechne nächstes Muster …</div>
+        <button type="button" id="time-catches-btn" class="time-catches-pill has-tip" aria-label="Zeitfänge">
+          <span class="tc-star" aria-hidden="true">✦</span>
+          <span data-i18n="time_catches_lbl">ZEITFÄNGE:</span>
+          <strong id="time-catches-val">0</strong>
+        </button>
+      </div>
     </section>
 
     <section class="time-section">
@@ -1373,7 +1380,7 @@
       </div>
       <div class="bottom-note-right">
         <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
-        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.09</button>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.12</button>
       </div>
     </div>
   </main>
