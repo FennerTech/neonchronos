@@ -4938,6 +4938,10 @@ select.field-input optgroup {
 body.classic-mode #rank-pill,
 body.classic-mode #season-pill,
 body.classic-mode #rpg-open,
+body.classic-mode #shop-open,
+body.classic-mode #theme-shop-jump,
+body.classic-mode #audio-shop-jump,
+body.classic-mode #challenges-shop-jump,
 body.classic-mode #header-wrapped-open,
 body.classic-mode .radar-bar,
 body.classic-mode #anomaly-orb,
@@ -5322,6 +5326,95 @@ body.classic-mode .rpg-comet-orb {
   }
   .rpg-st-bar:empty {
     display: none;
+  }
+}
+
+.pill-btn.shop-locked,
+.swatch-btn.shop-locked {
+  opacity: .72;
+  border-style: dashed;
+  border-color: rgba(214, 189, 120, .42);
+  color: #cbbd90;
+  cursor: pointer;
+}
+
+.pill-btn.shop-locked:hover,
+.swatch-btn.shop-locked:hover {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--gold);
+  color: #fff3c4;
+  background: rgba(214, 189, 120, .14);
+  box-shadow: 0 0 12px rgba(214, 189, 120, .22);
+}
+
+.shop-jump-btn {
+  margin-left: auto;
+  border-color: rgba(214, 189, 120, .55);
+  background: rgba(214, 189, 120, .12);
+  color: var(--gold);
+}
+
+.shop-jump-btn:hover {
+  border-color: var(--gold);
+  background: rgba(214, 189, 120, .24);
+  color: #fff6d6;
+  box-shadow: 0 0 14px rgba(214, 189, 120, .28);
+}
+
+.shop-pill-btn {
+  border-color: rgba(214, 189, 120, .48);
+  color: var(--gold);
+}
+
+.shop-pill-btn:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(214, 189, 120, .28);
+}
+
+#shop-modal {
+  z-index: 120;
+}
+
+.modal.modal-wide.shop-modal-box {
+  width: min(980px, calc(100vw - 28px));
+  max-width: min(980px, calc((100vw - 28px) / var(--font-scale, 1)));
+}
+
+.shop-modal-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shop-bal-badge {
+  border-color: rgba(214, 189, 120, .52);
+  color: var(--gold);
+  background: rgba(214, 189, 120, .12);
+}
+
+.shop-modal-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .shop-modal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .modal.modal-wide.shop-modal-box {
+    width: 100%;
+    max-width: 100%;
+  }
+  .shop-modal-grid {
+    grid-template-columns: 1fr;
+  }
+  .shop-jump-btn {
+    margin-left: 0;
   }
 }
 
