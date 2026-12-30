@@ -155,6 +155,7 @@
             <span id="mode-label">⏱ KLASSIK</span>
           </button>
           <button id="rpg-open" class="pill-btn rpg-pill-btn has-tip" type="button" data-i18n-title="btn_rpg_title"><span data-i18n="btn_rpg">🎮 SPIELSTAND</span></button>
+          <button id="shop-open" class="pill-btn shop-pill-btn has-tip" type="button" data-i18n-title="btn_shop_title"><span data-i18n="btn_shop">★ SHOP</span></button>
           <button id="guide-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_guide_title"><span data-i18n="btn_guide">📖 ANLEITUNG</span></button>
           <button id="shortcuts-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_shortcuts_title">?</button>
         </div>
@@ -184,6 +185,7 @@
         <button type="button" class="pill-btn digit-style-btn" data-digit="led" data-i18n="digit_led">7-SEG LED</button>
         <button type="button" class="pill-btn digit-style-btn" data-digit="flip" data-i18n="digit_flip">FLIP-CLOCK</button>
         <button type="button" class="pill-btn digit-style-btn" data-digit="crt" data-i18n="digit_crt">RETRO CRT</button>
+        <button type="button" id="theme-shop-jump" class="pill-btn shop-jump-btn" data-i18n="btn_open_star_shop">★ STERNEN-SHOP →</button>
       </div>
     </section>
 
@@ -237,6 +239,7 @@
         <button type="button" class="pill-btn bg-anim-btn" data-bg="matrix" data-i18n="bg_matrix">MATRIX</button>
         <button type="button" class="pill-btn bg-anim-btn" data-bg="waves" data-i18n="bg_waves">WELLEN</button>
         <button type="button" id="bg-desktop-toggle" class="pill-btn">DESKTOP-BG: AUS</button>
+        <button type="button" id="audio-shop-jump" class="pill-btn shop-jump-btn" data-i18n="btn_open_star_shop">★ STERNEN-SHOP →</button>
       </div>
     </section>
 
@@ -854,7 +857,10 @@
           <div class="sub-block">
             <div class="sub-head">
               <div class="sub-title" data-i18n="ch_daily_head"></div>
-              <span class="radar-badge" id="ch-stars-badge">★ 0</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="radar-badge" id="ch-stars-badge">★ 0</span>
+                <button type="button" id="challenges-shop-jump" class="slot-mini-btn gold" data-i18n="btn_open_star_shop">★ STERNEN-SHOP →</button>
+              </div>
             </div>
             <div class="ch-grid" id="ch-daily-list"></div>
           </div>
@@ -1380,7 +1386,7 @@
       </div>
       <div class="bottom-note-right">
         <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
-        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.12</button>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.14</button>
       </div>
     </div>
   </main>
@@ -1604,6 +1610,21 @@
       </div>
       <div class="rpg-tabs-bar" id="rpg-tabs-bar" role="tablist"></div>
       <div class="rpg-body" id="rpg-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHRONOS-STERNEN-SHOP (JEDERZEIT ÖFFENBARES FENSTER) -->
+  <div class="modal-backdrop" id="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <div class="modal modal-wide shop-modal-box">
+      <div class="modal-head">
+        <div class="shop-modal-head-left">
+          <div class="modal-title" id="shop-modal-title" data-i18n="shop_title">CHRONOS-STERNEN-SHOP</div>
+          <span class="radar-badge shop-bal-badge" id="shop-modal-balance">★ 0</span>
+        </div>
+        <button id="shop-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
+      </div>
+      <p class="mod-card-desc" style="margin-bottom:12px" data-i18n="shop_modal_sub"></p>
+      <div class="shop-grid shop-modal-grid" id="shop-modal-grid"></div>
     </div>
   </div>
 
