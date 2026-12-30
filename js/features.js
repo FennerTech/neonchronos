@@ -337,6 +337,7 @@
     activeCatch = null;
 
     unlockAchievement("pattern_catcher");
+    if (NC.rpg && NC.rpg.recordTimeCatch) NC.rpg.recordTimeCatch("pattern");
     if (NC.world && NC.world.recordChallengeEvent) NC.world.recordChallengeEvent("capture");
     evaluateAchievements();
     NC.storage.save();

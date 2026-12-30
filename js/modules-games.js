@@ -112,6 +112,7 @@
 
     const pick = missing[Math.floor(Math.random() * missing.length)];
     relics[pick.id] = Date.now();
+    if (NC.rpg && NC.rpg.recordTimeCatch) NC.rpg.recordTimeCatch("anomaly");
     addStars(5);
     if (NC.rpg) NC.rpg.addRewards({ xp: 15, essence: 10, seasonXp: 15, silent: true });
     NC.features.unlockAchievement("anomaly_hunter");

@@ -876,8 +876,15 @@
     const rpgOpenBtn = document.getElementById("rpg-open");
     const rpgCloseBtn = document.getElementById("rpg-close");
     const rpgModalEl = document.getElementById("rpg-modal");
+    const timeCatchesBtn = document.getElementById("time-catches-btn");
     if (rpgOpenBtn && NC.rpgHub) {
       rpgOpenBtn.addEventListener("click", () => NC.rpgHub.openHub("overview"));
+    }
+    if (timeCatchesBtn && NC.rpgHub) {
+      timeCatchesBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
+        NC.rpgHub.openHub("stats");
+      });
     }
     if (rpgCloseBtn && NC.rpgHub) {
       rpgCloseBtn.addEventListener("click", () => NC.rpgHub.closeHub());

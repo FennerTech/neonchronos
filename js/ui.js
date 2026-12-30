@@ -145,6 +145,8 @@
     radarStatus: document.getElementById("radar-status"),
     catchPatternBtn: document.getElementById("catch-pattern-btn"),
     radarNext: document.getElementById("radar-next"),
+    timeCatchesBtn: document.getElementById("time-catches-btn"),
+    timeCatchesVal: document.getElementById("time-catches-val"),
 
     // Persönliche Ziele & Orakel
     goalForm: document.getElementById("goal-form"),
@@ -1203,6 +1205,7 @@
     const mobileLangLbl = document.getElementById("mobile-lang-label");
     if (mobileLangLbl) mobileLangLbl.textContent = langBtnText;
     applyGamingModeUI();
+    updateTimeCatchesUI(false);
     updateModuleToolbarUI();
     renderVersionBadge();
     if (dom.changelogModal && dom.changelogModal.classList.contains("open")) renderChangelogModal();
@@ -1581,6 +1584,36 @@
   // ====================
   // ZAHLENMUSTER-RADAR, LIVE-FANG & ARCHIV
   // ====================
+  let timeCatchFlashTimer = null;
+
+  function updateTimeCatchesUI(flash = false) {
+    const valEl = dom.timeCatchesVal || document.getElementById("time-catches-val");
+    const btnEl = dom.timeCatchesBtn || document.getElementById("time-catches-btn");
+    if (!valEl) return;
+    const br = (NC.rpg && NC.rpg.getTimeCatchesBreakdown)
+      ? NC.rpg.getTimeCatchesBreakdown()
+      : { total: 0, anomaly: 0, aeon: 0, comet: 0, pattern: 0, other: 0 };
+    valEl.textContent = formatNumber(br.total);
+    if (btnEl) {
+      const rootEl = document.documentElement;
+      const allowTip = rootEl.getAttribute("data-device") !== "mobile" && rootEl.getAttribute("data-touch") !== "true";
+      const tipText = tr("time_catches_tip", { tot: formatNumber(br.total), an: br.anomaly, ae: br.aeon, co: br.comet, pa: br.pattern });
+      if (allowTip) {
+        btnEl.setAttribute("data-tip", tipText);
+      } else {
+        btnEl.removeAttribute("data-tip");
+      }
+      btnEl.setAttribute("aria-label", tipText);
+      if (flash) {
+        btnEl.classList.remove("catch-flash");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("catch-flash");
+        clearTimeout(timeCatchFlashTimer);
+        timeCatchFlashTimer = setTimeout(() => btnEl.classList.remove("catch-flash"), 980);
+      }
+    }
+  }
+
   function updateCatchButtonUI() {
     const active = NC.features.getActiveCatch();
     if (active) {
@@ -2522,6 +2555,7 @@
     renderRanksGrid,
     renderRelics,
     updateSeasonAtmosphere,
+    updateTimeCatchesUI,
     updateCatchButtonUI,
     updateRadar,
     setPatternFilter,

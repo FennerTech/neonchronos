@@ -160,8 +160,48 @@
     if (!r.aeon.stats || typeof r.aeon.stats !== "object") {
       r.aeon.stats = { totalCaught: 0, commonCaught: 0, rareCaught: 0, legendaryCaught: 0, fastestMs: null };
     }
+    if (!Number.isFinite(r.timeCatches) || r.timeCatches < 0) {
+      // Einmalige Migration aus bereits gespeicherten Fängen (bei frischem Start / Reset = 0)
+      const relCnt = Object.keys((NC.state && NC.state.meta && NC.state.meta.relics) || {}).length;
+      const aeonCnt = r.aeon.stats.totalCaught || 0;
+      const cometCnt = r.cometsCaught || 0;
+      const patLog = (NC.state && NC.state.meta && NC.state.meta.patternLog) || [];
+      const patCnt = patLog.filter(p => p && p.status === "caught").length;
+      r.timeCatches = relCnt + aeonCnt + cometCnt + patCnt;
+      r.timeCatchesByType = { anomaly: relCnt, aeon: aeonCnt, comet: cometCnt, pattern: patCnt };
+    }
+    if (!r.timeCatchesByType || typeof r.timeCatchesByType !== "object") {
+      r.timeCatchesByType = { anomaly: 0, aeon: 0, comet: 0, pattern: 0 };
+    }
 
     return r;
+  }
+
+  function getTimeCatches() {
+    return ensureData().timeCatches || 0;
+  }
+
+  function getTimeCatchesBreakdown() {
+    const r = ensureData();
+    const b = r.timeCatchesByType || {};
+    const anomaly = b.anomaly || 0;
+    const aeon = b.aeon || 0;
+    const comet = b.comet || 0;
+    const pattern = b.pattern || 0;
+    const total = r.timeCatches || 0;
+    const other = Math.max(0, total - (anomaly + aeon + comet + pattern));
+    return { total, anomaly, aeon, comet, pattern, other };
+  }
+
+  // Zentrale, zukunftssichere Buchung für ALLE einfangbaren Objekte (nur bei erfolgreichem Fang!)
+  function recordTimeCatch(kind = "other", delta = 1) {
+    const inc = Math.max(1, Math.round(delta));
+    const r = ensureData();
+    r.timeCatches = (r.timeCatches || 0) + inc;
+    r.timeCatchesByType[kind] = (r.timeCatchesByType[kind] || 0) + inc;
+    if (NC.ui && NC.ui.updateTimeCatchesUI) NC.ui.updateTimeCatchesUI(true);
+    NC.storage.save();
+    return r.timeCatches;
   }
 
   // Spieler-Level 1–100 (sanfte, langfristig motivierende Kurve)
@@ -251,6 +291,7 @@
     const ae = r.aeon;
     ae.unlocked = true;
     ae.stats.totalCaught = (ae.stats.totalCaught || 0) + 1;
+    recordTimeCatch("aeon");
     if (rarity === "legendary") ae.stats.legendaryCaught = (ae.stats.legendaryCaught || 0) + 1;
     else if (rarity === "rare") ae.stats.rareCaught = (ae.stats.rareCaught || 0) + 1;
     else ae.stats.commonCaught = (ae.stats.commonCaught || 0) + 1;
@@ -544,6 +585,9 @@
     triggerTriumph,
     checkAeonUnlock,
     catchAeonOrb,
+    getTimeCatches,
+    getTimeCatchesBreakdown,
+    recordTimeCatch,
     addRewards,
     recordModuleVisit,
     getPetEvolution,

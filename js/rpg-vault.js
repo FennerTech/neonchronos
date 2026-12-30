@@ -423,6 +423,7 @@
       removeActiveComet();
       const gotBooster = Math.random() < 0.35;
       r.cometsCaught = (r.cometsCaught || 0) + 1;
+      if (NC.rpg && NC.rpg.recordTimeCatch) NC.rpg.recordTimeCatch("comet");
       if (r.cometsCaught >= 5 && !r.trophies.comet_5) r.trophies.comet_5 = Date.now();
       if (r.cometsCaught >= 20 && !r.trophies.comet_20) r.trophies.comet_20 = Date.now();
       NC.rpg.addRewards({ xp: 25, essence: 15, stars: 3, seasonXp: 25, boosters: gotBooster ? 1 : 0 });

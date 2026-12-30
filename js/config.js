@@ -5,12 +5,50 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.09",
+    APP_VERSION: "1.12",
     CHANGELOG: [
+      {
+        version: "1.12",
+        date: "2026-12-30",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Dauerhaft deutlichere Hervorhebung der 5 aktiven Favoriten-Tabs sowie der 5 Tab-Plätze (Drop-Zone) im Modul-Manager – mit leuchtenden Neon-Rahmen, klarerem Kontrast und einem eigenen eingerahmten Slot-Tray."
+          ],
+          en: [
+            "Permanently stronger visual highlight on the 5 active favorite tabs and the 5 active slot cards (drop zone) in the Module Manager – featuring crisp neon frames, brighter contrast, and a softly illuminated slot tray."
+          ]
+        }
+      },
+      {
+        version: "1.11",
+        date: "2026-12-30",
+        items: {
+          de: [
+            "Neuer Gesamt-Zähler „✦ ZEITFÄNGE“ (EN: TIME CATCHES): Zählt ab sofort automatisch alles mit, was du aktiv einfängst – Zeit-Anomalien, 100-Äonen-Erscheinungen, Zeit-Kometen, Muster-Radar-Fänge sowie alle zukünftigen fangbaren Objekte!",
+            "Dezent & klickbar rechts in der Muster-Radar-Leiste platziert (blitzt bei jedem Fang kurz golden auf, öffnet per Klick direkt 📊 STATISTIK, verschwindet automatisch im Klassik-Modus) und als hervorgehobene Hauptzeile in der ausführlichen Gaming-Statistik."
+          ],
+          en: [
+            "New universal '✦ TIME CATCHES' counter: automatically tracks everything you actively catch – Time Anomalies, 100-Aeon Archive orbs, Time Comets, Pattern Radar catches, and any future catchable objects!",
+            "Subtly placed on the right side of the Pattern Radar bar (flashes softly gold on every catch, clicks straight into 📊 STATISTICS, hides cleanly in Classic Mode) and featured at the top of the Detailed Gaming Statistics."
+          ]
+        }
+      },
+      {
+        version: "1.10",
+        date: "2026-12-30",
+        items: {
+          de: [
+            "Deutlich besser sichtbare Modul-Tab-Leiste: Die 5 aktiven Favoriten-Tabs und „⊞ MODULE (200)“ haben nun klar abgegrenzte Neon-Kacheln, kontrastreichere Schrift sowie elegante Gold-, Grün- und Cyan-Akzente, damit man sofort erkennt, dass sich dahinter alle 200 Module verbergen."
+          ],
+          en: [
+            "More prominent Module Tab Bar: the 5 active favorite tabs and '⊞ MODULES (200)' now feature clearly framed neon tiles, crisper label contrast, and distinct gold, green, and cyan highlights so visitors immediately spot all 200 modules."
+          ]
+        }
+      },
       {
         version: "1.09",
         date: "2026-12-29",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Smartphone-Optimierung für Spielstand, Statistik & alle Popups: Das Schließen-„×“ klebt jetzt fest sichtbar oben am Bildschirmrand (kein Abschneiden mehr durch mobile Browser-Leisten dank 100dvh).",

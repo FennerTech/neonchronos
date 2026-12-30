@@ -343,11 +343,16 @@
       };
     };
 
+    const tcBr = (NC.rpg && NC.rpg.getTimeCatchesBreakdown)
+      ? NC.rpg.getTimeCatchesBreakdown()
+      : { total: 0, anomaly: 0, aeon: 0, comet: 0, pattern: 0, other: 0 };
+
     const sections = [
       {
         id: "st-hunt",
         title: tr("rpg_st_sec_hunt"),
         rows: [
+          { lbl: tr("rpg_st_r_time_catches"), val: `✦ ${NC.formatters.formatNumber(tcBr.total)}`, rem: `🔮 ${tcBr.anomaly} · ✨ ${tcBr.aeon} · ☄️ ${tcBr.comet} · 🎯 ${tcBr.pattern}`, pct: null },
           { lbl: tr("rpg_st_r_relics"), ...fmtPair(relicsDone, relicsTotal) },
           { lbl: tr("rpg_st_r_aeon_all"), ...fmtPair(aeonTotal, 100) },
           { lbl: tr("rpg_st_r_aeon_reg"), ...fmtPair(aeonReg, 90) },
@@ -355,7 +360,8 @@
           { lbl: tr("rpg_st_r_aeon_ep"), ...fmtPair(aeonEpDone, 10) },
           { lbl: tr("rpg_st_r_aeon_catches"), val: `${aeonStats.totalCaught || 0}`, rem: `🟢 ${aeonStats.commonCaught || 0} · 🔵 ${aeonStats.rareCaught || 0} · 🟡 ${aeonStats.legendaryCaught || 0}`, pct: null },
           { lbl: tr("rpg_st_r_aeon_fast"), val: fastStr, rem: "", pct: null },
-          { lbl: tr("rpg_st_r_comets"), val: `${r.cometsCaught || 0}`, rem: "", pct: null }
+          { lbl: tr("rpg_st_r_comets"), val: `${r.cometsCaught || 0}`, rem: "", pct: null },
+          { lbl: tr("rpg_st_r_patterns"), val: `${tcBr.pattern}`, rem: "", pct: null }
         ]
       },
       {
@@ -397,7 +403,10 @@
     host.innerHTML = `
       <div class="sub-head">
         <div class="sub-title">${tr("rpg_st_title")}</div>
-        <span class="radar-badge">${tr("rpg_st_total_prog")}: ${overallPct.toFixed(1)} %</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span class="radar-badge" style="border-color:rgba(214,189,120,.5);color:var(--gold)">✦ ${tr("time_catches_lbl")} ${NC.formatters.formatNumber(tcBr.total)}</span>
+          <span class="radar-badge">${tr("rpg_st_total_prog")}: ${overallPct.toFixed(1)} %</span>
+        </div>
       </div>
       <p class="mod-card-desc" style="margin-bottom:10px">${tr("rpg_st_desc")}</p>
       <div class="rpg-st-kpis">
