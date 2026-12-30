@@ -101,7 +101,13 @@
       });
     });
     banner.querySelectorAll("[data-jump-mod]").forEach(btn => {
-      btn.addEventListener("click", () => openModuleFromHub(btn.dataset.jumpMod));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.jumpMod === "shop" && NC.ui && NC.ui.openStarShop) {
+          NC.ui.openStarShop();
+          return;
+        }
+        openModuleFromHub(btn.dataset.jumpMod);
+      });
     });
   }
 

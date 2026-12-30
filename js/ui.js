@@ -1194,6 +1194,7 @@
       if (orb) orb.classList.remove("visible");
       if (NC.rpgVault && NC.rpgVault.removeActiveComet) NC.rpgVault.removeActiveComet();
       if (NC.rpgHub && NC.rpgHub.closeHub) NC.rpgHub.closeHub();
+      closeStarShop();
     }
   }
 
@@ -1205,6 +1206,8 @@
     const mobileLangLbl = document.getElementById("mobile-lang-label");
     if (mobileLangLbl) mobileLangLbl.textContent = langBtnText;
     applyGamingModeUI();
+    applyDigitStyle();
+    renderAudioControls();
     updateTimeCatchesUI(false);
     updateModuleToolbarUI();
     renderVersionBadge();
@@ -1216,6 +1219,10 @@
     const rpgModalEl = document.getElementById("rpg-modal");
     if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) {
       NC.rpgHub.renderHub();
+    }
+    const shopModalEl = document.getElementById("shop-modal");
+    if (shopModalEl && shopModalEl.classList.contains("open") && NC.plus) {
+      NC.plus.renderShop();
     }
 
     updateMottoUI();
@@ -1381,6 +1388,32 @@
     renderThemeSwatches();
   }
 
+  function openStarShop() {
+    if (dom.themeDrawer) dom.themeDrawer.classList.remove("open");
+    if (dom.themeToggle) dom.themeToggle.classList.remove("active");
+    if (dom.audioDrawer) dom.audioDrawer.classList.remove("open");
+    if (NC.rpg && NC.rpg.recordModuleVisit) NC.rpg.recordModuleVisit("shop");
+    if (NC.plus && NC.plus.renderShop) NC.plus.renderShop();
+    const modal = document.getElementById("shop-modal");
+    if (modal) {
+      modal.classList.add("open");
+      const box = modal.querySelector(".shop-modal-box");
+      if (box) box.scrollTop = 0;
+      return;
+    }
+    if (!NC.state.meta.extrasOpen) {
+      NC.state.meta.extrasOpen = true;
+      updateExtrasCollapseUI();
+      NC.storage.save();
+    }
+    activateTab("shop");
+  }
+
+  function closeStarShop() {
+    const modal = document.getElementById("shop-modal");
+    if (modal) modal.classList.remove("open");
+  }
+
   function applyDigitStyle() {
     const style = NC.state.meta.digitStyle || "mono";
     dom.counter.classList.remove("digit-led", "digit-flip", "digit-crt");
@@ -1392,8 +1425,12 @@
     document.querySelectorAll(".digit-style-btn").forEach(btn => {
       const d = btn.dataset.digit;
       const locked = d !== "mono" && !owned["digit_" + d];
-      btn.disabled = locked;
-      btn.classList.toggle("active", style === d);
+      const baseLbl = tr("digit_" + d);
+      btn.disabled = false;
+      btn.classList.toggle("shop-locked", locked);
+      btn.classList.toggle("active", !locked && style === d);
+      btn.textContent = locked ? `🔒 ${baseLbl} (Shop)` : baseLbl;
+      btn.title = locked ? tr("shop_locked_jump_tip") : "";
     });
     requestAnimationFrame(() => fitCounter());
   }
@@ -1418,8 +1455,8 @@
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "swatch-btn" + (activeId === t.id ? " active" : "");
-      btn.disabled = locked;
+      btn.className = "swatch-btn" + (activeId === t.id ? " active" : "") + (shopLocked ? " shop-locked" : "");
+      btn.disabled = evoLocked;
 
       const dotColor = t.isCustom ? (meta.customColors ? meta.customColors.green : t.color) : t.color;
       const dot = document.createElement("span");
@@ -1428,11 +1465,16 @@
       dot.style.boxShadow = `0 0 8px ${dotColor}`;
 
       const label = document.createElement("span");
-      label.textContent = locked ? `${tName} (${tReq})` : tName;
+      label.textContent = shopLocked ? `🔒 ${tName} (${tReq})` : (evoLocked ? `${tName} (${tReq})` : tName);
+      if (shopLocked) btn.title = tr("shop_locked_jump_tip");
 
       btn.append(dot, label);
       btn.addEventListener("click", () => {
-        if (locked) return;
+        if (shopLocked) {
+          openStarShop();
+          return;
+        }
+        if (evoLocked) return;
         meta.autoTheme = false;
         meta.theme = t.id;
         applyTheme(t.id);
@@ -1522,8 +1564,12 @@
     document.querySelectorAll(".bg-anim-btn").forEach(btn => {
       const bg = btn.dataset.bg;
       const locked = (bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves);
-      btn.disabled = locked;
-      btn.classList.toggle("active", (meta.bgAnim || "stars") === bg);
+      const baseLbl = tr("bg_" + bg);
+      btn.disabled = false;
+      btn.classList.toggle("shop-locked", locked);
+      btn.classList.toggle("active", !locked && (meta.bgAnim || "stars") === bg);
+      btn.textContent = locked ? `🔒 ${baseLbl} (Shop)` : baseLbl;
+      btn.title = locked ? tr("shop_locked_jump_tip") : "";
     });
 
     if (dom.bgDesktopToggle) {
@@ -2547,6 +2593,8 @@
     getAutoThemeForHour,
     getHighestUnlockedTheme,
     applyTheme,
+    openStarShop,
+    closeStarShop,
     applyDigitStyle,
     applyAura,
     renderThemeSwatches,

@@ -511,7 +511,10 @@
       </div>
     `;
 
-    host.querySelector("#hl-shop-btn").addEventListener("click", () => NC.rpgHub.openModuleFromHub("shop"));
+    host.querySelector("#hl-shop-btn").addEventListener("click", () => {
+      if (NC.ui && NC.ui.openStarShop) NC.ui.openStarShop();
+      else NC.rpgHub.openModuleFromHub("shop");
+    });
 
     const relGrid = host.querySelector("#hl-relics");
     const relDetail = host.querySelector("#hl-relic-detail");

@@ -326,7 +326,10 @@
       btn.addEventListener("click", () => {
         const bg = btn.dataset.bg;
         const owned = state.meta.shopOwned || {};
-        if ((bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves)) return;
+        if ((bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves)) {
+          ui.openStarShop();
+          return;
+        }
         state.meta.bgAnim = bg;
         effects.setBackgroundMode((state.meta.bgDesktop || focusActive) ? bg : "none");
         ui.renderAudioControls();
@@ -415,12 +418,20 @@
       btn.addEventListener("click", () => {
         const d = btn.dataset.digit;
         const owned = state.meta.shopOwned || {};
-        if (d !== "mono" && !owned["digit_" + d]) return;
+        if (d !== "mono" && !owned["digit_" + d]) {
+          ui.openStarShop();
+          return;
+        }
         state.meta.digitStyle = d;
         ui.applyDigitStyle();
         storage.save();
       });
     });
+
+    const themeShopJump = document.getElementById("theme-shop-jump");
+    if (themeShopJump) {
+      themeShopJump.addEventListener("click", () => ui.openStarShop());
+    }
 
     // Eigenes Motto (#22)
     if (dom.mottoEditBtn) {
@@ -867,10 +878,24 @@
     if (mobileLangBtn && dom.langToggle) {
       mobileLangBtn.addEventListener("click", () => dom.langToggle.click());
     }
-    ["card-open", "header-wrapped-open", "term-open", "guide-open", "shortcuts-open", "focus-toggle", "rpg-open", "mode-toggle"].forEach(id => {
+    ["card-open", "header-wrapped-open", "term-open", "guide-open", "shortcuts-open", "focus-toggle", "rpg-open", "shop-open", "mode-toggle"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("click", closeMobileMenu);
     });
+
+    // Eigenständiges Sternen-Shop-Fenster (jederzeit öffnend!)
+    const shopModalEl = document.getElementById("shop-modal");
+    const shopCloseBtn = document.getElementById("shop-close");
+    ["shop-open", "audio-shop-jump", "challenges-shop-jump"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => ui.openStarShop());
+    });
+    if (shopCloseBtn) shopCloseBtn.addEventListener("click", () => ui.closeStarShop());
+    if (shopModalEl) {
+      shopModalEl.addEventListener("click", (e) => {
+        if (e.target === shopModalEl) ui.closeStarShop();
+      });
+    }
 
     // Chronos RPG & Spielstand-Hub (Paket A–C)
     const rpgOpenBtn = document.getElementById("rpg-open");
@@ -919,6 +944,7 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (triumphModalEl && triumphModalEl.classList.contains("open")) closeTriumph();
+        else if (shopModalEl && shopModalEl.classList.contains("open")) ui.closeStarShop();
         else if (rpgModalEl && rpgModalEl.classList.contains("open") && NC.rpgHub) NC.rpgHub.closeHub();
         else if (dom.changelogModal && dom.changelogModal.classList.contains("open")) ui.closeChangelogModal();
         else if (dom.guideModal && dom.guideModal.classList.contains("open")) ui.closeGuideModal();

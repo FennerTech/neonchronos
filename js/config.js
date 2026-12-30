@@ -5,12 +5,38 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.12",
+    APP_VERSION: "1.14",
     CHANGELOG: [
+      {
+        version: "1.14",
+        date: "2026-12-30",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Neues Sternen-Shop-Fenster (★ SHOP): Der Chronos-Sternen-Shop öffnet sich jetzt jederzeit als eigenes, übersichtliches Popup-Fenster (Desktop 3-spaltig, Smartphone 1-spaltig mit fest klebendem „×“ oben) – dein aktuelles Modul bleibt im Hintergrund offen!",
+            "Direkte „★ STERNEN-SHOP“-Buttons überall dort, wo Sterne verdient oder ausgegeben werden: in der Kopfzeile (★ SHOP), in der THEME-Leiste, bei den Hintergründen (TON), bei den Aufgaben/Challenges, im 🎮 SPIELSTAND sowie beim Klick auf jedes gesperrte 🔒 (Shop)-Extra. Der Shop bleibt zusätzlich als eines der 200 Module synchron erhalten."
+          ],
+          en: [
+            "New Star Shop Window (★ SHOP): the Chronos Star Shop now opens anytime as its own clean modal window (3 columns on desktop, 1 column with sticky top '×' on smartphones) – keeping your active module untouched in the background!",
+            "Direct '★ STAR SHOP' buttons wherever stars are earned or spent: header bar (★ SHOP), THEME drawer, AUDIO/backgrounds drawer, Daily/Weekly Challenges, 🎮 GAME HUB, and clicking any locked 🔒 (Shop) item. Also stays synced as one of the 200 modules."
+          ]
+        }
+      },
+      {
+        version: "1.13",
+        date: "2026-12-30",
+        items: {
+          de: [
+            "Sternen-Shop jetzt mit 1 Klick direkt aus der THEME- & AUDIO-Leiste erreichbar: Gesperrte Ziffern-Stile (🔒 7-SEG LED, FLIP-CLOCK, RETRO CRT), Shop-Themes und Hintergrund-Effekte sind klar mit 🔒 (Shop) markiert und öffnen beim Anklicken sofort den Sternen-Shop – zusätzlich gibt es den Direkt-Button „★ STERNEN-SHOP →“ neben den Ziffern-Stilen!"
+          ],
+          en: [
+            "1-click Star Shop jump straight from the THEME & AUDIO drawers: locked digit styles (🔒 7-SEG LED, FLIP-CLOCK, RETRO CRT), Shop themes, and background effects are now clearly tagged with 🔒 (Shop) and jump straight into the Star Shop on click – plus a direct '★ STAR SHOP →' button next to the digit styles!"
+          ]
+        }
+      },
       {
         version: "1.12",
         date: "2026-12-30",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Dauerhaft deutlichere Hervorhebung der 5 aktiven Favoriten-Tabs sowie der 5 Tab-Plätze (Drop-Zone) im Modul-Manager – mit leuchtenden Neon-Rahmen, klarerem Kontrast und einem eigenen eingerahmten Slot-Tray."

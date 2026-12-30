@@ -19,14 +19,12 @@
   }
 
   // ====================
-  // #1 CHRONOS-STERNEN-SHOP
+  // #1 CHRONOS-STERNEN-SHOP (FENSTER & MODUL SYNCHRON!)
   // ====================
-  function renderShop() {
-    const grid = document.getElementById("shop-grid");
-    const bal = document.getElementById("shop-balance");
+  function renderShopInto(grid, bal) {
     if (!grid) return;
 
-    const stars = NC.state.meta.challenges.stars || 0;
+    const stars = (NC.state.meta.challenges && NC.state.meta.challenges.stars) || 0;
     const owned = NC.state.meta.shopOwned || {};
     if (bal) bal.textContent = tr("shop_balance", { stars: formatNumber(stars) });
 
@@ -94,11 +92,18 @@
         NC.storage.save();
         renderShop();
         if (NC.world) NC.world.renderChallenges();
+        const rpgModal = document.getElementById("rpg-modal");
+        if (rpgModal && rpgModal.classList.contains("open") && NC.rpgHub) NC.rpgHub.renderHub();
       });
 
       card.append(head, desc, btn);
       grid.appendChild(card);
     }
+  }
+
+  function renderShop() {
+    renderShopInto(document.getElementById("shop-grid"), document.getElementById("shop-balance"));
+    renderShopInto(document.getElementById("shop-modal-grid"), document.getElementById("shop-modal-balance"));
   }
 
   // ====================
