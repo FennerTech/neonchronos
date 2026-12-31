@@ -412,6 +412,7 @@
     const r = NC.rpg.ensureData();
     if (!force && !r.cometsEnabled) return false;
     if (typeof document === "undefined" || !document.body) return false;
+    if (!force && (document.body.classList.contains("focus-mode") || document.body.classList.contains("module-stage-mode"))) return false;
     if (activeCometEl) return false;
 
     const btn = document.createElement("button");
@@ -451,11 +452,12 @@
     if (cometLoopTimer || typeof setInterval === "undefined") return;
     cometLoopTimer = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
+      if (!NC.state || !NC.state.meta || !NC.state.meta.gamingMode) return;
       const r = NC.rpg.ensureData();
       if (!r.cometsEnabled) return;
-      // Etwa alle ~2–3 Minuten im Schnitt (40 % Chance alle 75 Sek.)
-      if (Math.random() < 0.4) spawnTimeComet(false);
-    }, 75000);
+      // Ausbalancierte Rarität: im Schnitt etwa alle ~12,5 Minuten (20 % Chance alle 150 Sek.)
+      if (Math.random() < 0.2) spawnTimeComet(false);
+    }, 150000);
   }
 
   // ====================

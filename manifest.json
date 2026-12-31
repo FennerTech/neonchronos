@@ -1,7 +1,7 @@
 {
   "name": "NEON CHRONOS – Der ewige Sekundenzähler",
   "short_name": "Neon Chronos",
-  "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 30 anpassbaren Zeit-, Spiel- und Fokus-Modulen.",
+  "description": "Ewiger Echtzeit-Sekundenzähler im Neon-Design mit 200 anpassbaren Zeit-, Kalender-, Spiel- und Fokus-Modulen.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

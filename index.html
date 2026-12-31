@@ -104,6 +104,17 @@
             <span id="rank-name">SEKUNDEN-FUNKE</span>
           </span>
           <span class="season-pill" id="season-pill"></span>
+          <div class="wallet-pill" id="wallet-pill">
+            <button type="button" id="wallet-stars-btn" class="wallet-seg gold has-tip" data-i18n-title="wallet_stars_tip" aria-label="Chronos-Sterne">
+              <span aria-hidden="true">★</span>
+              <strong id="wallet-stars-val">0</strong>
+            </button>
+            <span class="wallet-sep" aria-hidden="true"></span>
+            <button type="button" id="wallet-coins-btn" class="wallet-seg coin has-tip" data-i18n-title="wallet_coins_tip" aria-label="Chronos-Münzen">
+              <span aria-hidden="true">🪙</span>
+              <strong id="wallet-coins-val">0</strong>
+            </button>
+          </div>
           <div class="status">
             <span class="status-dot"></span>
             <span data-i18n="status_active">AKTIV</span>
@@ -118,6 +129,9 @@
         </button>
         <button id="mobile-rpg-btn" class="pill-btn rpg-pill-btn" type="button">
           <span data-i18n="btn_rpg">🎮 SPIELSTAND</span>
+        </button>
+        <button id="mobile-works-btn" class="pill-btn games-pill-btn" type="button">
+          <span data-i18n="btn_games">🕹️ SPIELE</span>
         </button>
         <button id="mobile-lang-btn" class="pill-btn" type="button">
           <span id="mobile-lang-label">🌐 EN</span>
@@ -155,6 +169,7 @@
             <span id="mode-label">⏱ KLASSIK</span>
           </button>
           <button id="rpg-open" class="pill-btn rpg-pill-btn has-tip" type="button" data-i18n-title="btn_rpg_title"><span data-i18n="btn_rpg">🎮 SPIELSTAND</span></button>
+          <button id="works-open" class="pill-btn games-pill-btn has-tip" type="button" data-i18n-title="btn_games_title"><span data-i18n="btn_games">🕹️ SPIELE</span></button>
           <button id="shop-open" class="pill-btn shop-pill-btn has-tip" type="button" data-i18n-title="btn_shop_title"><span data-i18n="btn_shop">★ SHOP</span></button>
           <button id="guide-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_guide_title"><span data-i18n="btn_guide">📖 ANLEITUNG</span></button>
           <button id="shortcuts-open" class="pill-btn has-tip" type="button" data-i18n-title="btn_shortcuts_title">?</button>
@@ -315,7 +330,7 @@
           title="YouTube-Kanal Datenschrauber besuchen"
           aria-label="YouTube-Kanal Datenschrauber"
         >
-          <img src="Datenschrauber.jpg" alt="YouTube-Kanal Datenschrauber" class="yt-tile-img">
+          <img src="Datenschrauber.jpg" alt="YouTube-Kanal Datenschrauber" class="yt-tile-img" loading="lazy" decoding="async">
         </a>
         <div class="time-card">
           <div class="time-value" id="years">0</div>
@@ -905,6 +920,7 @@
             <div class="sub-title" data-i18n="shop_title">CHRONOS-STERNEN-SHOP</div>
             <span class="radar-badge" id="shop-balance">★ 0</span>
           </div>
+          <div id="shop-exchange"></div>
           <div class="shop-cat-bar" id="shop-cat-bar"></div>
           <div class="shop-grid" id="shop-grid"></div>
         </div>
@@ -1336,6 +1352,31 @@
       </section>
     </div>
 
+    <!-- DEZENTER SCHWESTER-PROJEKT-HINWEIS: ZERO TO N -->
+    <a
+      href="https://fennertech.github.io/zeroton/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="sister-promo"
+      aria-label="ZERO TO N – Das globale Gemeinschafts-Zählspiel von Datenschrauber"
+    >
+      <img
+        src="zeroton.jpg"
+        alt="ZERO TO N – Vorschau"
+        class="sister-promo-thumb"
+        width="128"
+        height="96"
+        loading="lazy"
+        decoding="async"
+      >
+      <div class="sister-promo-copy">
+        <div class="sister-promo-kicker" data-i18n="zt_kicker">✦ WEITERES SPIEL VON DATENSCHRAUBER</div>
+        <div class="sister-promo-title">ZERO TO <span>N</span></div>
+        <div class="sister-promo-desc" data-i18n="zt_desc">Das globale Gemeinschafts-Zählspiel mit Zeit-Sternen, Rangliste &amp; Ruhmeshalle – jeder Klick zählt!</div>
+      </div>
+      <span class="sister-promo-cta" data-i18n="zt_btn">ZERO TO N SPIELEN ↗</span>
+    </a>
+
     <footer class="footer">
       <div class="footer-hint">
         <span id="footer-save-status" data-i18n="footer_auto_save">AUTOMATISCHE SPEICHERUNG</span><br>
@@ -1393,7 +1434,7 @@
       </div>
       <div class="bottom-note-right">
         <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
-        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.19</button>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.26</button>
       </div>
     </div>
   </main>
@@ -1568,6 +1609,10 @@
             <div class="guide-card-t" data-i18n="guide_c6_t"></div>
             <div class="guide-card-d" data-i18n="guide_c6_d"></div>
           </div>
+          <div class="guide-intro-card guide-intro-wide">
+            <div class="guide-card-t" data-i18n="guide_c7_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c7_d"></div>
+          </div>
         </div>
       </div>
 
@@ -1635,6 +1680,7 @@
         <button id="shop-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
       </div>
       <p class="mod-card-desc" style="margin-bottom:10px" data-i18n="shop_modal_sub"></p>
+      <div id="shop-modal-exchange"></div>
       <div class="shop-cat-bar" id="shop-modal-cat-bar"></div>
       <div class="shop-grid shop-modal-grid" id="shop-modal-grid"></div>
     </div>
@@ -1657,54 +1703,55 @@
     </div>
   </div>
 
-  <!-- Klassische Script-Reihenfolge (100% file://-kompatibel ohne ES-Modul-CORS) -->
-  <script src="lang-de.js"></script>
-  <script src="lang-en.js"></script>
-  <script src="lang-extra.js"></script>
-  <script src="lang-cosmic.js"></script>
-  <script src="rpg-lang.js"></script>
-  <script src="i18n.js"></script>
-  <script src="config.js"></script>
-  <script src="formatters.js"></script>
-  <script src="audio.js"></script>
-  <script src="effects.js"></script>
-  <script src="radar.js"></script>
-  <script src="state.js"></script>
-  <script src="features.js"></script>
-  <script src="modules-tools.js"></script>
-  <script src="modules-world.js"></script>
-  <script src="modules-games.js"></script>
-  <script src="modules-plus.js"></script>
-  <script src="modules-cosmic.js"></script>
-  <script src="ext-core.js"></script>
-  <script src="world-10-power.js"></script>
-  <script src="world-1-clocks.js"></script>
-  <script src="world-2-math.js"></script>
-  <script src="world-3-space.js"></script>
-  <script src="world-4-art.js"></script>
-  <script src="world-5-audio.js"></script>
-  <script src="world-6-games.js"></script>
-  <script src="world-7-daily.js"></script>
-  <script src="world-8-culture.js"></script>
-  <script src="world-9-quest.js"></script>
-  <script src="world-11-calendars.js"></script>
-  <script src="world-12-cal-ancient.js"></script>
-  <script src="world-13-cal-world.js"></script>
-  <script src="world-14-cal-reform.js"></script>
-  <script src="world-15-cal-astro.js"></script>
-  <script src="world-16-cal-pop.js"></script>
-  <script src="guide-data-1.js"></script>
-  <script src="guide-data-2.js"></script>
-  <script src="guide-data-3.js"></script>
-  <script src="guide-data-4.js"></script>
-  <script src="rpg-core.js"></script>
-  <script src="rpg-hub.js"></script>
-  <script src="rpg-arena.js"></script>
-  <script src="rpg-vault.js"></script>
+  <!-- Klassische Script-Reihenfolge (100% file://-kompatibel + paralleles defer-Laden über HTTP/2) -->
+  <script defer src="lang-de.js"></script>
+  <script defer src="lang-en.js"></script>
+  <script defer src="lang-extra.js"></script>
+  <script defer src="lang-cosmic.js"></script>
+  <script defer src="rpg-lang.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="formatters.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="radar.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="features.js"></script>
+  <script defer src="modules-tools.js"></script>
+  <script defer src="modules-world.js"></script>
+  <script defer src="modules-games.js"></script>
+  <script defer src="modules-plus.js"></script>
+  <script defer src="modules-cosmic.js"></script>
+  <script defer src="ext-core.js"></script>
+  <script defer src="world-10-power.js"></script>
+  <script defer src="world-1-clocks.js"></script>
+  <script defer src="world-2-math.js"></script>
+  <script defer src="world-3-space.js"></script>
+  <script defer src="world-4-art.js"></script>
+  <script defer src="world-5-audio.js"></script>
+  <script defer src="world-6-games.js"></script>
+  <script defer src="world-7-daily.js"></script>
+  <script defer src="world-8-culture.js"></script>
+  <script defer src="world-9-quest.js"></script>
+  <script defer src="world-11-calendars.js"></script>
+  <script defer src="world-12-cal-ancient.js"></script>
+  <script defer src="world-13-cal-world.js"></script>
+  <script defer src="world-14-cal-reform.js"></script>
+  <script defer src="world-15-cal-astro.js"></script>
+  <script defer src="world-16-cal-pop.js"></script>
+  <script defer src="guide-data-1.js"></script>
+  <script defer src="guide-data-2.js"></script>
+  <script defer src="guide-data-3.js"></script>
+  <script defer src="guide-data-4.js"></script>
+  <script defer src="rpg-core.js"></script>
+  <script defer src="rpg-hub.js"></script>
+  <script defer src="rpg-arena.js"></script>
+  <script defer src="rpg-vault.js"></script>
+  <script defer src="chronos-works.js"></script>
   <!-- OPTIONAL: Nova & Piko (Datenschrauber-Crew) – komplett entfernbar -->
-  <script src="mascots.js"></script>
-  <script src="card.js"></script>
-  <script src="ui.js"></script>
-  <script src="app.js"></script>
+  <script defer src="mascots.js"></script>
+  <script defer src="card.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>

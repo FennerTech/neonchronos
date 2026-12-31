@@ -1210,6 +1210,7 @@
     applyDigitStyle();
     renderAudioControls();
     updateTimeCatchesUI(false);
+    updateWalletUI();
     updateModuleToolbarUI();
     renderVersionBadge();
     if (dom.changelogModal && dom.changelogModal.classList.contains("open")) renderChangelogModal();
@@ -1390,6 +1391,7 @@
   }
 
   function openStarShop() {
+    if (NC.state && NC.state.meta && NC.state.meta.gamingMode === false) return;
     if (dom.themeDrawer) dom.themeDrawer.classList.remove("open");
     if (dom.themeToggle) dom.themeToggle.classList.remove("active");
     if (dom.audioDrawer) dom.audioDrawer.classList.remove("open");
@@ -1673,6 +1675,21 @@
   // ====================
   // ZAHLENMUSTER-RADAR, LIVE-FANG & ARCHIV
   // ====================
+  let lastWalletKey = "";
+
+  function updateWalletUI(force = false) {
+    const sEl = document.getElementById("wallet-stars-val");
+    const cEl = document.getElementById("wallet-coins-val");
+    if (!sEl && !cEl) return;
+    const stars = (NC.state && NC.state.meta && NC.state.meta.challenges && NC.state.meta.challenges.stars) || 0;
+    const coins = (NC.works && NC.works.getStats) ? NC.works.getStats().coins : 0;
+    const key = `${stars}|${coins}`;
+    if (!force && key === lastWalletKey) return;
+    lastWalletKey = key;
+    if (sEl) sEl.textContent = formatNumber(stars);
+    if (cEl) cEl.textContent = formatNumber(coins);
+  }
+
   let timeCatchFlashTimer = null;
 
   function updateTimeCatchesUI(flash = false) {
@@ -2560,6 +2577,7 @@
     dom.startDateDisplay.textContent = formatDateTime(startTimestamp);
 
     updateTimeParts();
+    updateWalletUI();
     fitCounter();
     updateRankUI();
     updateMilestonesUI(isLiveTick);
@@ -2658,6 +2676,7 @@
     renderRanksGrid,
     renderRelics,
     updateSeasonAtmosphere,
+    updateWalletUI,
     updateTimeCatchesUI,
     updateCatchButtonUI,
     updateRadar,

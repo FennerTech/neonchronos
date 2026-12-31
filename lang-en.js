@@ -588,6 +588,11 @@
     toast_oracle_date_t: "Date saved as a personal goal",
     confirm_reset: "Really reset EVERYTHING back to 0?\n\nYour counter, all statistics, Player Level, collectible cards, Relics, 100-Aeon Archive, Tower, Bosses, achievements, time capsules, goals, journal, and settings will be permanently erased – NEON CHRONOS will restart fresh from 0!",
 
+    // Sister Project: ZeroToN
+    zt_kicker: "✦ ANOTHER GAME BY DATENSCHRAUBER",
+    zt_desc: "The global community counting game with Time Stars, Leaderboard & Hall of Fame – every click counts!",
+    zt_btn: "PLAY ZERO TO N ↗",
+
     // Legal Notice / Impressum Page
     imp_page_title: "Legal Notice & Privacy · NEON CHRONOS",
     imp_back: "← BACK TO NEON CHRONOS",

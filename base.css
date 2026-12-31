@@ -748,6 +748,7 @@ body.focus-mode .focus-bar {
 body.focus-mode .container {
   max-width: 1040px;
   background: rgba(6, 12, 10, .62);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border-color: rgba(var(--green-rgb), .22);
   padding: clamp(22px, 4vw, 44px);
@@ -759,6 +760,7 @@ body.focus-mode .audio-drawer,
 body.focus-mode .welcome-banner,
 body.focus-mode .extras-shell,
 body.focus-mode .extras-panel,
+body.focus-mode .sister-promo,
 body.focus-mode .footer,
 body.focus-mode .bottom-note,
 body.focus-mode .consent-banner {

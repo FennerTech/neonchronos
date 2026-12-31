@@ -112,11 +112,16 @@ html[data-device="tablet"] .stat-sub {
   .mobile-quick-bar {
     display: flex;
     align-items: center;
-    gap: 7px;
+    flex-wrap: wrap;
+    gap: 5px;
     width: 100%;
   }
+  .mobile-quick-bar .pill-btn {
+    padding: 7px 9px;
+    font-size: 10.5px;
+  }
   .mobile-quick-bar .mobile-menu-btn {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     border-color: rgba(var(--cyan-rgb), .42);
     color: var(--cyan);
@@ -126,7 +131,8 @@ html[data-device="tablet"] .stat-sub {
     color: var(--green);
     background: rgba(var(--green-rgb), .12);
   }
-  body.classic-mode #mobile-rpg-btn {
+  body.classic-mode #mobile-rpg-btn,
+  body.classic-mode #mobile-works-btn {
     display: none !important;
   }
   #header-controls {
@@ -470,6 +476,32 @@ html[data-device="mobile"] .heatmap-grid {
 
 html[data-device="mobile"] .heatmap-legend {
   font-size: 10.5px;
+}
+
+/* Schwester-Projekt-Hinweis mobil kompakt */
+html[data-device="mobile"] .sister-promo {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+html[data-device="mobile"] .sister-promo-thumb {
+  width: 82px;
+  height: 62px;
+}
+
+html[data-device="mobile"] .sister-promo-title {
+  font-size: 14.5px;
+}
+
+html[data-device="mobile"] .sister-promo-desc {
+  font-size: 11.5px;
+}
+
+html[data-device="mobile"] .sister-promo-cta {
+  width: 100%;
+  min-height: 40px;
 }
 
 /* Footer, Besucherzähler & Rechtliches mobil gut tappbar */

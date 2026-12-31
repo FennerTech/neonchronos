@@ -588,6 +588,11 @@
     toast_oracle_date_t: "Datum als persönliches Ziel gespeichert",
     confirm_reset: "Wirklich ALLES komplett auf 0 zurücksetzen?\n\nZählerstand, alle Statistiken, Spieler-Level, Sammelkarten, Relikte, 100-Äonen-Archiv, Turm, Bosse, Erfolge, Zeitkapseln, Ziele, Logbuch und Einstellungen werden dauerhaft gelöscht – NEON CHRONOS startet danach komplett neu bei 0!",
 
+    // Schwester-Projekt: ZeroToN
+    zt_kicker: "✦ WEITERES SPIEL VON DATENSCHRAUBER",
+    zt_desc: "Das globale Gemeinschafts-Zählspiel mit Zeit-Sternen, Rangliste & Ruhmeshalle – jeder Klick zählt!",
+    zt_btn: "ZERO TO N SPIELEN ↗",
+
     // Impressum-Seite
     imp_page_title: "Impressum & Datenschutz · NEON CHRONOS",
     imp_back: "← ZURÜCK ZU NEON CHRONOS",

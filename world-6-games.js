@@ -10,6 +10,7 @@
   function addStars(n) {
     NC.state.meta.challenges.stars = (NC.state.meta.challenges.stars || 0) + n;
     NC.storage.save();
+    if (NC.ui && NC.ui.updateWalletUI) NC.ui.updateWalletUI();
     if (NC.plus) NC.plus.renderShop();
   }
 

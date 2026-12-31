@@ -20,17 +20,19 @@
   function getModal() { return getEl("rpg-modal"); }
 
   function openHub(tabId) {
+    if (NC.state && NC.state.meta && NC.state.meta.gamingMode === false) return;
     if (tabId) activeTab = tabId;
     const modal = getModal();
     if (!modal) return;
-    renderHub();
     modal.classList.add("open");
+    renderHub();
     const box = modal.querySelector(".rpg-modal-box");
     if (box) box.scrollTop = 0;
   }
 
   function closeHub() {
     if (NC.rpgArena && NC.rpgArena.stopBossTimers) NC.rpgArena.stopBossTimers();
+    if (NC.works && NC.works.stopTimers) NC.works.stopTimers();
     const modal = getModal();
     if (modal) modal.classList.remove("open");
   }
@@ -46,15 +48,21 @@
   }
 
   function getAllTabs() {
+    const extras = NC.rpg.getExtraTabs();
+    const worksTab = extras.find(t => t.id === "works");
+    const otherExtras = extras.filter(t => t.id !== "works");
     const core = [
       { id: "overview",  labelKey: "rpg_tab_overview",  render: renderOverview },
-      { id: "stats",     labelKey: "rpg_tab_stats",     render: renderStats },
+      { id: "stats",     labelKey: "rpg_tab_stats",     render: renderStats }
+    ];
+    if (worksTab) core.push(worksTab);
+    core.push(
       { id: "explorer",  labelKey: "rpg_tab_explorer",  render: renderExplorer },
       { id: "caltour",   labelKey: "rpg_tab_caltour",   render: renderCalendarTour },
       { id: "companion", labelKey: "rpg_tab_companion", render: renderCompanion },
       { id: "season",    labelKey: "rpg_tab_season",    render: renderSeasonPass }
-    ];
-    return core.concat(NC.rpg.getExtraTabs());
+    );
+    return core.concat(otherExtras);
   }
 
   function renderHeaderBanner() {
@@ -75,6 +83,7 @@
     const allowTips = rootEl.getAttribute("data-device") !== "mobile" && rootEl.getAttribute("data-touch") !== "true";
     const tipAttr = (txt) => allowTips ? ` title="${txt.replace(/"/g, "&quot;")}"` : "";
 
+    const coinsVal = (NC.works && NC.works.getStats) ? NC.works.getStats().coins : 0;
     banner.innerHTML = `
       <div class="rpg-banner-left">
         <div class="rpg-lvl-badge">LV.${lvl.level}</div>
@@ -89,6 +98,7 @@
       <div class="rpg-currencies">
         <button type="button" class="rpg-cur-pill" data-jump-tab="skills"${tipAttr(tr("rpg_tip_ess"))}>⚡ ${NC.formatters.formatNumber(r.essence)} <small>${tr("rpg_essence_lbl")}</small></button>
         <button type="button" class="rpg-cur-pill gold" data-jump-mod="shop"${tipAttr(tr("rpg_tip_stars"))}>★ ${NC.formatters.formatNumber(stars)} <small>${tr("rpg_stars_lbl")}</small></button>
+        <button type="button" class="rpg-cur-pill gold" data-jump-tab="works"${tipAttr(tr("cw_tip_coins"))}>🪙 ${NC.formatters.formatNumber(coinsVal)} <small>${tr("cw_coins_lbl")}</small></button>
         <button type="button" class="rpg-cur-pill cyan" data-jump-tab="cards"${tipAttr(tr("rpg_tip_boost"))}>🃏 ${r.boosters} <small>${tr("rpg_boosters_lbl")}</small></button>
         <button type="button" class="rpg-cur-pill violet" data-jump-tab="hall"${tipAttr(tr("rpg_tip_relics", { pct: relicPct }))}>🔮 ${relicsCount}/${relicsTotal} <small>${tr("rpg_relics_pill")}</small></button>
       </div>
@@ -121,7 +131,7 @@
       for (const t of tabs) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "filter-chip" + (activeTab === t.id ? " active" : "");
+        btn.className = "filter-chip" + (t.id === "works" ? " rpg-tab-games" : "") + (activeTab === t.id ? " active" : "");
         btn.textContent = tr(t.labelKey);
         btn.addEventListener("click", () => {
           activeTab = t.id;
@@ -213,7 +223,15 @@
           { icon: "🗼", title: tr("rpg_ov_tower_t"), sub: extraIds.has("tower") ? tr("rpg_ov_tower_s", { n: Math.min(100, r.towerFloor) }) : tr("rpg_coming_b"), pct: ((r.towerFloor - 1) / 100) * 100, target: extraIds.has("tower") ? "tower" : null, ready: extraIds.has("tower") },
           { icon: "⚡", title: tr("rpg_ov_boss_t"), sub: extraIds.has("boss") ? tr("rpg_ov_boss_s", { n: Object.keys(r.bossDefeated).length }) : tr("rpg_coming_b"), pct: (Object.keys(r.bossDefeated).length / 4) * 100, target: extraIds.has("boss") ? "boss" : null, ready: extraIds.has("boss") },
           { icon: "🏅", title: tr("rpg_ov_daily_t"), sub: extraIds.has("daily") ? tr("rpg_ov_daily_s", { n: Object.keys(r.dailyMedals).length }) : tr("rpg_coming_b"), pct: Math.min(100, Object.keys(r.dailyMedals).length * 10), target: extraIds.has("daily") ? "daily" : null, ready: extraIds.has("daily") },
-          { icon: "🌳", title: tr("rpg_ov_skills_t"), sub: extraIds.has("skills") ? tr("rpg_ov_skills_s", { n: Object.keys(r.skills).length }) : tr("rpg_coming_b"), pct: (Object.keys(r.skills).length / 9) * 100, target: extraIds.has("skills") ? "skills" : null, ready: extraIds.has("skills") }
+          { icon: "🌳", title: tr("rpg_ov_skills_t"), sub: extraIds.has("skills") ? tr("rpg_ov_skills_s", { n: Object.keys(r.skills).length }) : tr("rpg_coming_b"), pct: (Object.keys(r.skills).length / 9) * 100, target: extraIds.has("skills") ? "skills" : null, ready: extraIds.has("skills") },
+          ...(NC.works ? [{
+            icon: "⚙️",
+            title: tr("cw_tab").replace(/^[^\s]+\s/, ""),
+            sub: tr("cw_stat_sub", { coins: NC.formatters.formatNumber(NC.works.getStats().coins), harv: NC.works.getStats().harvests, combo: NC.works.getStats().forgeBestCombo }),
+            pct: Math.min(100, (NC.works.getStats().totalCoinsEarned / 5000) * 100),
+            target: "works",
+            ready: true
+          }] : [])
         ]
       },
       {
@@ -227,6 +245,34 @@
         ]
       }
     ];
+
+    // Direkt-Schnellstart zu allen aktiven Spielen im Hub
+    const quickBar = document.createElement("div");
+    quickBar.className = "rpg-quick-play";
+    const qLbl = document.createElement("span");
+    qLbl.className = "rpg-quick-play-lbl";
+    qLbl.textContent = tr("rpg_quick_play_lbl");
+    quickBar.appendChild(qLbl);
+    const quickTargets = [
+      { id: "works", labelKey: "cw_tab" },
+      { id: "tower", labelKey: "rpg_tab_tower" },
+      { id: "boss",  labelKey: "rpg_tab_boss" },
+      { id: "daily", labelKey: "rpg_tab_daily" },
+      { id: "cards", labelKey: "rpg_tab_cards" }
+    ];
+    for (const qt of quickTargets) {
+      if (!extraIds.has(qt.id)) continue;
+      const qb = document.createElement("button");
+      qb.type = "button";
+      qb.className = "slot-mini-btn" + (qt.id === "works" ? " gold" : "");
+      qb.textContent = tr(qt.labelKey);
+      qb.addEventListener("click", () => {
+        activeTab = qt.id;
+        renderHub();
+      });
+      quickBar.appendChild(qb);
+    }
+    host.appendChild(quickBar);
 
     const hint = document.createElement("div");
     hint.className = "guide-lead";
@@ -395,7 +441,13 @@
           { lbl: tr("rpg_st_r_boss"), ...fmtPair(bossesDone, 4) },
           { lbl: tr("rpg_st_r_daily"), val: `${medTotal}`, rem: `💎 ${medCounts.platinum} · 🥇 ${medCounts.gold} · 🥈 ${medCounts.silver} · 🥉 ${medCounts.bronze}`, pct: null },
           { lbl: tr("rpg_st_r_skills"), ...fmtPair(skillsDone, 9) },
-          { lbl: tr("rpg_st_r_minigames"), val: `×${gs.sniperBestCombo || 0} · ${gs.reflexBestMs ? gs.reflexBestMs + "ms" : "–"} · ${gs.quizBest || 0}`, rem: "", pct: null }
+          { lbl: tr("rpg_st_r_minigames"), val: `×${gs.sniperBestCombo || 0} · ${gs.reflexBestMs ? gs.reflexBestMs + "ms" : "–"} · ${gs.quizBest || 0}`, rem: "", pct: null },
+          ...(NC.works ? [{
+            lbl: tr("cw_stat_row"),
+            val: `🪙 ${NC.formatters.formatNumber(NC.works.getStats().coins)}`,
+            rem: tr("cw_stat_sub", { coins: NC.formatters.formatNumber(NC.works.getStats().totalCoinsEarned), harv: NC.works.getStats().harvests, combo: NC.works.getStats().forgeBestCombo }),
+            pct: null
+          }] : [])
         ]
       },
       {

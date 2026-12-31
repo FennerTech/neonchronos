@@ -616,7 +616,7 @@
 
   function buildTransferCode() {
     const payload = {
-      v: 4,
+      v: 5,
       c: state.count.toString(),
       u: state.lastUpdate,
       s: state.startTimestamp,
@@ -627,6 +627,7 @@
       pt: state.meta.pinnedTabs,
       e: state.meta.evolutionMode ? 1 : 0,
       x: state.meta.extendedTime ? 1 : 0,
+      gm: state.meta.gamingMode ? 1 : 0,
       k: state.meta.snapshots.slice(0, 50),
       pl: state.meta.patternLog.slice(0, 80),
       cg: state.meta.customGoals.slice(0, 30),
@@ -642,13 +643,23 @@
       ch: state.meta.challenges,
       jn: state.meta.journal.slice(0, 60),
       sh: state.meta.shopOwned,
+      sp: state.meta.shopPrefs,
       rl: state.meta.relics,
       sb: state.meta.seasonBadges,
       ds: state.meta.digitStyle,
+      bg: state.meta.bgAnim,
+      bgd: state.meta.bgDesktop ? 1 : 0,
+      cc: state.meta.customColors,
+      au: state.meta.auraEnabled ? 1 : 0,
       mo: state.meta.customMotto,
+      bd: state.meta.birthDate,
+      wd: state.meta.workday,
       ob: state.meta.orbitBuilt,
       oe: state.meta.orbitSpentEnergy,
-      ts: state.meta.terminalSecrets
+      ts: state.meta.terminalSecrets,
+      tp: state.meta.tabProfiles,
+      ed: state.meta.extData,
+      rpg: state.meta.rpg
     };
     return "NC1:" + encodeBase64Utf8(JSON.stringify(payload));
   }
@@ -678,6 +689,8 @@
       state.activeTabId = state.meta.pinnedTabs[0];
     }
     state.meta.evolutionMode = Boolean(data.e);
+    if (data.x !== undefined) state.meta.extendedTime = Boolean(data.x);
+    if (data.gm !== undefined) state.meta.gamingMode = Boolean(data.gm);
     if (Array.isArray(data.k)) state.meta.snapshots = sanitizeSnapshots(data.k);
     if (Array.isArray(data.pl)) state.meta.patternLog = sanitizePatternLog(data.pl);
     if (Array.isArray(data.cg)) state.meta.customGoals = sanitizeGoals(data.cg);
@@ -693,13 +706,39 @@
     if (data.ch) state.meta.challenges = sanitizeChallenges(data.ch);
     if (Array.isArray(data.jn)) state.meta.journal = sanitizeJournal(data.jn);
     if (data.sh) state.meta.shopOwned = sanitizeMapTs(data.sh);
+    if (data.sp && typeof data.sp === "object") {
+      const sp = data.sp;
+      if (["none", "sunset", "prism", "aurora"].includes(sp.gradient)) state.meta.shopPrefs.gradient = sp.gradient;
+      if (["none", "hud", "pulse", "gold", "prism"].includes(sp.frame)) state.meta.shopPrefs.frame = sp.frame;
+      if (["none", "heartbeat", "shimmer"].includes(sp.tickFx)) state.meta.shopPrefs.tickFx = sp.tickFx;
+      if (["default", "stars", "rings", "snow"].includes(sp.particleStyle)) state.meta.shopPrefs.particleStyle = sp.particleStyle;
+      if (["default", "glass", "capsule", "holo"].includes(sp.tileStyle)) state.meta.shopPrefs.tileStyle = sp.tileStyle;
+      if (["default", "gold", "neon"].includes(sp.titleStyle)) state.meta.shopPrefs.titleStyle = sp.titleStyle;
+      state.meta.shopPrefs.prestigeCrown = Boolean(sp.prestigeCrown);
+      state.meta.shopPrefs.prestigeEternal = Boolean(sp.prestigeEternal);
+    }
     if (data.rl) state.meta.relics = sanitizeMapTs(data.rl);
     if (data.sb) state.meta.seasonBadges = sanitizeMapTs(data.sb);
-    if (["mono", "led", "flip", "crt"].includes(data.ds)) state.meta.digitStyle = data.ds;
+    if (["mono", "led", "flip", "crt", "nixie", "outline", "luxury"].includes(data.ds)) state.meta.digitStyle = data.ds;
+    if (["none", "stars", "matrix", "waves", "aurora", "fireflies", "grid"].includes(data.bg)) state.meta.bgAnim = data.bg;
+    if (data.bgd !== undefined) state.meta.bgDesktop = Boolean(data.bgd);
+    if (data.cc && typeof data.cc === "object") {
+      if (/^#[0-9a-fA-F]{6}$/.test(data.cc.green)) state.meta.customColors.green = data.cc.green;
+      if (/^#[0-9a-fA-F]{6}$/.test(data.cc.cyan)) state.meta.customColors.cyan = data.cc.cyan;
+    }
+    if (data.au !== undefined) state.meta.auraEnabled = Boolean(data.au);
     if (typeof data.mo === "string") state.meta.customMotto = data.mo.slice(0, 80);
+    if (typeof data.bd === "string") state.meta.birthDate = data.bd.slice(0, 20);
+    if (data.wd && typeof data.wd === "object") {
+      if (/^\d{2}:\d{2}$/.test(data.wd.start)) state.meta.workday.start = data.wd.start;
+      if (/^\d{2}:\d{2}$/.test(data.wd.end)) state.meta.workday.end = data.wd.end;
+    }
     if (data.ob) state.meta.orbitBuilt = sanitizeMapTs(data.ob);
     if (Number.isFinite(data.oe) && data.oe >= 0) state.meta.orbitSpentEnergy = Math.floor(data.oe);
     if (data.ts) state.meta.terminalSecrets = sanitizeMapTs(data.ts);
+    if (Array.isArray(data.tp)) state.meta.tabProfiles = sanitizeTabProfiles(data.tp);
+    if (data.ed && typeof data.ed === "object") state.meta.extData = sanitizeExtData(data.ed);
+    if (data.rpg && typeof data.rpg === "object") state.meta.rpg = sanitizeExtData(data.rpg);
   }
 
   function exportJsonBackup() {

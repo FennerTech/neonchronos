@@ -855,6 +855,7 @@
     const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
     const headerControlsEl = document.getElementById("header-controls");
     const mobileRpgBtn = document.getElementById("mobile-rpg-btn");
+    const mobileWorksBtn = document.getElementById("mobile-works-btn");
     const mobileLangBtn = document.getElementById("mobile-lang-btn");
     const closeMobileMenu = () => {
       if (headerControlsEl) headerControlsEl.classList.remove("mobile-open");
@@ -872,14 +873,22 @@
     }
     if (mobileRpgBtn && NC.rpgHub) {
       mobileRpgBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
         closeMobileMenu();
         NC.rpgHub.openHub("overview");
+      });
+    }
+    if (mobileWorksBtn && NC.rpgHub) {
+      mobileWorksBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
+        closeMobileMenu();
+        NC.rpgHub.openHub("works");
       });
     }
     if (mobileLangBtn && dom.langToggle) {
       mobileLangBtn.addEventListener("click", () => dom.langToggle.click());
     }
-    ["card-open", "header-wrapped-open", "term-open", "guide-open", "shortcuts-open", "focus-toggle", "rpg-open", "shop-open", "mode-toggle"].forEach(id => {
+    ["card-open", "header-wrapped-open", "term-open", "guide-open", "shortcuts-open", "focus-toggle", "rpg-open", "works-open", "shop-open", "mode-toggle"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("click", closeMobileMenu);
     });
@@ -887,10 +896,17 @@
     // Eigenständiges Sternen-Shop-Fenster (jederzeit öffnend!)
     const shopModalEl = document.getElementById("shop-modal");
     const shopCloseBtn = document.getElementById("shop-close");
-    ["shop-open", "audio-shop-jump", "challenges-shop-jump"].forEach(id => {
+    ["shop-open", "audio-shop-jump", "challenges-shop-jump", "wallet-stars-btn"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("click", () => ui.openStarShop());
     });
+    const walletCoinsBtn = document.getElementById("wallet-coins-btn");
+    if (walletCoinsBtn && NC.rpgHub) {
+      walletCoinsBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
+        NC.rpgHub.openHub("works");
+      });
+    }
     if (shopCloseBtn) shopCloseBtn.addEventListener("click", () => ui.closeStarShop());
     if (shopModalEl) {
       shopModalEl.addEventListener("click", (e) => {
@@ -898,13 +914,23 @@
       });
     }
 
-    // Chronos RPG & Spielstand-Hub (Paket A–C)
+    // Chronos RPG & Spielstand-Hub (Paket A–C) + Direkt-Zugang 🕹️ SPIELE
     const rpgOpenBtn = document.getElementById("rpg-open");
+    const worksOpenBtn = document.getElementById("works-open");
     const rpgCloseBtn = document.getElementById("rpg-close");
     const rpgModalEl = document.getElementById("rpg-modal");
     const timeCatchesBtn = document.getElementById("time-catches-btn");
     if (rpgOpenBtn && NC.rpgHub) {
-      rpgOpenBtn.addEventListener("click", () => NC.rpgHub.openHub("overview"));
+      rpgOpenBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
+        NC.rpgHub.openHub("overview");
+      });
+    }
+    if (worksOpenBtn && NC.rpgHub) {
+      worksOpenBtn.addEventListener("click", () => {
+        if (!state.meta.gamingMode) return;
+        NC.rpgHub.openHub("works");
+      });
     }
     if (timeCatchesBtn && NC.rpgHub) {
       timeCatchesBtn.addEventListener("click", () => {

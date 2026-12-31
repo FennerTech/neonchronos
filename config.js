@@ -5,12 +5,112 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.19",
+    APP_VERSION: "1.26",
     CHANGELOG: [
+      {
+        version: "1.26",
+        date: "2026-12-31",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "🟠 Dezenter Schwester-Projekt-Hinweis auf „ZERO TO N“ (mit leichtem Vorschau-Thumbnail & Direkt-Link) stilvoll oberhalb des Footers ergänzt – zweisprachig DE/EN, im Fokus-Modus ausgeblendet und mobil optimiert."
+          ],
+          en: [
+            "🟠 Added a sleek, understated sister-project showcase card for 'ZERO TO N' (with lightweight thumbnail & direct link) right above the footer – bilingual DE/EN, hidden in Focus Mode, and mobile-friendly."
+          ]
+        }
+      },
+      {
+        version: "1.25",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "🛡️ Großes Qualitäts-, Bugfix- & Langzeit-Balancing-Update: Endlos-Belohnungs-Lücken im 100-Etagen-Turm & bei den 4 Zeit-Bossen geschlossen, Boss-Rückkämpfe fair auf 1× belohnten Rückkampf pro Boss & Tag begrenzt (inkl. korrekter Sieges-Meldung & unbegrenztem Trainingsmodus).",
+            "💾 Transfer-Code (`NC1:...`) auf 100 % Vollständigkeit erweitert (v5): Sichert und überträgt jetzt auch das komplette Spielstand-/RPG-System, Chronos-Werk, 100-Äonen-Archiv, Sammelkarten, alle 7 Ziffern-Stile, Shop-Effekte & Gaming-/Klassik-Modus (100 % abwärtskompatibel zu älteren Codes).",
+            "⚖️ Feintuning für echte Langzeitmotivation: Sofortige Live-Aktualisierung der ★-Kontostand-Anzeige bei allen Stern-Gewinnen, 500-ms-Präzisions-Takt in der Takt-Schmiede, faire Baukosten für die 3 Offline-Uhrwerke sowie seltenere, spannendere Zeit-Kometen (~alle 12,5 Min., pausiert im Fokus- & Modul-Vollbild).",
+            "⚡ Ladezeit & Browser-Optimierung: Paralleles `defer`-Skriptladen, Lazy-Loading für Banner-Bilder, Safari-/iOS-`-webkit-backdrop-filter`-Präfixe und aktualisiertes PWA-Manifest (200 Module)."
+          ],
+          en: [
+            "🛡️ Major quality, bugfix & long-term balancing update: closed infinite repeat-reward exploits in the 100-Floor Tower & 4 Time Bosses, capped rewarded boss rematches to 1× per boss per day (with accurate victory toasts & unlimited practice fights).",
+            "💾 Upgraded Transfer Code (`NC1:...`) to 100% completeness (v5): now preserves the full RPG Hub, Chronos Works, 100-Aeon Archive, Cards, all 7 digit styles, Star Shop visuals & Gaming/Classic mode (fully backwards-compatible with older codes).",
+            "⚖️ Long-term economy polish: instant live ★ wallet updates across every star source, crisp 500 ms strike pacing in the Pulse Forge, fairer build costs for the 3 offline clockworks, and rarer Time Comets (~every 12.5 min, paused in Focus & Fullscreen stage).",
+            "⚡ Speed & cross-browser polish: parallel `defer` script loading, lazy-loaded banner imagery, Safari/iOS `-webkit-backdrop-filter` prefixes, and updated PWA manifest (200 modules)."
+          ]
+        }
+      },
+      {
+        version: "1.24",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "⚙️ Beschreibungstext der Offline-Automatisierung im Chronos-Werk verschlankt (ohne zusätzlichen Spielhinweis – Spieler entdecken die Balance ganz von selbst)."
+          ],
+          en: [
+            "⚙️ Streamlined the Offline Automation description in Chronos Works so players discover the progression balance naturally."
+          ]
+        }
+      },
+      {
+        version: "1.23",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "⚡ Takt-Schmiede komplett überarbeitet & kristallklar erklärt: Der weiße Zeiger pendelt jetzt über eine unverwüstliche Dreieckswelle dauerhaft gleichmäßig hin und her (kann nie mehr steckenbleiben!), klare „GUT“ / „★ PERFEKT“-Markierungen auf dem Balken, sofortiges Farbleuchten bei Treffern und verständliche Spielanleitung.",
+            "⚙️ Offline-Automatisierung als faires Zubrot neu kalibriert: Statt übertriebener Massenproduktion liefern die 3 Uhrwerke jetzt maßvolle +2 / +4 / +6 🪙 pro Stunde (max. Stufe 5, max. 12 Std. Speicher) – ein angenehmes Zubrot, während aktives Spielen der echte Weg bleibt!"
+          ],
+          en: [
+            "⚡ Pulse Forge overhauled & explained clearly: the white cursor now runs on a rock-solid continuous triangle wave (can never get stuck!), clear 'GOOD' / '★ PERFECT' target labels, instant track flash feedback, and plain instructions.",
+            "⚙️ Rebalanced offline automation into a modest bonus: the 3 clockworks now produce a balanced +2 / +4 / +6 🪙 per hour (max Lv. 5, 12h storage cap) – a nice helper without ever replacing active play!"
+          ]
+        }
+      },
+      {
+        version: "1.22",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Takt-Schmiede & Zeit-Treibhaus komplett repariert & butterweich: Der Leucht-Zeiger der Takt-Schmiede läuft jetzt sofort flüssig mit 60 FPS (auch bei Klicks auf die Bahn oder den Button, ohne jemals hängen zu bleiben), und im Zeit-Treibhaus laufen alle Balken ohne Flackern.",
+            "Währungstausch (🪙 → ★) direkt in den Sternen-Shop verlagert – inklusive praktischem Schieberegler & MAX-Button zum freien Einstellen der Tauschmenge!",
+            "Stets sichtbare Kontostand-Anzeige im Gaming-Modus: Oben in der Statusleiste (Desktop, Tablet & Smartphone) siehst du jetzt immer live deine ★ Chronos-Sterne (Klick → Sternen-Shop) und 🪙 Chrono-Münzen (Klick → Chronos-Werk) – im Klassik-Modus komplett ausgeblendet."
+          ],
+          en: [
+            "Pulse Forge & Chrono Greenhouse fixed & made butter-smooth: the Pulse Forge cursor now glides immediately at 60 FPS with zero flicker or dropped clicks, and Greenhouse timers update cleanly in place.",
+            "Moved Currency Exchange (🪙 → ★) directly into the Star Shop with a handy slider & MAX button to pick your exact exchange amount!",
+            "Always-visible Wallet pill in Gaming Mode: live ★ Chronos Stars (click → Star Shop) and 🪙 Chrono Coins (click → Chronos Works) right in the top status bar across desktop, tablet & mobile – completely hidden in Classic Mode."
+          ]
+        }
+      },
+      {
+        version: "1.21",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Klar sichtbarer Direkt-Zugang zu den Spielen: Neuer dezenter Cyan-Leucht-Button „🕹️ SPIELE“ oben neben 🎮 SPIELSTAND (auch in der mobilen Schnellleiste!) öffnet sofort das ⚙️ CHRONOS-WERK.",
+            "⚙️ CHRONOS-WERK prominent an Platz 3 der Reiterleiste vorgezogen + neue Schnellstart-Leiste „🕹️ DIREKT ZU DEN SPIELEN“ in der Übersicht – und alle Spiel-Zugänge sind strikt nur im Gaming-Modus sichtbar und erreichbar!"
+          ],
+          en: [
+            "Clear direct entry to games: new subtly glowing cyan '🕹️ GAMES' button next to 🎮 GAME HUB (and in the smartphone quick bar!) jumps straight into ⚙️ CHRONOS WORKS.",
+            "Promoted ⚙️ CHRONOS WORKS to slot #3 in the tab bar + added a '🕹️ JUMP TO GAMES' quick-launch bar inside Overview – and all game entries remain strictly hidden and blocked outside Gaming Mode!"
+          ]
+        }
+      },
+      {
+        version: "1.20",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Neuer Spielbereich „⚙️ CHRONOS-WERK“ im 🎮 SPIELSTAND (Paket 1): Verdiene die neue Währung 🪙 Chrono-Münzen und tausche sie in der Sterne-Wechselstube fair in ★ Chronos-Sterne (100 🪙 = +1 ★) für den Sternen-Shop um!",
+            "🌱 Zeit-Treibhaus (6 Echtzeit-Pflanzen von 3 Min. bis 24 Std. auf bis zu 9 Beeten), ⚡ Takt-Schmiede (Präzisions-Taktpresse mit Combo, 2×-Fiebermodus & Upgrades) sowie ⚙️ sanfte Offline-Automatisierung (kleiner Ertrag auch bei Abwesenheit, fair begrenzt auf max. 24 Std.)."
+          ],
+          en: [
+            "New '⚙️ CHRONOS WORKS' playground inside 🎮 GAME HUB (Package 1): earn the new 🪙 Chrono Coins currency and exchange them fairly into ★ Chronos Stars (100 🪙 = +1 ★) for the Star Shop!",
+            "Includes 🌱 Chrono Greenhouse (6 real-time flora species from 3 min to 24h across up to 9 beds), ⚡ Pulse Forge (precision press with combos, 2× Overdrive Fever & upgrades), plus ⚙️ gentle offline clockwork automation (small balanced offline trickle capped at 24h)."
+          ]
+        }
+      },
       {
         version: "1.19",
         date: "2026-12-31",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Zwei neue nostalgische Bonus-Themes im Chronos-Sternen-Shop (jetzt 41 optische Extras!): „🎞️ Retro Schwarz-Weiß“ (80 ★ – zeitloser Silberfilm- & Klassik-Monochrom-Look) und „⚙️ Steampunk (Messing & Kupfer)“ (95 ★ – viktorianisches Uhrwerk-Design mit warmem Messing- & Kupferglanz)."

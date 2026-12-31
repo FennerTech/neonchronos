@@ -544,7 +544,10 @@
       }
     }
 
-    if (changed) NC.storage.save();
+    if (changed) {
+      NC.storage.save();
+      if (NC.ui && NC.ui.updateWalletUI) NC.ui.updateWalletUI();
+    }
   }
 
   function recordChallengeEvent(kind, amount = 1) {

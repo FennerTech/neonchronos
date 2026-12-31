@@ -169,6 +169,7 @@
         }
         NC.storage.save();
         renderShop();
+        if (NC.ui && NC.ui.updateWalletUI) NC.ui.updateWalletUI();
         if (NC.world) NC.world.renderChallenges();
         const rpgModal = document.getElementById("rpg-modal");
         if (rpgModal && rpgModal.classList.contains("open") && NC.rpgHub) NC.rpgHub.renderHub();
@@ -180,6 +181,10 @@
   }
 
   function renderShop() {
+    if (NC.works && NC.works.renderExchangeBox) {
+      NC.works.renderExchangeBox(document.getElementById("shop-exchange"));
+      NC.works.renderExchangeBox(document.getElementById("shop-modal-exchange"));
+    }
     renderShopInto(document.getElementById("shop-grid"), document.getElementById("shop-balance"), document.getElementById("shop-cat-bar"));
     renderShopInto(document.getElementById("shop-modal-grid"), document.getElementById("shop-modal-balance"), document.getElementById("shop-modal-cat-bar"));
   }

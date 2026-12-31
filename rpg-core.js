@@ -369,6 +369,7 @@
     r.boosters += Math.max(0, Math.round(boosters));
     if (stars > 0 && NC.state.meta.challenges) {
       NC.state.meta.challenges.stars = (NC.state.meta.challenges.stars || 0) + Math.round(stars);
+      if (NC.ui && NC.ui.updateWalletUI) NC.ui.updateWalletUI();
     }
 
     const afterLvl = getLevelInfo().level;
@@ -526,29 +527,6 @@
         titleKey: "triumph_season_20_t",
         descKey: "triumph_season_20_d",
         rewardKey: "triumph_season_20_r"
-      });
-    }
-    // Prüfe große Haupt-Aufgabe: Alle 200 Module entdeckt!
-    if (Object.keys(r.discovered).length >= NC.config.MODULES.length && !r.triumphsShown.exp_200) {
-      r.trophies.explorer_200 = Date.now();
-      addRewards({ xp: 400, stars: 50, boosters: 3, silent: true });
-      triggerTriumph("exp_200", {
-        icon: "🧭",
-        titleKey: "triumph_exp_200_t",
-        descKey: "triumph_exp_200_d",
-        rewardKey: "triumph_exp_200_r"
-      });
-    }
-
-    // Prüfe große Haupt-Aufgabe: Alle 6/6 Kalender-Weltreise-Stempel (64 Kalender)!
-    if (Object.keys(r.calStamps).length >= CALENDAR_STAGES.length && !r.triumphsShown.cal_64) {
-      r.trophies.cal_grandmaster_64 = Date.now();
-      addRewards({ xp: 350, stars: 50, boosters: 3, silent: true });
-      triggerTriumph("cal_64", {
-        icon: "🛂",
-        titleKey: "triumph_cal_64_t",
-        descKey: "triumph_cal_64_d",
-        rewardKey: "triumph_cal_64_r"
       });
     }
 

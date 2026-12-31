@@ -14,6 +14,7 @@
   function addStars(amount) {
     NC.state.meta.challenges.stars = (NC.state.meta.challenges.stars || 0) + amount;
     NC.storage.save();
+    if (NC.ui && NC.ui.updateWalletUI) NC.ui.updateWalletUI();
     if (NC.world) NC.world.renderChallenges();
     if (NC.plus) NC.plus.renderShop();
   }

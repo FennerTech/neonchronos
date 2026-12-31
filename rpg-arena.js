@@ -121,32 +121,36 @@
       clearTowerTimer();
       let msg = "";
       if (won) {
-        const xp = isGuardian ? 75 : 25;
-        const ess = isGuardian ? 30 : 10;
-        const st = (isGuardian ? 8 : 2) + (isGuardian && r.skills && r.skills.exp_boost ? 4 : 0);
-        const boosters = isGuardian ? 1 : 0;
-        if (r.towerFloor <= 100) {
+        if (allCleared) {
+          // Turm bereits 100/100 gemeistert: reines Training ohne Endlos-Stern-/Booster-Farm
+          NC.rpg.addRewards({ xp: 10, silent: true });
+          msg = tr("rpg_tw_practice_win", { xp: 10 });
+        } else {
+          const xp = isGuardian ? 75 : 25;
+          const ess = isGuardian ? 30 : 10;
+          const st = (isGuardian ? 8 : 2) + (isGuardian && r.skills && r.skills.exp_boost ? 4 : 0);
+          const boosters = isGuardian ? 1 : 0;
           if (isGuardian) r.trophies["tower_" + floor] = Date.now();
           r.towerFloor = floor + 1;
+          NC.rpg.addRewards({ xp, essence: ess, stars: st, seasonXp: isGuardian ? 50 : 20, boosters });
+          if (floor === 100 && r.towerFloor > 100 && !r.triumphsShown.tower_100) {
+            NC.rpg.addRewards({ xp: 500, stars: 75, boosters: 3, silent: true });
+            NC.rpg.triggerTriumph("tower_100", {
+              icon: "🗼",
+              titleKey: "triumph_tower_100_t",
+              descKey: "triumph_tower_100_d",
+              rewardKey: "triumph_tower_100_r"
+            });
+          }
+          msg = tr("rpg_tw_win", { n: floor, xp, ess, st });
         }
-        NC.rpg.addRewards({ xp, essence: ess, stars: st, seasonXp: isGuardian ? 50 : 20, boosters });
-        if (floor === 100 && r.towerFloor > 100) {
-          NC.rpg.addRewards({ xp: 500, stars: 75, boosters: 3, silent: true });
-          NC.rpg.triggerTriumph("tower_100", {
-            icon: "🗼",
-            titleKey: "triumph_tower_100_t",
-            descKey: "triumph_tower_100_d",
-            rewardKey: "triumph_tower_100_r"
-          });
-        }
-        msg = tr("rpg_tw_win", { n: floor, xp, ess, st });
       } else {
         msg = tr("rpg_tw_fail", { n: floor });
       }
       arena.innerHTML = `
         <div class="rpg-arena-q" style="color:${won ? "var(--green)" : "#ff9aa2"}">${msg}</div>
         ${extraLine ? `<p class="mod-card-desc" style="margin-bottom:12px">${extraLine}</p>` : ""}
-        <button type="button" id="tw-go-btn" class="capsule-btn">${won ? tr("rpg_tw_next") : tr("rpg_tw_retry")}</button>
+        <button type="button" id="tw-go-btn" class="capsule-btn">${won ? (allCleared ? tr("rpg_tw_replay") : tr("rpg_tw_next")) : tr("rpg_tw_retry")}</button>
       `;
       arena.querySelector("#tw-go-btn").addEventListener("click", () => NC.rpgHub.renderHub());
     };
@@ -311,21 +315,35 @@
           hpBar.style.width = (curHp / b.hp * 100).toFixed(1) + "%";
           if (curHp <= 0) {
             stopBossTimers();
+            const todayKey = NC.formatters ? NC.formatters.getLocalDateKey() : new Date().toISOString().slice(0, 10);
+            if (!r.bossDailyClaim || typeof r.bossDailyClaim !== "object") r.bossDailyClaim = {};
             const firstKill = !r.bossDefeated[b.id];
-            r.bossDefeated[b.id] = Date.now();
-            r.trophies["boss_" + b.id] = Date.now();
-            NC.rpg.addRewards({
-              xp: firstKill ? b.xp : Math.round(b.xp * 0.4),
-              essence: firstKill ? b.ess : Math.round(b.ess * 0.4),
-              stars: firstKill ? b.st : 3,
-              seasonXp: 60,
-              boosters: firstKill ? 1 : 0
-            });
+            const dailyAvail = !firstKill && r.bossDailyClaim[b.id] !== todayKey;
+
+            r.bossDefeated[b.id] = r.bossDefeated[b.id] || Date.now();
+            r.trophies["boss_" + b.id] = r.trophies["boss_" + b.id] || Date.now();
+
+            let gainXp = 10, gainEss = 0, gainSt = 0, toastTitle = "";
+            if (firstKill) {
+              gainXp = b.xp; gainEss = b.ess; gainSt = b.st;
+              r.bossDailyClaim[b.id] = todayKey;
+              NC.rpg.addRewards({ xp: gainXp, essence: gainEss, stars: gainSt, seasonXp: 60, boosters: 1 });
+              toastTitle = tr("rpg_bs_win", { name: tr(b.nameKey), xp: gainXp, ess: gainEss, st: gainSt });
+            } else if (dailyAvail) {
+              gainXp = Math.round(b.xp * 0.4); gainEss = Math.round(b.ess * 0.4); gainSt = 3;
+              r.bossDailyClaim[b.id] = todayKey;
+              NC.rpg.addRewards({ xp: gainXp, essence: gainEss, stars: gainSt, seasonXp: 40, boosters: 0 });
+              toastTitle = tr("rpg_bs_rematch_win", { name: tr(b.nameKey), xp: gainXp, ess: gainEss, st: gainSt });
+            } else {
+              NC.rpg.addRewards({ xp: gainXp, silent: true });
+              toastTitle = tr("rpg_bs_train_win", { name: tr(b.nameKey), xp: gainXp });
+            }
+
             activeBoss = null;
             if (NC.ui && NC.ui.showToast) {
-              NC.ui.showToast({ icon: b.icon, kicker: tr("rpg_bs_defeated"), title: tr("rpg_bs_win", { name: tr(b.nameKey), xp: b.xp, ess: b.ess, st: b.st }), gold: true });
+              NC.ui.showToast({ icon: b.icon, kicker: tr("rpg_bs_defeated"), title: toastTitle, gold: firstKill || dailyAvail });
             }
-            if (Object.keys(r.bossDefeated).length >= BOSSES.length) {
+            if (Object.keys(r.bossDefeated).length >= BOSSES.length && !r.triumphsShown.boss_4) {
               NC.rpg.addRewards({ xp: 350, stars: 50, boosters: 2, silent: true });
               NC.rpg.triggerTriumph("boss_4", {
                 icon: "⚡",
@@ -364,19 +382,22 @@
       <div class="rpg-boss-grid" id="bs-grid"></div>
     `;
     const grid = host.querySelector("#bs-grid");
+    const todayKey = NC.formatters ? NC.formatters.getLocalDateKey() : new Date().toISOString().slice(0, 10);
+    const dailyMap = (r.bossDailyClaim && typeof r.bossDailyClaim === "object") ? r.bossDailyClaim : {};
     for (const b of BOSSES) {
       const done = Boolean(r.bossDefeated[b.id]);
+      const claimedToday = done && dailyMap[b.id] === todayKey;
       const card = document.createElement("div");
       card.className = "rpg-boss-card" + (done ? " defeated" : "");
       card.innerHTML = `
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
             <strong style="font-size:15px;color:${done ? "var(--gold)" : "var(--green)"}">${b.icon} ${tr(b.nameKey)}</strong>
-            ${done ? `<span class="rpg-stamp-badge done">${tr("rpg_bs_defeated")}</span>` : `<span class="rpg-stamp-badge">${b.hp} HP</span>`}
+            ${claimedToday ? `<span class="rpg-stamp-badge done">${tr("rpg_bs_today_done")}</span>` : (done ? `<span class="rpg-stamp-badge done">${tr("rpg_bs_defeated")}</span>` : `<span class="rpg-stamp-badge">${b.hp} HP</span>`)}
           </div>
           <div class="mod-card-desc">${tr(b.descKey)}</div>
         </div>
-        <button type="button" class="capsule-btn ${done ? "secondary" : ""}">${done ? tr("rpg_bs_rematch") : tr("rpg_bs_fight")}</button>
+        <button type="button" class="capsule-btn ${done ? "secondary" : ""}">${claimedToday ? tr("rpg_bs_train_btn") : (done ? tr("rpg_bs_rematch") : tr("rpg_bs_fight"))}</button>
       `;
       card.querySelector("button").addEventListener("click", () => {
         activeBoss = b;
