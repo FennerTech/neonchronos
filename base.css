@@ -204,6 +204,80 @@ body::before {
   100% { transform: perspective(400px) rotateX(0deg); }
 }
 
+/* NEUE SHOP ZIFFERN-STILE (v1.18) */
+#counter.digit-nixie {
+  color: #ff942e;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 6px #ff7b00,
+    0 0 18px rgba(255, 110, 0, .82),
+    0 0 36px rgba(255, 65, 0, .5),
+    0 0 2px #fff2cc;
+}
+
+#counter.digit-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--green);
+  letter-spacing: 2px;
+  text-shadow: 0 0 18px rgba(var(--green-rgb), .55);
+}
+
+#counter.digit-luxury {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 18px rgba(214, 189, 120, .42);
+}
+
+/* SHOP ZIFFERN-FARBVERLÄUFE (GRADIENT-COUNTER) */
+#counter.grad-sunset {
+  background: linear-gradient(90deg, #ffe066 0%, #ff8a3d 50%, #ff4d79 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 0 16px rgba(255, 138, 61, .45));
+}
+
+#counter.grad-prism {
+  background: linear-gradient(90deg, #38f8ff 0%, #7c8cff 50%, #f472ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 0 16px rgba(124, 140, 255, .48));
+}
+
+#counter.grad-aurora {
+  background: linear-gradient(90deg, #4dffb8 0%, #38e8ff 50%, #a5b4ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 0 16px rgba(56, 232, 255, .46));
+}
+
+/* SHOP SEKUNDEN-TICK-EFFEKTE */
+#counter.tick-hb-pulse {
+  animation: ncHeartbeatTick .42s ease-out;
+}
+
+@keyframes ncHeartbeatTick {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.032); }
+  100% { transform: scale(1); }
+}
+
+#counter.tick-shimmer-hit {
+  animation: ncShimmerSweep .85s ease-out;
+}
+
+@keyframes ncShimmerSweep {
+  0%   { filter: brightness(1); }
+  35%  { filter: brightness(1.65) drop-shadow(0 0 24px rgba(255, 255, 255, .65)); }
+  100% { filter: brightness(1); }
+}
+
 /* MOTTO-EDIT-BUTTON (#22) */
 .motto-row {
   display: inline-flex;

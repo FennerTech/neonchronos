@@ -367,7 +367,13 @@
           { lbl: tr("rpg_st_r_aeon_catches"), val: `${aeonStats.totalCaught || 0}`, rem: `🟢 ${aeonStats.commonCaught || 0} · 🔵 ${aeonStats.rareCaught || 0} · 🟡 ${aeonStats.legendaryCaught || 0}`, pct: null },
           { lbl: tr("rpg_st_r_aeon_fast"), val: fastStr, rem: "", pct: null },
           { lbl: tr("rpg_st_r_comets"), val: `${r.cometsCaught || 0}`, rem: "", pct: null },
-          { lbl: tr("rpg_st_r_patterns"), val: `${tcBr.pattern}`, rem: "", pct: null }
+          { lbl: tr("rpg_st_r_patterns"), val: `${tcBr.pattern}`, rem: "", pct: null },
+          ...(NC.mascots ? [{
+            lbl: tr("mascot_stat_row"),
+            val: `${NC.mascots.getStats().total}`,
+            rem: tr("mascot_stat_sub", { n: NC.mascots.getStats().novaCaught, p: NC.mascots.getStats().pikoCaught }),
+            pct: null
+          }] : [])
         ]
       },
       {

@@ -185,6 +185,9 @@
         <button type="button" class="pill-btn digit-style-btn" data-digit="led" data-i18n="digit_led">7-SEG LED</button>
         <button type="button" class="pill-btn digit-style-btn" data-digit="flip" data-i18n="digit_flip">FLIP-CLOCK</button>
         <button type="button" class="pill-btn digit-style-btn" data-digit="crt" data-i18n="digit_crt">RETRO CRT</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="nixie" data-i18n="digit_nixie">NIXIE-RÖHRE</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="outline" data-i18n="digit_outline">CYBER-OUTLINE</button>
+        <button type="button" class="pill-btn digit-style-btn" data-digit="luxury" data-i18n="digit_luxury">CHRONOGRAPH</button>
         <button type="button" id="theme-shop-jump" class="pill-btn shop-jump-btn" data-i18n="btn_open_star_shop">★ STERNEN-SHOP →</button>
       </div>
     </section>
@@ -238,6 +241,9 @@
         <button type="button" class="pill-btn bg-anim-btn active" data-bg="stars" data-i18n="bg_stars">STERNE</button>
         <button type="button" class="pill-btn bg-anim-btn" data-bg="matrix" data-i18n="bg_matrix">MATRIX</button>
         <button type="button" class="pill-btn bg-anim-btn" data-bg="waves" data-i18n="bg_waves">WELLEN</button>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="aurora" data-i18n="bg_aurora">POLARLICHT</button>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="fireflies" data-i18n="bg_fireflies">GLÜHWÜRMCHEN</button>
+        <button type="button" class="pill-btn bg-anim-btn" data-bg="grid" data-i18n="bg_grid">CYBER-RASTER</button>
         <button type="button" id="bg-desktop-toggle" class="pill-btn">DESKTOP-BG: AUS</button>
         <button type="button" id="audio-shop-jump" class="pill-btn shop-jump-btn" data-i18n="btn_open_star_shop">★ STERNEN-SHOP →</button>
       </div>
@@ -899,6 +905,7 @@
             <div class="sub-title" data-i18n="shop_title">CHRONOS-STERNEN-SHOP</div>
             <span class="radar-badge" id="shop-balance">★ 0</span>
           </div>
+          <div class="shop-cat-bar" id="shop-cat-bar"></div>
           <div class="shop-grid" id="shop-grid"></div>
         </div>
 
@@ -1386,7 +1393,7 @@
       </div>
       <div class="bottom-note-right">
         <span data-i18n="bottom_motto">JEDE SEKUNDE ZÄHLT</span>
-        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.14</button>
+        <button type="button" id="version-btn" class="version-pill" data-i18n-title="version_btn_title" title="Versionsverlauf &amp; letzte Verbesserungen anzeigen">v1.19</button>
       </div>
     </div>
   </main>
@@ -1557,6 +1564,10 @@
             <div class="guide-card-t" data-i18n="guide_c5_t"></div>
             <div class="guide-card-d" data-i18n="guide_c5_d"></div>
           </div>
+          <div class="guide-intro-card guide-intro-wide">
+            <div class="guide-card-t" data-i18n="guide_c6_t"></div>
+            <div class="guide-card-d" data-i18n="guide_c6_d"></div>
+          </div>
         </div>
       </div>
 
@@ -1623,7 +1634,8 @@
         </div>
         <button id="shop-close" class="banner-close" type="button" data-i18n-aria="close_label" aria-label="Schließen">×</button>
       </div>
-      <p class="mod-card-desc" style="margin-bottom:12px" data-i18n="shop_modal_sub"></p>
+      <p class="mod-card-desc" style="margin-bottom:10px" data-i18n="shop_modal_sub"></p>
+      <div class="shop-cat-bar" id="shop-modal-cat-bar"></div>
       <div class="shop-grid shop-modal-grid" id="shop-modal-grid"></div>
     </div>
   </div>
@@ -1689,6 +1701,8 @@
   <script src="rpg-hub.js"></script>
   <script src="rpg-arena.js"></script>
   <script src="rpg-vault.js"></script>
+  <!-- OPTIONAL: Nova & Piko (Datenschrauber-Crew) – komplett entfernbar -->
+  <script src="mascots.js"></script>
   <script src="card.js"></script>
   <script src="ui.js"></script>
   <script src="app.js"></script>

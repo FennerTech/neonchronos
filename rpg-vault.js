@@ -509,6 +509,18 @@
           <button type="button" id="hl-comet-test" class="capsule-btn secondary">${tr("rpg_cm_spawn_test")}</button>
         </div>
       </div>
+
+      ${NC.mascots ? `
+      <div class="rpg-vault-sec" id="hl-mascot-sec">
+        <div class="rpg-vault-sec-t">${tr("mascot_sec_title")} · ${tr("mascot_stat_sub", { n: NC.mascots.getStats().novaCaught, p: NC.mascots.getStats().pikoCaught })}</div>
+        <p class="mod-card-desc" style="margin-bottom:8px">${tr("mascot_sec_desc")}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <button type="button" id="hl-mascot-toggle" class="capsule-btn ${NC.mascots.getStats().enabled ? "" : "secondary"}">${NC.mascots.getStats().enabled ? tr("mascot_toggle_on") : tr("mascot_toggle_off")}</button>
+          <button type="button" id="hl-mascot-nova" class="capsule-btn secondary">${tr("mascot_test_nova")}</button>
+          <button type="button" id="hl-mascot-piko" class="capsule-btn secondary">${tr("mascot_test_piko")}</button>
+        </div>
+      </div>
+      ` : ""}
     `;
 
     host.querySelector("#hl-shop-btn").addEventListener("click", () => {
@@ -599,6 +611,7 @@
         else if (tid === "explorer_200") { icon = "🧭"; label = tr("rpg_ov_explorer_t"); }
         else if (tid === "cal_grandmaster_64") { icon = "🛂"; label = tr("rpg_ov_caltour_t"); }
         else if (tid === "pet_avatar_5") { icon = "🐉"; label = tr("rpg_pet_evo_5"); }
+        else if (tid === "mascot_crew") { icon = "🤖"; label = tr("mascot_trophy_crew"); }
         else if (tid.startsWith("comet_")) { icon = "☄️"; label = `${tr("rpg_ov_comets_t")} (${tid.slice(6)}+)`; }
         else if (tid.startsWith("season_")) { icon = "🗓️"; label = `Saison ${tid.slice(7)}`; }
         box.innerHTML = `<span class="rpg-tr-ico">${icon}</span><span class="rpg-tr-nm">${label}</span>`;
@@ -616,6 +629,14 @@
       NC.rpgHub.closeHub();
       spawnTimeComet(true);
     });
+    if (NC.mascots) {
+      const mTog = host.querySelector("#hl-mascot-toggle");
+      const mNova = host.querySelector("#hl-mascot-nova");
+      const mPiko = host.querySelector("#hl-mascot-piko");
+      if (mTog) mTog.addEventListener("click", () => { NC.mascots.toggleEnabled(); NC.rpgHub.renderHub(); });
+      if (mNova) mNova.addEventListener("click", () => { NC.rpgHub.closeHub(); NC.mascots.spawnMascot("nova", true); });
+      if (mPiko) mPiko.addEventListener("click", () => { NC.rpgHub.closeHub(); NC.mascots.spawnMascot("piko", true); });
+    }
   }
 
   // Alle 3 Paket-C-Reiter im zentralen Game-Hub registrieren + Kometen-Planer starten!

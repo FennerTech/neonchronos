@@ -321,12 +321,13 @@
       });
     });
 
-    // Hintergrund-Animationen (#21)
+    // Hintergrund-Animationen (#21 + Shop-Extras v1.18)
+    const shopBgIds = new Set(["matrix", "waves", "aurora", "fireflies", "grid"]);
     document.querySelectorAll(".bg-anim-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const bg = btn.dataset.bg;
         const owned = state.meta.shopOwned || {};
-        if ((bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves)) {
+        if (shopBgIds.has(bg) && !owned["bg_" + bg]) {
           ui.openStarShop();
           return;
         }

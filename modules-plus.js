@@ -19,23 +19,67 @@
   }
 
   // ====================
-  // #1 CHRONOS-STERNEN-SHOP (FENSTER & MODUL SYNCHRON!)
+  // #1 CHRONOS-STERNEN-SHOP (FENSTER & MODUL SYNCHRON · 34 EXTRAS + KATEGORIE-FILTER!)
   // ====================
-  function renderShopInto(grid, bal) {
+  let shopCatFilter = "all";
+  const SHOP_CATS = ["all", "theme", "digit", "gradient", "frame", "bg", "fx", "style", "prestige"];
+
+  function ensureShopPrefs() {
+    if (!NC.state.meta.shopPrefs || typeof NC.state.meta.shopPrefs !== "object") {
+      NC.state.meta.shopPrefs = {
+        gradient: "none", frame: "none", tickFx: "none", particleStyle: "default",
+        tileStyle: "default", titleStyle: "default", prestigeCrown: false, prestigeEternal: false
+      };
+    }
+    return NC.state.meta.shopPrefs;
+  }
+
+  function isShopItemActive(item) {
+    const sp = ensureShopPrefs();
+    if (item.type === "theme") return NC.state.meta.theme === item.value;
+    if (item.type === "digit") return NC.state.meta.digitStyle === item.value;
+    if (item.type === "bg") return NC.state.meta.bgAnim === item.value && NC.state.meta.bgDesktop;
+    if (item.type === "aura") return Boolean(NC.state.meta.auraEnabled);
+    if (item.type === "gradient") return sp.gradient === item.value;
+    if (item.type === "frame") return sp.frame === item.value;
+    if (item.type === "tick") return sp.tickFx === item.value;
+    if (item.type === "particle") return sp.particleStyle === item.value;
+    if (item.type === "tiles") return sp.tileStyle === item.value;
+    if (item.type === "title") return sp.titleStyle === item.value;
+    if (item.type === "crown") return Boolean(sp.prestigeCrown);
+    if (item.type === "eternal") return Boolean(sp.prestigeEternal);
+    return false;
+  }
+
+  function renderShopCats(catBar) {
+    if (!catBar) return;
+    catBar.textContent = "";
+    for (const c of SHOP_CATS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip" + (shopCatFilter === c ? " active" : "");
+      btn.textContent = c === "all" ? tr("shop_cat_all", { n: SHOP_ITEMS.length }) : tr("shop_cat_" + c);
+      btn.addEventListener("click", () => {
+        shopCatFilter = c;
+        renderShop();
+      });
+      catBar.appendChild(btn);
+    }
+  }
+
+  function renderShopInto(grid, bal, catBar) {
+    renderShopCats(catBar);
     if (!grid) return;
 
     const stars = (NC.state.meta.challenges && NC.state.meta.challenges.stars) || 0;
     const owned = NC.state.meta.shopOwned || {};
     if (bal) bal.textContent = tr("shop_balance", { stars: formatNumber(stars) });
 
+    const list = shopCatFilter === "all" ? SHOP_ITEMS : SHOP_ITEMS.filter(it => it.cat === shopCatFilter);
     grid.textContent = "";
-    for (const item of SHOP_ITEMS) {
+    for (const item of list) {
       const isOwned = Boolean(owned[item.id]);
-      const isActive =
-        (item.type === "theme" && NC.state.meta.theme === item.value) ||
-        (item.type === "digit" && NC.state.meta.digitStyle === item.value) ||
-        (item.type === "bg" && NC.state.meta.bgAnim === item.value && NC.state.meta.bgDesktop) ||
-        (item.type === "aura" && NC.state.meta.auraEnabled);
+      const isActive = isOwned && isShopItemActive(item);
 
       const card = document.createElement("div");
       card.className = "shop-card" + (isOwned ? " owned" : "");
@@ -57,9 +101,13 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "capsule-btn" + (isActive ? " secondary" : "");
-      btn.textContent = isOwned ? (isActive ? tr("shop_active") : tr("shop_equip")) : tr("shop_buy", { cost: item.cost });
+      const canToggleOff = item.type !== "theme";
+      btn.textContent = isOwned
+        ? (isActive ? (canToggleOff ? tr("shop_deactivate") : tr("shop_active")) : tr("shop_equip"))
+        : tr("shop_buy", { cost: item.cost });
 
       btn.addEventListener("click", () => {
+        const sp = ensureShopPrefs();
         if (!isOwned) {
           if ((NC.state.meta.challenges.stars || 0) < item.cost) {
             if (NC.ui) NC.ui.showToast({ icon: "★", kicker: "SHOP", title: tr("shop_not_enough") });
@@ -72,22 +120,52 @@
           if (NC.audio) NC.audio.playCelebrationSound(NC.state.meta.volume);
           if (NC.ui) NC.ui.showToast({ icon: item.icon, kicker: tr("shop_bought_k"), title: tr("shop_item_" + item.id), gold: true });
         }
-        // Direkt aktivieren / umschalten
+        // Direkt aktivieren / per erneutem Klick auf Standard zurückschalten
+        const wasActive = isOwned && isActive;
         if (item.type === "theme") {
           NC.state.meta.autoTheme = false;
           NC.state.meta.theme = item.value;
           if (NC.ui) NC.ui.applyTheme(item.value);
         } else if (item.type === "digit") {
-          NC.state.meta.digitStyle = item.value;
+          NC.state.meta.digitStyle = wasActive ? "mono" : item.value;
           if (NC.ui) NC.ui.applyDigitStyle();
         } else if (item.type === "bg") {
-          NC.state.meta.bgAnim = item.value;
-          NC.state.meta.bgDesktop = true;
-          if (NC.effects) NC.effects.setBackgroundMode(item.value);
+          if (wasActive) {
+            NC.state.meta.bgDesktop = false;
+            if (NC.effects) NC.effects.setBackgroundMode("none");
+          } else {
+            NC.state.meta.bgAnim = item.value;
+            NC.state.meta.bgDesktop = true;
+            if (NC.effects) NC.effects.setBackgroundMode(item.value);
+          }
           if (NC.ui) NC.ui.renderAudioControls();
         } else if (item.type === "aura") {
-          NC.state.meta.auraEnabled = !NC.state.meta.auraEnabled;
+          NC.state.meta.auraEnabled = !wasActive;
           if (NC.ui) NC.ui.applyAura();
+        } else if (item.type === "gradient") {
+          sp.gradient = wasActive ? "none" : item.value;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "frame") {
+          sp.frame = wasActive ? "none" : item.value;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "tick") {
+          sp.tickFx = wasActive ? "none" : item.value;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "particle") {
+          sp.particleStyle = wasActive ? "default" : item.value;
+          if (!wasActive && NC.effects) NC.effects.triggerBurst({ gold: true, amount: 36 });
+        } else if (item.type === "tiles") {
+          sp.tileStyle = wasActive ? "default" : item.value;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "title") {
+          sp.titleStyle = wasActive ? "default" : item.value;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "crown") {
+          sp.prestigeCrown = !wasActive;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
+        } else if (item.type === "eternal") {
+          sp.prestigeEternal = !wasActive;
+          if (NC.ui && NC.ui.applyShopVisuals) NC.ui.applyShopVisuals();
         }
         NC.storage.save();
         renderShop();
@@ -102,8 +180,8 @@
   }
 
   function renderShop() {
-    renderShopInto(document.getElementById("shop-grid"), document.getElementById("shop-balance"));
-    renderShopInto(document.getElementById("shop-modal-grid"), document.getElementById("shop-modal-balance"));
+    renderShopInto(document.getElementById("shop-grid"), document.getElementById("shop-balance"), document.getElementById("shop-cat-bar"));
+    renderShopInto(document.getElementById("shop-modal-grid"), document.getElementById("shop-modal-balance"), document.getElementById("shop-modal-cat-bar"));
   }
 
   // ====================

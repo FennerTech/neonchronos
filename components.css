@@ -4945,7 +4945,8 @@ body.classic-mode #challenges-shop-jump,
 body.classic-mode #header-wrapped-open,
 body.classic-mode .radar-bar,
 body.classic-mode #anomaly-orb,
-body.classic-mode .rpg-comet-orb {
+body.classic-mode .rpg-comet-orb,
+body.classic-mode .nc-mascot-runner {
   display: none !important;
 }
 
@@ -5399,6 +5400,135 @@ body.classic-mode .rpg-comet-orb {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.shop-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* === STERNEN-SHOP OPTISCHE EXTRAS (v1.18) === */
+/* 4. Animierte Zähler-Rahmen */
+.counter-box.frame-hud {
+  border-color: rgba(var(--cyan-rgb), .52);
+  box-shadow:
+    inset 0 0 42px rgba(var(--cyan-rgb), .08),
+    0 0 28px rgba(var(--cyan-rgb), .14);
+  background-image:
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    linear-gradient(var(--cyan), var(--cyan)),
+    radial-gradient(ellipse at 50% 50%, var(--counter-grad-1) 0%, var(--counter-grad-2) 75%);
+  background-repeat: no-repeat;
+  background-size: 22px 2.5px, 2.5px 22px, 22px 2.5px, 2.5px 22px, 22px 2.5px, 2.5px 22px, 22px 2.5px, 2.5px 22px, 100% 100%;
+  background-position: 10px 10px, 10px 10px, calc(100% - 10px) 10px, calc(100% - 10px) 10px, 10px calc(100% - 10px), 10px calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), 0 0;
+}
+
+@keyframes ncFramePulse {
+  0%, 100% { border-color: rgba(var(--green-rgb), .38); box-shadow: inset 0 0 38px rgba(var(--green-rgb), .08), 0 0 24px rgba(var(--green-rgb), .14); }
+  50%      { border-color: var(--green); box-shadow: inset 0 0 60px rgba(var(--green-rgb), .18), 0 0 42px rgba(var(--green-rgb), .35); }
+}
+
+.counter-box.frame-pulse {
+  border-width: 1.5px;
+  animation: ncFramePulse 3.2s ease-in-out infinite;
+}
+
+.counter-box.frame-gold {
+  border: 2px solid rgba(214, 189, 120, .82);
+  box-shadow:
+    inset 0 0 0 4px rgba(214, 189, 120, .14),
+    inset 0 0 50px rgba(214, 189, 120, .12),
+    0 0 34px rgba(214, 189, 120, .26);
+}
+
+@keyframes ncPrismBorder {
+  0%   { border-color: #45f0ff; box-shadow: 0 0 32px rgba(69, 240, 255, .28), inset 0 0 40px rgba(69, 240, 255, .1); }
+  33%  { border-color: #c084fc; box-shadow: 0 0 32px rgba(192, 132, 252, .3), inset 0 0 40px rgba(192, 132, 252, .1); }
+  66%  { border-color: #63ffae; box-shadow: 0 0 32px rgba(99, 255, 174, .28), inset 0 0 40px rgba(99, 255, 174, .1); }
+  100% { border-color: #45f0ff; box-shadow: 0 0 32px rgba(69, 240, 255, .28), inset 0 0 40px rgba(69, 240, 255, .1); }
+}
+
+.counter-box.frame-prism {
+  border-width: 2px;
+  animation: ncPrismBorder 8s linear infinite;
+}
+
+/* 8. Zeitkachel-Designs */
+.time-grid.tiles-glass .time-card:not(.yt-tile) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02));
+  backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 20px rgba(0, 0, 0, .28);
+}
+
+.time-grid.tiles-capsule .time-card:not(.yt-tile) {
+  border-radius: 999px;
+  border-color: rgba(var(--cyan-rgb), .42);
+  box-shadow: inset 0 0 18px rgba(var(--cyan-rgb), .08);
+}
+
+.time-grid.tiles-holo .time-card:not(.yt-tile) {
+  background: linear-gradient(135deg, rgba(var(--cyan-rgb), .18) 0%, rgba(192, 132, 252, .16) 50%, rgba(var(--green-rgb), .16) 100%);
+  border-color: rgba(192, 132, 252, .45);
+  box-shadow: 0 0 18px rgba(192, 132, 252, .16), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+/* 9. Titel- & Motto-Veredelung */
+body.title-gold .brand,
+body.title-gold #motto-heading {
+  background: linear-gradient(90deg, #fff3c4 0%, #f5c84c 50%, #ffe699 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(245, 200, 76, .42));
+}
+
+@keyframes ncTitleNeonFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body.title-neon .brand,
+body.title-neon #motto-heading {
+  background: linear-gradient(90deg, #45f0ff, #63ffae, #d896ff, #45f0ff);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ncTitleNeonFlow 6s ease infinite;
+  filter: drop-shadow(0 0 12px rgba(var(--cyan-rgb), .38));
+}
+
+/* 10. Prestige-Meister-Krone & Ewiger Chronos-Rahmen */
+body.prestige-crown .brand::after {
+  content: " 👑";
+  -webkit-text-fill-color: initial;
+  filter: drop-shadow(0 0 10px rgba(245, 200, 76, .75));
+}
+
+@keyframes ncEternalGlow {
+  0%, 100% {
+    border-color: rgba(245, 200, 76, .8);
+    box-shadow: 0 0 42px rgba(245, 200, 76, .28), 0 0 70px rgba(var(--cyan-rgb), .14), inset 0 0 28px rgba(245, 200, 76, .12);
+  }
+  50% {
+    border-color: rgba(var(--cyan-rgb), .85);
+    box-shadow: 0 0 48px rgba(var(--cyan-rgb), .3), 0 0 78px rgba(245, 200, 76, .2), inset 0 0 32px rgba(var(--cyan-rgb), .12);
+  }
+}
+
+.container.prestige-eternal {
+  border-width: 2px;
+  animation: ncEternalGlow 6s ease-in-out infinite;
+}
+
 @media (max-width: 860px) {
   .shop-modal-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5417,6 +5547,161 @@ body.classic-mode .rpg-comet-orb {
     margin-left: 0;
   }
 }
+
+/* === OPTIONAL: NOVA & PIKO (DATENSCHRAUBER-CREW · ENTFERNBAR) === */
+@keyframes ncMascotTravel {
+  0%   { transform: translate3d(var(--mx0, -115px), var(--my0, 72vh), 0); opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { transform: translate3d(var(--mx1, calc(100vw + 115px)), var(--my1, 72vh), 0); opacity: 0; }
+}
+
+@keyframes ncNovaHover {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes ncPikoWaddle {
+  0%, 100% { transform: translateY(0px) rotate(-5deg); }
+  25%      { transform: translateY(-5px) rotate(0deg); }
+  50%      { transform: translateY(0px) rotate(5deg); }
+  75%      { transform: translateY(-5px) rotate(0deg); }
+}
+
+@keyframes ncThrusterPulse {
+  0%, 100% { transform: scaleY(.8); opacity: .7; }
+  50%      { transform: scaleY(1.35); opacity: 1; }
+}
+
+@keyframes ncBubblePop {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(.9); }
+  12%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  85%  { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(.96); }
+}
+
+.nc-mascot-runner {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 62;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  animation: ncMascotTravel 15.5s linear forwards;
+}
+
+.nc-mascot-body {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nc-mascot-runner.nova .nc-mascot-body {
+  animation: ncNovaHover 2.1s ease-in-out infinite;
+}
+
+.nc-mascot-runner.piko .nc-mascot-body {
+  animation: ncPikoWaddle .72s ease-in-out infinite;
+}
+
+.nc-mascot-img {
+  display: block;
+  width: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .65)) drop-shadow(0 0 8px rgba(var(--cyan-rgb), .35));
+  transition: transform .16s ease, filter .16s ease;
+}
+
+.nc-mascot-runner.nova .nc-mascot-img {
+  height: 88px;
+}
+
+.nc-mascot-runner.piko .nc-mascot-img {
+  height: 70px;
+}
+
+.nc-mascot-runner:hover .nc-mascot-img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .7)) drop-shadow(0 0 14px rgba(214, 189, 120, .8));
+}
+
+.nc-hover-ring {
+  width: 44px;
+  height: 9px;
+  margin-top: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyan);
+  background: radial-gradient(ellipse at center, rgba(var(--cyan-rgb), .48), rgba(var(--cyan-rgb), 0) 72%);
+  box-shadow: 0 0 14px rgba(var(--cyan-rgb), .75);
+}
+
+.nc-thrusters {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: -2px;
+}
+
+.nc-thrusters i {
+  display: block;
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 60% 60%;
+  background: linear-gradient(180deg, #fff4c2 0%, var(--cyan) 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(var(--cyan-rgb), .8);
+  animation: ncThrusterPulse .32s ease-in-out infinite;
+}
+
+.nc-thrusters i:last-child {
+  animation-delay: .16s;
+}
+
+.nc-mascot-bubble {
+  position: fixed;
+  z-index: 140;
+  max-width: min(260px, 82vw);
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--cyan);
+  background: rgba(6, 18, 15, .95);
+  color: #f0fff8;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .6), 0 0 16px rgba(var(--cyan-rgb), .32);
+  pointer-events: none;
+  animation: ncBubblePop 3.4s ease forwards;
+}
+
+.nc-mascot-bubble.nova {
+  border-color: #c59bff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .6), 0 0 18px rgba(197, 155, 255, .36);
+}
+
+.nc-mascot-bubble.piko {
+  border-color: var(--gold);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .6), 0 0 18px rgba(214, 189, 120, .34);
+}
+
+@media (max-width: 680px) {
+  .nc-mascot-runner,
+  #hl-mascot-sec {
+    display: none !important;
+  }
+}
+
+html[data-device="mobile"] .nc-mascot-runner,
+html[data-device="mobile"] #hl-mascot-sec {
+  display: none !important;
+}
+/* === ENDE OPTIONAL: NOVA & PIKO === */
 
 /* BEWEGUNGSREDUZIERUNG */
 @media (prefers-reduced-motion: reduce) {

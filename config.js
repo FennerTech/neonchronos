@@ -5,12 +5,80 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.14",
+    APP_VERSION: "1.19",
     CHANGELOG: [
+      {
+        version: "1.19",
+        date: "2026-12-31",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "Zwei neue nostalgische Bonus-Themes im Chronos-Sternen-Shop (jetzt 41 optische Extras!): „🎞️ Retro Schwarz-Weiß“ (80 ★ – zeitloser Silberfilm- & Klassik-Monochrom-Look) und „⚙️ Steampunk (Messing & Kupfer)“ (95 ★ – viktorianisches Uhrwerk-Design mit warmem Messing- & Kupferglanz)."
+          ],
+          en: [
+            "Two new nostalgic bonus themes in the Chronos Star Shop (now 41 visual extras!): '🎞️ Retro Monochrome' (80 ★ – timeless black-and-white vintage film look) and '⚙️ Steampunk Brass & Copper' (95 ★ – Victorian clockwork workshop palette)."
+          ]
+        }
+      },
+      {
+        version: "1.18",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Riesiger Sternen-Shop-Ausbau auf 39 rein optische Personalisierungs-Extras in 10 Kategorien (mit praktischen Kategorie-Filtern im Shop!): 4 neue Bonus-Themes (Vulkan-Glut, Sakura-Neon, Tiefsee, Gold-Obsidian), 3 neue Ziffern-Stile (Nixie-Röhre, Cyber-Outline, Luxus-Chronograph), 3 Ziffern-Farbverläufe, 4 animierte Zähler-Rahmen, 3 neue Live-Hintergründe (Polarlicht, Glühwürmchen, Synthwave-Horizont), 2 Sekunden-Tick-Effekte, 3 Partikel-Formen (Sterne, Feuerwerk-Ringe, Eis-Kristalle), 3 Zeitkachel-Designs, 2 Titel-/Motto-Veredelungen sowie die Prestige-Meister-Krone (250 ★) und den Ewigen Chronos-Rahmen (450 ★)!",
+            "Anleitung & Handbuch (📖 ANLEITUNG) vollständig um alle 10 Sternen-Shop-Kategorien erweitert."
+          ],
+          en: [
+            "Massive Star Shop expansion to 39 pure visual customization extras across 10 categories (complete with category filter chips!): 4 new bonus themes (Volcano Ember, Sakura Neon, Deep Sea, Gold Obsidian), 3 new digit styles (Nixie Tube, Cyber Outline, Luxury Chronograph), 3 counter gradients, 4 animated counter frames, 3 new live backgrounds (Aurora Borealis, Fireflies, Synthwave Grid), 2 tick effects, 3 burst particle shapes (Stars, Firework Rings, Ice Crystals), 3 time-card designs, 2 title/motto finishes, plus the Prestige Master Crown (250 ★) & Eternal Chronos Frame (450 ★)!",
+            "Updated the Guide & Handbook (📖 GUIDE) with complete explanations of all 10 Star Shop customization categories."
+          ]
+        }
+      },
+      {
+        version: "1.17",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Langzeit-Balancing für den Chronos-Sternen-Shop & die Datenschrauber-Crew: Die Preise der 10 optischen Extras im Sternen-Shop wurden für echte Langzeitmotivation auf 50–100 ★ angepasst (bereits gekaufte Extras bleiben selbstverständlich erhalten!).",
+            "Nova & Piko neu ausbalanciert (+35 XP, +10 ⚡ Essenz, +5 ★ Sterne & 25 % Chance auf +1 🃏 Gratis-Booster) und für eine ruhigere Bedienung am Smartphone automatisch auf Desktop & Tablet beschränkt."
+          ],
+          en: [
+            "Long-term balancing for the Chronos Star Shop & Datenschrauber Crew: prices for the 10 visual shop extras were tuned to 50–100 ★ for deeper long-term progression (all previously owned items remain unlocked!).",
+            "Rebalanced Nova & Piko rewards (+35 XP, +10 ⚡ Essence, +5 ★ Stars & 25% chance at +1 🃏 Free Booster) and restricted them to Desktop & Tablet for a cleaner smartphone experience."
+          ]
+        }
+      },
+      {
+        version: "1.16",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Abwechslungsreiche Flug- & Laufbahnen für Nova & Piko: Beide queren nun zufällig irgendwo im sichtbaren Bereich – von links nach rechts, rechts nach links sowie diagonal auf- oder abwärts!",
+            "Faires Test-System & balancierte Rarität: Test-Durchläufe über die Ruhmeshalle geben keine Punkte, Zeitfänge oder Belohnungen (nur echte zufällige Auftritte im Gaming-Modus zählen – ca. 1× pro Stunde alle 35–65 Min.)."
+          ],
+          en: [
+            "Varied trajectories for Nova & Piko: they now cross anywhere across the visible screen – left-to-right, right-to-left, and diagonal up or down!",
+            "Fair test previews & balanced rarity: Test runs from the Hall of Fame award zero points, Time Catches, or rewards (only real random sightings in Gaming Mode count – roughly once per hour every 35–65 min)."
+          ]
+        }
+      },
+      {
+        version: "1.15",
+        date: "2026-12-31",
+        items: {
+          de: [
+            "Datenschrauber-Easter-Egg: Nova & Piko schauen jetzt sehr selten (alle 45–90 Min.) animiert am unteren Bildschirmrand vorbei – Nova auf ihrem leuchtenden Cyan-Hover-Ring, Piko wippend mit blauen Mini-Schubdüsen!",
+            "Besondere Belohnung beim Anklicken: Charmante Sprechblase, +50 XP, +25 ⚡ Zeit-Essenz, +15 ★ Chronos-Sterne, +1 🃏 Gratis-Booster, automatische Zählung in ✦ ZEITFÄNGE, eigene Statistik-Zeile, geheime Ruhmeshallen-Trophäe sowie Test-/An-Aus-Buttons in 🏆 RUHMESHALLE (im Klassik- & Fokus-Modus unsichtbar)."
+          ],
+          en: [
+            "Datenschrauber Easter Egg: Nova & Piko now make rare animated cameos (every 45–90 min) along the bottom edge – Nova gliding on her glowing cyan hover ring, Piko waddling with tiny blue thrusters!",
+            "Special click reward: playful speech bubble, +50 XP, +25 ⚡ Time Essence, +15 ★ Chronos Stars, +1 🃏 Free Booster, automatic ✦ TIME CATCHES tracking, dedicated Statistics row, secret Hall of Fame trophy, plus Test/Toggle buttons inside 🏆 HALL OF FAME (hidden in Classic & Focus Mode)."
+          ]
+        }
+      },
       {
         version: "1.14",
         date: "2026-12-30",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "Neues Sternen-Shop-Fenster (★ SHOP): Der Chronos-Sternen-Shop öffnet sich jetzt jederzeit als eigenes, übersichtliches Popup-Fenster (Desktop 3-spaltig, Smartphone 1-spaltig mit fest klebendem „×“ oben) – dein aktuelles Modul bleibt im Hintergrund offen!",
@@ -287,18 +355,59 @@
       { id: "aeon_citadel",  cost: 315360000, icon: "∞" }
     ],
 
-    // Sternen-Shop-Items (#1)
+    // Sternen-Shop-Items (v1.18: 34 rein optische Personalisierungs-Extras in 10 Kategorien!)
     SHOP_ITEMS: [
-      { id: "theme_synthwave", type: "theme", value: "synthwave", cost: 20, icon: "🌆" },
-      { id: "theme_matrix",    type: "theme", value: "matrix",    cost: 20, icon: "🟩" },
-      { id: "theme_amber",     type: "theme", value: "amber",     cost: 15, icon: "🟧" },
-      { id: "theme_ice",       type: "theme", value: "ice",       cost: 15, icon: "❄" },
-      { id: "digit_led",       type: "digit", value: "led",       cost: 15, icon: "8" },
-      { id: "digit_flip",      type: "digit", value: "flip",      cost: 25, icon: "⊟" },
-      { id: "digit_crt",       type: "digit", value: "crt",       cost: 20, icon: "▤" },
-      { id: "bg_matrix",       type: "bg",    value: "matrix",    cost: 25, icon: "⋮" },
-      { id: "bg_waves",        type: "bg",    value: "waves",     cost: 20, icon: "∿" },
-      { id: "aura_glow",       type: "aura",  value: "aura",      cost: 30, icon: "✦" }
+      // 1. Exklusive Farb-Themes (8)
+      { id: "theme_amber",      type: "theme",    cat: "theme",    value: "amber",      cost: 50,  icon: "🟧" },
+      { id: "theme_ice",        type: "theme",    cat: "theme",    value: "ice",        cost: 50,  icon: "❄" },
+      { id: "theme_synthwave",  type: "theme",    cat: "theme",    value: "synthwave",  cost: 65,  icon: "🌆" },
+      { id: "theme_matrix",     type: "theme",    cat: "theme",    value: "matrix",     cost: 65,  icon: "🟩" },
+      { id: "theme_volcano",    type: "theme",    cat: "theme",    value: "volcano",    cost: 75,  icon: "🌋" },
+      { id: "theme_sakura",     type: "theme",    cat: "theme",    value: "sakura",     cost: 75,  icon: "🌸" },
+      { id: "theme_deepsea",    type: "theme",    cat: "theme",    value: "deepsea",    cost: 85,  icon: "🌊" },
+      { id: "theme_retrobw",    type: "theme",    cat: "theme",    value: "retrobw",    cost: 80,  icon: "🎞️" },
+      { id: "theme_steampunk",  type: "theme",    cat: "theme",    value: "steampunk",  cost: 95,  icon: "⚙️" },
+      { id: "theme_obsidian",   type: "theme",    cat: "theme",    value: "obsidian",   cost: 110, icon: "🖤" },
+      // 2. Ziffern-Stile (6)
+      { id: "digit_led",        type: "digit",    cat: "digit",    value: "led",        cost: 50,  icon: "8" },
+      { id: "digit_crt",        type: "digit",    cat: "digit",    value: "crt",        cost: 65,  icon: "▤" },
+      { id: "digit_flip",       type: "digit",    cat: "digit",    value: "flip",       cost: 80,  icon: "⊟" },
+      { id: "digit_nixie",      type: "digit",    cat: "digit",    value: "nixie",      cost: 85,  icon: "💡" },
+      { id: "digit_outline",    type: "digit",    cat: "digit",    value: "outline",    cost: 90,  icon: "⬡" },
+      { id: "digit_luxury",     type: "digit",    cat: "digit",    value: "luxury",     cost: 95,  icon: "🕰" },
+      // 3. Ziffern-Farbverläufe (3)
+      { id: "grad_sunset",      type: "gradient", cat: "gradient", value: "sunset",     cost: 95,  icon: "🌅" },
+      { id: "grad_prism",       type: "gradient", cat: "gradient", value: "prism",      cost: 115, icon: "🌈" },
+      { id: "grad_aurora",      type: "gradient", cat: "gradient", value: "aurora",     cost: 130, icon: "🌌" },
+      // 4. Animierte Zähler-Rahmen (4)
+      { id: "frame_hud",        type: "frame",    cat: "frame",    value: "hud",        cost: 90,  icon: "🎯" },
+      { id: "frame_pulse",      type: "frame",    cat: "frame",    value: "pulse",      cost: 110, icon: "⚡" },
+      { id: "frame_gold",       type: "frame",    cat: "frame",    value: "gold",       cost: 145, icon: "🏆" },
+      { id: "frame_prism",      type: "frame",    cat: "frame",    value: "prism",      cost: 175, icon: "💎" },
+      // 5. Live-Hintergründe (5)
+      { id: "bg_waves",         type: "bg",       cat: "bg",       value: "waves",      cost: 65,  icon: "∿" },
+      { id: "bg_matrix",        type: "bg",       cat: "bg",       value: "matrix",     cost: 80,  icon: "⋮" },
+      { id: "bg_aurora",        type: "bg",       cat: "bg",       value: "aurora",     cost: 95,  icon: "✨" },
+      { id: "bg_fireflies",     type: "bg",       cat: "bg",       value: "fireflies",  cost: 110, icon: "🪲" },
+      { id: "bg_grid",          type: "bg",       cat: "bg",       value: "grid",       cost: 135, icon: "🌐" },
+      // 6. Sekunden-Tick-Effekte (2)
+      { id: "tick_heartbeat",   type: "tick",     cat: "fx",       value: "heartbeat",  cost: 85,  icon: "💓" },
+      { id: "tick_shimmer",     type: "tick",     cat: "fx",       value: "shimmer",    cost: 115, icon: "✨" },
+      // 7. Partikel-Formen bei Fängen & Meilensteinen (3)
+      { id: "part_stars",       type: "particle", cat: "fx",       value: "stars",      cost: 75,  icon: "★" },
+      { id: "part_rings",       type: "particle", cat: "fx",       value: "rings",      cost: 95,  icon: "◎" },
+      { id: "part_snow",        type: "particle", cat: "fx",       value: "snow",       cost: 105, icon: "❄" },
+      // 8. Kachel-Design für „Die vergangene Zeit“ (3)
+      { id: "tiles_glass",      type: "tiles",    cat: "style",    value: "glass",      cost: 80,  icon: "🧊" },
+      { id: "tiles_capsule",    type: "tiles",    cat: "style",    value: "capsule",    cost: 95,  icon: "💊" },
+      { id: "tiles_holo",       type: "tiles",    cat: "style",    value: "holo",       cost: 120, icon: "🪩" },
+      // 9. Titel- & Motto-Veredelung (2)
+      { id: "title_gold",       type: "title",    cat: "style",    value: "gold",       cost: 90,  icon: "✨" },
+      { id: "title_neon",       type: "title",    cat: "style",    value: "neon",       cost: 125, icon: "🌈" },
+      // 10. Prestige & Meister-Siegel (3)
+      { id: "aura_glow",        type: "aura",     cat: "prestige", value: "aura",       cost: 100, icon: "✦" },
+      { id: "prestige_crown",   type: "crown",    cat: "prestige", value: "crown",      cost: 250, icon: "👑" },
+      { id: "prestige_eternal", type: "eternal",  cat: "prestige", value: "eternal",    cost: 450, icon: "♾️" }
     ],
 
     // 12 Seltene Zeit-Anomalien / Relikte (#3)
@@ -362,6 +471,12 @@
       { id: "matrix",    name: "Matrix Code",  color: "#00ff41", bg: "#010602", unlockSec: 0n, shopItem: "theme_matrix" },
       { id: "amber",     name: "Amber CRT",    color: "#ff9f1c", bg: "#0b0601", unlockSec: 0n, shopItem: "theme_amber" },
       { id: "ice",       name: "Polar Eis",    color: "#e0f4ff", bg: "#050a10", unlockSec: 0n, shopItem: "theme_ice" },
+      { id: "volcano",   name: "Vulkan-Glut",  color: "#ff5a1f", bg: "#100503", unlockSec: 0n, shopItem: "theme_volcano" },
+      { id: "sakura",    name: "Sakura-Neon",  color: "#ff7ac6", bg: "#110612", unlockSec: 0n, shopItem: "theme_sakura" },
+      { id: "deepsea",   name: "Tiefsee",      color: "#00f5d4", bg: "#020b12", unlockSec: 0n, shopItem: "theme_deepsea" },
+      { id: "retrobw",   name: "Retro S/W",    color: "#f2f2f2", bg: "#070707", unlockSec: 0n, shopItem: "theme_retrobw" },
+      { id: "steampunk", name: "Steampunk",    color: "#e6b35c", bg: "#0d0805", unlockSec: 0n, shopItem: "theme_steampunk" },
+      { id: "obsidian",  name: "Gold-Obsidian",color: "#f5c84c", bg: "#080706", unlockSec: 0n, shopItem: "theme_obsidian" },
       { id: "custom",    name: "Mein Theme",   color: "#63ffae", bg: "#050b0a", unlockSec: 0n, isCustom: true }
     ],
 

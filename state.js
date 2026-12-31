@@ -111,6 +111,16 @@
       tabTicker: true,
       highestRankId: "spark",
       shopOwned: {},
+      shopPrefs: {
+        gradient: "none",
+        frame: "none",
+        tickFx: "none",
+        particleStyle: "default",
+        tileStyle: "default",
+        titleStyle: "default",
+        prestigeCrown: false,
+        prestigeEternal: false
+      },
       auraEnabled: false,
       relics: {},
       seasonBadges: {},
@@ -383,8 +393,8 @@
       if (/^#[0-9a-fA-F]{6}$/.test(p.customColors.cyan)) state.meta.customColors.cyan = p.customColors.cyan;
     }
     state.meta.autoTheme = Boolean(p.autoTheme);
-    if (["mono", "led", "flip", "crt"].includes(p.digitStyle)) state.meta.digitStyle = p.digitStyle;
-    if (["none", "stars", "matrix", "waves"].includes(p.bgAnim)) state.meta.bgAnim = p.bgAnim;
+    if (["mono", "led", "flip", "crt", "nixie", "outline", "luxury"].includes(p.digitStyle)) state.meta.digitStyle = p.digitStyle;
+    if (["none", "stars", "matrix", "waves", "aurora", "fireflies", "grid"].includes(p.bgAnim)) state.meta.bgAnim = p.bgAnim;
     state.meta.bgDesktop = Boolean(p.bgDesktop);
     if (typeof p.customMotto === "string") state.meta.customMotto = p.customMotto.slice(0, 80);
     if (p.lang === "de" || p.lang === "en") {
@@ -417,6 +427,17 @@
     state.meta.tabTicker = p.tabTicker !== false;
     if (typeof p.highestRankId === "string") state.meta.highestRankId = p.highestRankId;
     state.meta.shopOwned = sanitizeMapTs(p.shopOwned);
+    if (p.shopPrefs && typeof p.shopPrefs === "object") {
+      const sp = p.shopPrefs;
+      if (["none", "sunset", "prism", "aurora"].includes(sp.gradient)) state.meta.shopPrefs.gradient = sp.gradient;
+      if (["none", "hud", "pulse", "gold", "prism"].includes(sp.frame)) state.meta.shopPrefs.frame = sp.frame;
+      if (["none", "heartbeat", "shimmer"].includes(sp.tickFx)) state.meta.shopPrefs.tickFx = sp.tickFx;
+      if (["default", "stars", "rings", "snow"].includes(sp.particleStyle)) state.meta.shopPrefs.particleStyle = sp.particleStyle;
+      if (["default", "glass", "capsule", "holo"].includes(sp.tileStyle)) state.meta.shopPrefs.tileStyle = sp.tileStyle;
+      if (["default", "gold", "neon"].includes(sp.titleStyle)) state.meta.shopPrefs.titleStyle = sp.titleStyle;
+      state.meta.shopPrefs.prestigeCrown = Boolean(sp.prestigeCrown);
+      state.meta.shopPrefs.prestigeEternal = Boolean(sp.prestigeEternal);
+    }
     state.meta.auraEnabled = Boolean(p.auraEnabled);
     state.meta.relics = sanitizeMapTs(p.relics);
     state.meta.seasonBadges = sanitizeMapTs(p.seasonBadges);

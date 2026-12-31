@@ -15,7 +15,8 @@
   let rings = [];
   let stars = [];
   let matrixDrops = [];
-  let bgMode = "none"; // "none" | "stars" | "matrix" | "waves"
+  let fireflies = [];
+  let bgMode = "none"; // "none" | "stars" | "matrix" | "waves" | "aurora" | "fireflies" | "grid"
   let snowActive = false;
   let snowflakes = [];
 
@@ -36,6 +37,7 @@
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (bgMode === "stars") seedStars();
     if (bgMode === "matrix") seedMatrix();
+    if (bgMode === "fireflies") seedFireflies();
     if (snowActive) seedSnow();
   }
 
@@ -77,6 +79,22 @@
     }
   }
 
+  function seedFireflies() {
+    const count = Math.min(55, Math.max(22, Math.floor((window.innerWidth * window.innerHeight) / 34000)));
+    fireflies = [];
+    for (let i = 0; i < count; i++) {
+      fireflies.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.6 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        warm: i % 2 === 0
+      });
+    }
+  }
+
   function seedSnow() {
     snowflakes = [];
     for (let i = 0; i < 34; i++) {
@@ -96,6 +114,7 @@
     bgMode = allow ? mode : "none";
     if (bgMode === "stars") seedStars();
     else if (bgMode === "matrix") seedMatrix();
+    else if (bgMode === "fireflies") seedFireflies();
 
     if (bgMode !== "none" || snowActive) {
       ensureLoop();
@@ -147,6 +166,7 @@
     }
 
     const amount = options.amount || 42;
+    const pStyle = (NC.state && NC.state.meta && NC.state.meta.shopPrefs && NC.state.meta.shopPrefs.particleStyle) || "default";
     for (let i = 0; i < amount; i++) {
       const angle = (Math.PI * 2 * i) / amount + (Math.random() - 0.5) * 0.35;
       const speed = 1.8 + Math.random() * 5.2;
@@ -157,7 +177,9 @@
         size: 1.6 + Math.random() * 2.8,
         alpha: 1,
         decay: 0.013 + Math.random() * 0.014,
-        color: palette[i % palette.length]
+        color: palette[i % palette.length],
+        shape: pStyle,
+        rot: Math.random() * Math.PI * 2
       });
     }
 
@@ -227,6 +249,74 @@
         }
         ctx.stroke();
       }
+    } else if (bgMode === "aurora") {
+      const t = (ts || 0) * 0.00045;
+      const bands = [
+        { y: h * 0.22, col: colors.green, amp: 44, phase: 0 },
+        { y: h * 0.34, col: colors.cyan,  amp: 52, phase: 2.1 },
+        { y: h * 0.28, col: "#b388ff",    amp: 36, phase: 4.2 }
+      ];
+      for (const b of bands) {
+        const grad = ctx.createLinearGradient(0, b.y - 70, 0, b.y + 90);
+        grad.addColorStop(0, "transparent");
+        grad.addColorStop(0.5, b.col);
+        grad.addColorStop(1, "transparent");
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, b.y + 90);
+        for (let x = 0; x <= w; x += 32) {
+          const yy = b.y + Math.sin(x * 0.0038 + t + b.phase) * b.amp + Math.cos(x * 0.002 - t * 0.8) * 18;
+          ctx.lineTo(x, yy - 55);
+        }
+        ctx.lineTo(w, b.y + 90);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (bgMode === "fireflies" && fireflies.length) {
+      const t = (ts || 0) * 0.0022;
+      for (const f of fireflies) {
+        f.x += f.vx + Math.sin(t * 0.5 + f.phase) * 0.18;
+        f.y += f.vy + Math.cos(t * 0.4 + f.phase) * 0.14;
+        if (f.x < -10) f.x = w + 10;
+        if (f.x > w + 10) f.x = -10;
+        if (f.y < -10) f.y = h + 10;
+        if (f.y > h + 10) f.y = -10;
+        const glow = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t + f.phase));
+        const col = f.warm ? colors.gold : colors.cyan;
+        ctx.globalAlpha = glow * 0.24;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = glow * 0.72;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (bgMode === "grid") {
+      const horizonY = h * 0.54;
+      const offset = ((ts || 0) * 0.04) % 40;
+      ctx.strokeStyle = colors.cyan;
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 12; i++) {
+        const prog = (i * 40 + offset) / 520;
+        const y = horizonY + Math.pow(prog, 1.9) * (h - horizonY);
+        ctx.globalAlpha = 0.05 + prog * 0.14;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      const cols = 12;
+      ctx.strokeStyle = colors.green;
+      ctx.globalAlpha = 0.1;
+      for (let c = -cols; c <= cols; c++) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + c * 28, horizonY);
+        ctx.lineTo(w / 2 + c * 150, h);
+        ctx.stroke();
+      }
     }
 
     // 2. Dezenter Winter-Schnee im Dezember (#4)
@@ -260,7 +350,7 @@
       ctx.stroke();
     }
 
-    // 4. Partikel
+    // 4. Partikel (inkl. Shop-Partikelformen: Sterne, Feuerwerk-Ringe, Eis-Kristalle)
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -273,10 +363,42 @@
         continue;
       }
       ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.shape === "stars") {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        const spikes = 5, outerR = p.size * 2.1, innerR = p.size * 0.9;
+        for (let s = 0; s < spikes * 2; s++) {
+          const rad = s % 2 === 0 ? outerR : innerR;
+          const ang = (p.rot || 0) + (Math.PI * s) / spikes;
+          const px = p.x + Math.cos(ang) * rad;
+          const py = p.y + Math.sin(ang) * rad;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.shape === "rings") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (2.6 - p.alpha * 1.4), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.shape === "snow") {
+        ctx.strokeStyle = "#e8f8ff";
+        ctx.lineWidth = 1.3;
+        const r = p.size * 2;
+        for (let a = 0; a < 3; a++) {
+          const ang = (p.rot || 0) + (Math.PI * a) / 3;
+          ctx.beginPath();
+          ctx.moveTo(p.x - Math.cos(ang) * r, p.y - Math.sin(ang) * r);
+          ctx.lineTo(p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     ctx.globalAlpha = 1;

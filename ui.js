@@ -1193,6 +1193,7 @@
       const orb = document.getElementById("anomaly-orb");
       if (orb) orb.classList.remove("visible");
       if (NC.rpgVault && NC.rpgVault.removeActiveComet) NC.rpgVault.removeActiveComet();
+      if (NC.mascots && NC.mascots.removeActiveMascot) NC.mascots.removeActiveMascot();
       if (NC.rpgHub && NC.rpgHub.closeHub) NC.rpgHub.closeHub();
       closeStarShop();
     }
@@ -1416,7 +1417,7 @@
 
   function applyDigitStyle() {
     const style = NC.state.meta.digitStyle || "mono";
-    dom.counter.classList.remove("digit-led", "digit-flip", "digit-crt");
+    dom.counter.classList.remove("digit-led", "digit-flip", "digit-crt", "digit-nixie", "digit-outline", "digit-luxury");
     dom.counterBox.classList.remove("crt-mode");
     if (style !== "mono") dom.counter.classList.add("digit-" + style);
     if (style === "crt") dom.counterBox.classList.add("crt-mode");
@@ -1435,9 +1436,50 @@
     requestAnimationFrame(() => fitCounter());
   }
 
+  function applyShopVisuals() {
+    const owned = NC.state.meta.shopOwned || {};
+    const sp = NC.state.meta.shopPrefs || {};
+
+    // Ziffern-Farbverläufe
+    if (dom.counter) {
+      dom.counter.classList.remove("grad-sunset", "grad-prism", "grad-aurora");
+      if (sp.gradient && sp.gradient !== "none" && owned["grad_" + sp.gradient]) {
+        dom.counter.classList.add("grad-" + sp.gradient);
+      }
+    }
+    // Animierte Zähler-Rahmen
+    if (dom.counterBox) {
+      dom.counterBox.classList.remove("frame-hud", "frame-pulse", "frame-gold", "frame-prism");
+      if (sp.frame && sp.frame !== "none" && owned["frame_" + sp.frame]) {
+        dom.counterBox.classList.add("frame-" + sp.frame);
+      }
+    }
+    // Zeitkachel-Designs
+    const tGrid = document.getElementById("time-grid");
+    if (tGrid) {
+      tGrid.classList.remove("tiles-glass", "tiles-capsule", "tiles-holo");
+      if (sp.tileStyle && sp.tileStyle !== "default" && owned["tiles_" + sp.tileStyle]) {
+        tGrid.classList.add("tiles-" + sp.tileStyle);
+      }
+    }
+    // Titel- & Motto-Veredelung + Prestige-Krone
+    document.body.classList.remove("title-gold", "title-neon", "prestige-crown");
+    if (sp.titleStyle && sp.titleStyle !== "default" && owned["title_" + sp.titleStyle]) {
+      document.body.classList.add("title-" + sp.titleStyle);
+    }
+    if (sp.prestigeCrown && owned.prestige_crown) {
+      document.body.classList.add("prestige-crown");
+    }
+    // Prestige: Ewiger Chronos-Rahmen
+    if (dom.container) {
+      dom.container.classList.toggle("prestige-eternal", Boolean(sp.prestigeEternal && owned.prestige_eternal));
+    }
+  }
+
   function applyAura() {
     const on = Boolean(NC.state.meta.auraEnabled && NC.state.meta.shopOwned && NC.state.meta.shopOwned.aura_glow);
     dom.container.classList.toggle("shop-aura", on);
+    applyShopVisuals();
   }
 
   function renderThemeSwatches() {
@@ -1561,9 +1603,10 @@
     });
 
     const owned = meta.shopOwned || {};
+    const shopBgSet = new Set(["matrix", "waves", "aurora", "fireflies", "grid"]);
     document.querySelectorAll(".bg-anim-btn").forEach(btn => {
       const bg = btn.dataset.bg;
-      const locked = (bg === "matrix" && !owned.bg_matrix) || (bg === "waves" && !owned.bg_waves);
+      const locked = shopBgSet.has(bg) && !owned["bg_" + bg];
       const baseLbl = tr("bg_" + bg);
       btn.disabled = false;
       btn.classList.toggle("shop-locked", locked);
@@ -2502,6 +2545,17 @@
       void dom.counter.offsetWidth;
       dom.counter.classList.add("flip-tick");
     }
+    if (isLiveTick && meta.shopPrefs && meta.shopOwned) {
+      if (meta.shopPrefs.tickFx === "heartbeat" && meta.shopOwned.tick_heartbeat) {
+        dom.counter.classList.remove("tick-hb-pulse");
+        void dom.counter.offsetWidth;
+        dom.counter.classList.add("tick-hb-pulse");
+      } else if (meta.shopPrefs.tickFx === "shimmer" && meta.shopOwned.tick_shimmer && count > 0n && count % 10n === 0n) {
+        dom.counter.classList.remove("tick-shimmer-hit");
+        void dom.counter.offsetWidth;
+        dom.counter.classList.add("tick-shimmer-hit");
+      }
+    }
     dom.words.textContent = numberToWords(count);
     dom.startDateDisplay.textContent = formatDateTime(startTimestamp);
 
@@ -2596,6 +2650,7 @@
     openStarShop,
     closeStarShop,
     applyDigitStyle,
+    applyShopVisuals,
     applyAura,
     renderThemeSwatches,
     renderAudioControls,
