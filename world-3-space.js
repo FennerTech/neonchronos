@@ -265,6 +265,7 @@
           <div class="yc-card highlight" style="margin-bottom:10px">
             <div class="yc-kicker" id="lp-next-lbl">29.02.2028</div>
             <div class="yc-big" id="lp-cd" style="font-size:clamp(18px,3vw,30px)">–</div>
+            <div class="mod-card-desc" id="lp-sec" style="margin-top:4px;color:var(--cyan);font-family:Consolas,monospace;font-weight:700">–</div>
           </div>
           <div class="sub-title" style="margin-bottom:6px">${isEn ? "ALL 27 UTC LEAP SECONDS (1972–2016)" : "ALLE 27 UTC-SCHALTSEKUNDEN (1972–2016)"}</div>
           <div class="seals-row" style="margin-bottom:8px">${leaps.map(y => `<span class="seal-badge">${y}</span>`).join("")}</div>
@@ -280,8 +281,11 @@
         while (!isLeap(y) || new Date(y, 1, 29, 0, 0, 0).getTime() <= now.getTime()) y++;
         const target = new Date(y, 1, 29, 0, 0, 0).getTime();
         const rem = BigInt(Math.max(0, Math.floor((target - now.getTime()) / 1000)));
-        root.querySelector("#lp-next-lbl").textContent = `${ctx.lang() === "en" ? "NEXT LEAP DAY" : "NÄCHSTER SCHALTTAG"}: 29.02.${y}`;
+        const isEn = ctx.lang() === "en";
+        root.querySelector("#lp-next-lbl").textContent = `${isEn ? "NEXT LEAP DAY" : "NÄCHSTER SCHALTTAG"}: 29.02.${y}`;
         cdEl.textContent = ctx.fmtDur(rem);
+        const secEl = root.querySelector("#lp-sec");
+        if (secEl) secEl.textContent = `${ctx.fmtNum(rem)} ${isEn ? "sec" : "Sek."}`;
       }
     },
 

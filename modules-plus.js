@@ -322,13 +322,15 @@
     // Nächste 100-Millionen-Marke
     const next100 = (Math.floor(ageSec / 100000000) + 1) * 100000000;
     const next100Ms = birthMs + next100 * 1000;
+    const rem100 = Math.max(0, Math.floor((next100Ms - Date.now()) / 1000));
+    const secUnit = isEn ? "sec" : "Sek.";
 
     document.getElementById("life-sec-val").textContent = formatNumber(ageSec);
     document.getElementById("life-days-val").textContent = formatNumber(daysLived);
     document.getElementById("life-giga-val").textContent =
-      `${formatNumber(nextGigaNum / 1e9)} ${isEn ? "B" : "Mrd."} · ${formatDateTime(gigaMs).split(",")[0]} (${formatDurationCompact(gigaRem)})`;
+      `${formatNumber(nextGigaNum / 1e9)} ${isEn ? "B" : "Mrd."} · ${formatDateTime(gigaMs).split(",")[0]} · ${formatNumber(gigaRem)} ${secUnit} (${formatDurationCompact(gigaRem)})`;
     document.getElementById("life-100m-val").textContent =
-      `${formatNumber(next100)} s · ${formatDateTime(next100Ms).split(",")[0]}`;
+      `${formatNumber(next100)} s · ${formatDateTime(next100Ms).split(",")[0]} · ${formatNumber(rem100)} ${secUnit}`;
   }
 
   // ====================
@@ -354,6 +356,8 @@
       const done = remSec <= 0;
       const card = document.createElement("div");
       card.className = "goal-card" + (done ? " done" : "");
+      card.dataset.cdCard = "1";
+      card.dataset.ts = String(ev.targetTimestamp);
 
       const top = document.createElement("div");
       top.className = "goal-top";
@@ -372,6 +376,11 @@
       });
       top.append(name, del);
 
+      const secRow = document.createElement("div");
+      secRow.className = "cd-sec-live";
+      secRow.dataset.ts = String(ev.targetTimestamp);
+      secRow.textContent = done ? tr("cd_done") : tr("cd_sec_unit", { sec: formatNumber(remSec) });
+
       const meta = document.createElement("div");
       meta.className = "goal-meta";
       const dEl = document.createElement("span");
@@ -379,10 +388,10 @@
       const rEl = document.createElement("strong");
       rEl.className = "cd-live";
       rEl.dataset.ts = String(ev.targetTimestamp);
-      rEl.textContent = done ? tr("cd_done") : formatDurationCompact(BigInt(remSec));
+      rEl.textContent = done ? "0 s" : formatDurationCompact(BigInt(remSec));
       meta.append(dEl, rEl);
 
-      card.append(top, meta);
+      card.append(top, secRow, meta);
       list.appendChild(card);
     }
   }
@@ -391,10 +400,20 @@
     const list = document.getElementById("cd-list");
     if (!list) return;
     const now = Date.now();
+    list.querySelectorAll("[data-cd-card]").forEach(card => {
+      const ts = Number(card.dataset.ts);
+      const rem = Math.floor((ts - now) / 1000);
+      card.classList.toggle("done", rem <= 0);
+    });
+    list.querySelectorAll(".cd-sec-live").forEach(el => {
+      const ts = Number(el.dataset.ts);
+      const rem = Math.floor((ts - now) / 1000);
+      el.textContent = rem <= 0 ? tr("cd_done") : tr("cd_sec_unit", { sec: formatNumber(rem) });
+    });
     list.querySelectorAll(".cd-live").forEach(el => {
       const ts = Number(el.dataset.ts);
       const rem = Math.floor((ts - now) / 1000);
-      el.textContent = rem <= 0 ? tr("cd_done") : formatDurationCompact(BigInt(rem));
+      el.textContent = rem <= 0 ? "0 s" : formatDurationCompact(BigInt(rem));
     });
   }
 
@@ -477,18 +496,22 @@
 
     let dayPct = 0;
     let dayStatus = "";
+    const isEn = NC.i18n && NC.i18n.getLang() === "en";
+    const secUnit = isEn ? "sec" : "Sek.";
     if (dow >= 5) {
       dayPct = 100;
       dayStatus = tr("wd_weekend");
     } else if (nowSecOfDay < startSec) {
       dayPct = 0;
-      dayStatus = tr("wd_status_before", { dur: formatDurationCompact(BigInt(startSec - nowSecOfDay)) });
+      const remStart = startSec - nowSecOfDay;
+      dayStatus = `${tr("wd_status_before", { dur: formatDurationCompact(BigInt(remStart)) })} · ${formatNumber(remStart)} ${secUnit}`;
     } else if (nowSecOfDay >= endSec) {
       dayPct = 100;
       dayStatus = tr("wd_status_after");
     } else {
+      const remEnd = endSec - nowSecOfDay;
       dayPct = ((nowSecOfDay - startSec) / (endSec - startSec)) * 100;
-      dayStatus = tr("wd_status_active", { dur: formatDurationCompact(BigInt(endSec - nowSecOfDay)) });
+      dayStatus = `${tr("wd_status_active", { dur: formatDurationCompact(BigInt(remEnd)) })} · ${formatNumber(remEnd)} ${secUnit}`;
     }
 
     // Arbeitswoche Mo Start bis Fr Feierabend
@@ -498,13 +521,17 @@
     else {
       doneWeekSec = dow * (endSec - startSec) + Math.max(0, Math.min(endSec - startSec, nowSecOfDay - startSec));
     }
+    const remWeekSec = Math.max(0, totalWeekSpan - doneWeekSec);
     const weekPct = totalWeekSpan > 0 ? Math.min(100, (doneWeekSec / totalWeekSpan) * 100) : 100;
 
     dayPctEl.textContent = dayPct.toFixed(2) + " %";
     document.getElementById("wd-day-status").textContent = dayStatus;
     document.getElementById("wd-day-bar").style.width = dayPct.toFixed(2) + "%";
 
-    document.getElementById("wd-week-pct").textContent = weekPct.toFixed(2) + " %";
+    document.getElementById("wd-week-pct").textContent =
+      remWeekSec > 0
+        ? `${weekPct.toFixed(2)} % · ${formatNumber(remWeekSec)} ${secUnit}`
+        : `${weekPct.toFixed(2)} %`;
     document.getElementById("wd-week-bar").style.width = weekPct.toFixed(2) + "%";
   }
 
@@ -546,10 +573,26 @@
     document.getElementById("moon-phase-name").textContent = tr(phaseKeys[phaseIdx]);
     document.getElementById("moon-illum-val").textContent = (illum * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + " %";
     document.getElementById("moon-age-val").textContent = age.toLocaleString(loc(), { maximumFractionDigits: 1 }) + " d";
-    document.getElementById("moon-full-val").textContent = formatDurationCompact(BigInt(Math.round(daysToFull * 86400)));
-    document.getElementById("moon-new-val").textContent = formatDurationCompact(BigInt(Math.round(daysToNew * 86400)));
+    updateMoonCountdownsLive();
+  }
 
-    // Nächster Jahreszeitenwechsel
+  function updateMoonCountdownsLive() {
+    const fullEl = document.getElementById("moon-full-val");
+    const newEl = document.getElementById("moon-new-val");
+    const seaEl = document.getElementById("moon-season-val");
+    if (!fullEl || !newEl || !seaEl) return;
+
+    const SYNODIC = 29.53058867;
+    const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const daysSince = (Date.now() - refNewMoon) / 86400000;
+    const age = ((daysSince % SYNODIC) + SYNODIC) % SYNODIC;
+    const secToFull = Math.max(0, Math.floor((((SYNODIC / 2 - age) + SYNODIC) % SYNODIC) * 86400));
+    const secToNew = Math.max(0, Math.floor(((SYNODIC - age) % SYNODIC) * 86400));
+    const secUnit = (NC.i18n && NC.i18n.getLang() === "en") ? "sec" : "Sek.";
+
+    fullEl.textContent = `${formatDurationCompact(BigInt(secToFull))} · ${formatNumber(secToFull)} ${secUnit}`;
+    newEl.textContent = `${formatDurationCompact(BigInt(secToNew))} · ${formatNumber(secToNew)} ${secUnit}`;
+
     const now = new Date();
     const y = now.getFullYear();
     const seasons = [
@@ -560,8 +603,8 @@
       { key: "moon_s_spring", ts: Date.UTC(y + 1, 2, 20, 12, 0) }
     ];
     const nextS = seasons.find(s => s.ts > now.getTime()) || seasons[4];
-    const remS = BigInt(Math.max(0, Math.floor((nextS.ts - now.getTime()) / 1000)));
-    document.getElementById("moon-season-val").textContent = `${tr(nextS.key)} · ${formatDurationCompact(remS)}`;
+    const remS = Math.max(0, Math.floor((nextS.ts - now.getTime()) / 1000));
+    seaEl.textContent = `${tr(nextS.key)} · ${formatDurationCompact(BigInt(remS))} · ${formatNumber(remS)} ${secUnit}`;
   }
 
   // ====================
@@ -804,6 +847,7 @@
     updateEventCountdownsLive();
     tickInterval();
     updateWorkday();
+    updateMoonCountdownsLive();
   }
 
   NC.plus = {

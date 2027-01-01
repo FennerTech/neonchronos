@@ -218,6 +218,7 @@
     cd_add_btn: "COUNTDOWN ANLEGEN",
     cd_empty: "Noch keine Event-Countdowns angelegt. Füge dein nächstes Highlight hinzu!",
     cd_done: "★ EVENT ERREICHT!",
+    cd_sec_unit: "{sec} Sek.",
 
     iv_title: "INTERVALL- / HIIT- & PAUSEN-TIMER",
     iv_work: "AKTION",
@@ -534,6 +535,7 @@
     cd_add_btn: "ADD COUNTDOWN",
     cd_empty: "No event countdowns yet. Add your next highlight!",
     cd_done: "★ EVENT REACHED!",
+    cd_sec_unit: "{sec} sec",
 
     iv_title: "INTERVAL / HIIT & BREAK TIMER",
     iv_work: "ACTION",

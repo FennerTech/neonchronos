@@ -2810,6 +2810,23 @@
 .goal-meta strong {
   color: var(--cyan);
   font-family: Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-sec-live {
+  font-family: "Consolas", "SFMono-Regular", ui-monospace, monospace;
+  font-size: clamp(19px, 3vw, 26px);
+  font-weight: 900;
+  letter-spacing: .04em;
+  color: var(--green);
+  text-shadow: 0 0 14px rgba(var(--green-rgb), .32);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 6px;
+}
+
+.goal-card.done .cd-sec-live {
+  color: var(--gold);
+  text-shadow: 0 0 14px rgba(var(--gold-rgb), .35);
 }
 
 .oracle-grid {

@@ -2022,7 +2022,9 @@
       minimumFractionDigits: 1,
       maximumFractionDigits: 1
     }) + " %";
-    dom.msRemaining.textContent = tr("ms_remaining", { dur: formatDurationCompact(next.target - count) });
+    const remMs = next.target > count ? (next.target - count) : 0n;
+    const msSecUnit = (NC.i18n && NC.i18n.getLang() === "en") ? "sec" : "Sek.";
+    dom.msRemaining.textContent = `${tr("ms_remaining", { dur: formatDurationCompact(remMs) })} · ${formatNumber(remMs)} ${msSecUnit}`;
     dom.msBar.style.width = clampedPct + "%";
 
     const unlockedNow = MILESTONES.filter(m => count >= m.target).length;
@@ -2119,9 +2121,11 @@
 
       const rightSpan = document.createElement("span");
       const rightStrong = document.createElement("strong");
+      const goalRem = target > count ? (target - count) : 0n;
+      const gSecUnit = (NC.i18n && NC.i18n.getLang() === "en") ? "sec" : "Sek.";
       rightStrong.textContent = done
         ? tr("goal_done")
-        : tr("goal_remaining", { dur: formatDurationCompact(target - count), pct: pct.toFixed(1) });
+        : `${tr("goal_remaining", { dur: formatDurationCompact(goalRem), pct: pct.toFixed(1) })} · ${formatNumber(goalRem)} ${gSecUnit}`;
       rightSpan.appendChild(rightStrong);
 
       metaRow.append(leftSpan, rightSpan);

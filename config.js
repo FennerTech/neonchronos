@@ -5,12 +5,26 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.26",
+    APP_VERSION: "1.27",
     CHANGELOG: [
+      {
+        version: "1.27",
+        date: "2027-01-01",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "⏳ Event-Countdowns & 6 weitere Module um fortlaufende Live-Sekunden erweitert: Jeder Event-Countdown zeigt jetzt prominent seine sekundengenau herunterzählende Gesamt-Sekundenzahl (z. B. 240.934 Sek.) zusätzlich zur Tages-/Stunden-Ansicht und markiert erreichte Events live in Gold.",
+            "⏱️ Sekunden-Check im gesamten Projekt abgeschlossen: Auch Zeit-Fortschrittsbalken (Tag/Woche/Monat/Jahr), Feierabend- & Wochenend-Balken, Lebens-Sekunden (100-Mio.- & Milliarden-Marke), Mondphase & Himmels-Kalender (jetzt live jede Sekunde tickend!), Persönliche Ziele, Meilenstein-Leiste, Feiertags-Countdowns und Schaltjahr-Countdown zählen jetzt sekundengenau live mit!"
+          ],
+          en: [
+            "⏳ Added continuous live total-seconds counters to Event Countdowns & 6 more modules: every Event Countdown now prominently ticks down its exact remaining seconds (e.g. 240,934 sec) alongside days/hours/minutes and turns gold automatically upon reaching 0.",
+            "⏱️ Full-project live-seconds sweep: Time Progress Bars (Day/Week/Month/Year), Workday & Weekend Bars, Life Seconds (100M & Billion marks), Moon Phase & Sky Calendar (now ticking live every second!), Personal Goals, Milestone bar, Holiday Countdowns, and Leap Day Countdown all display live remaining seconds!"
+          ]
+        }
+      },
       {
         version: "1.26",
         date: "2026-12-31",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "🟠 Dezenter Schwester-Projekt-Hinweis auf „ZERO TO N“ (mit leichtem Vorschau-Thumbnail & Direkt-Link) stilvoll oberhalb des Footers ergänzt – zweisprachig DE/EN, im Fokus-Modus ausgeblendet und mobil optimiert."

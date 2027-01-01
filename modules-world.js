@@ -126,13 +126,14 @@
     const yearTitle = document.getElementById("tb-year-title");
     if (yearTitle) yearTitle.textContent = tr("tb_year", { year: now.getFullYear() });
 
+    const secUnit = (NC.i18n && NC.i18n.getLang() === "en") ? "sec" : "Sek.";
     for (const r of rows) {
       const pct = Math.max(0, Math.min(100, ((msNow - r.start) / (r.end - r.start)) * 100));
       const remSec = BigInt(Math.max(0, Math.floor((r.end - msNow) / 1000)));
       document.getElementById(r.prefix + "-pct").textContent =
         pct.toLocaleString(loc(), { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + " %";
       document.getElementById(r.prefix + "-rem").textContent =
-        tr("tb_left", { dur: formatDurationCompact(remSec) });
+        `${tr("tb_left", { dur: formatDurationCompact(remSec) })} · ${formatNumber(remSec)} ${secUnit}`;
       document.getElementById(r.prefix + "-bar").style.width = pct.toFixed(3) + "%";
     }
   }

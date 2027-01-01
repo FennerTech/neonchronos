@@ -313,7 +313,7 @@
           const rem = BigInt(Math.max(0, Math.floor((ev.dt.getTime() - now.getTime()) / 1000)));
           const card = document.createElement("div");
           card.className = "stat-card";
-          card.innerHTML = `<div class="stat-kicker">${ev.n}</div><div class="stat-value" style="font-size:15px">${ctx.fmtDur(rem)}</div><div class="stat-sub">${ev.dt.toLocaleDateString(ctx.loc())}</div>`;
+          card.innerHTML = `<div class="stat-kicker">${ev.n}</div><div class="stat-value" style="font-size:15px">${ctx.fmtNum(rem)} ${isEn ? "sec" : "Sek."}</div><div class="stat-sub">${ctx.fmtDur(rem)} · ${ev.dt.toLocaleDateString(ctx.loc())}</div>`;
           grid.appendChild(card);
         }
       }
