@@ -5,12 +5,24 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.27",
+    APP_VERSION: "1.28",
     CHANGELOG: [
+      {
+        version: "1.28",
+        date: "2027-01-01",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "🔖 Aufgeräumter Browser-Tab-Titel: Bei aktiviertem „LIVE-TICKER IM BROWSER-TAB“ wird jetzt ausschließlich die aktuelle Gesamtsekundenzahl angezeigt (ideal auch bei vielen offenen Tabs) – ohne Haken erscheint sauber „NEON CHRONOS“."
+          ],
+          en: [
+            "🔖 Cleaner browser tab title: with 'LIVE TICKER IN BROWSER TAB' enabled, the tab now shows only the pure total second count (great even with many open tabs) – unchecked, it cleanly displays 'NEON CHRONOS'."
+          ]
+        }
+      },
       {
         version: "1.27",
         date: "2027-01-01",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "⏳ Event-Countdowns & 6 weitere Module um fortlaufende Live-Sekunden erweitert: Jeder Event-Countdown zeigt jetzt prominent seine sekundengenau herunterzählende Gesamt-Sekundenzahl (z. B. 240.934 Sek.) zusätzlich zur Tages-/Stunden-Ansicht und markiert erreichte Events live in Gold.",

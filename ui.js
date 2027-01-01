@@ -2625,7 +2625,7 @@
       }
     }
 
-    document.title = meta.tabTicker ? `${formatted}s · NEON CHRONOS` : "NEON CHRONOS";
+    document.title = meta.tabTicker ? formatted : "NEON CHRONOS";
 
     if (isLiveTick) {
       const isRoundHundred = count > 0n && count % 100n === 0n;
