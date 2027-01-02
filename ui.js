@@ -1213,6 +1213,9 @@
     updateWalletUI();
     updateModuleToolbarUI();
     renderVersionBadge();
+    if (dom.welcomeBanner && dom.welcomeBanner.classList.contains("visible") && lastWelcomeArgs) {
+      showWelcomeBanner(...lastWelcomeArgs);
+    }
     if (dom.changelogModal && dom.changelogModal.classList.contains("open")) renderChangelogModal();
     if (dom.guideModal && dom.guideModal.classList.contains("open")) {
       renderGuideCategories();
@@ -2487,8 +2490,11 @@
   // ====================
   // ABWESENHEITSBERICHT
   // ====================
+  let lastWelcomeArgs = null;
+
   function showWelcomeBanner(awaySeconds, addedSeconds, prevCount, newCount, bgPatternsCount = 0) {
     if (awaySeconds < ABSENCE_THRESHOLD_SEC || addedSeconds <= 0n) return;
+    lastWelcomeArgs = [awaySeconds, addedSeconds, prevCount, newCount, bgPatternsCount];
 
     dom.welcomeText.textContent = "";
     dom.welcomeText.append(
@@ -2519,6 +2525,7 @@
   }
 
   function hideWelcomeBanner() {
+    lastWelcomeArgs = null;
     dom.welcomeBanner.classList.remove("visible");
   }
 

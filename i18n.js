@@ -5,15 +5,24 @@
   "use strict";
 
   const LANG_KEY = "neonChronosLang";
-  let currentLang = "de";
+  let currentLang = "en";
 
   function detectInitialLang() {
+    try {
+      const search = (typeof window !== "undefined" && window.location && window.location.search) || "";
+      const m = /[?&]lang=(de|en)(?:&|$)/i.exec(search);
+      if (m) return m[1].toLowerCase();
+    } catch {}
     try {
       const saved = localStorage.getItem(LANG_KEY) || sessionStorage.getItem(LANG_KEY);
       if (saved === "de" || saved === "en") return saved;
     } catch {}
-    const nav = (navigator.language || "de").toLowerCase();
-    return nav.startsWith("en") ? "en" : "de";
+    const primary = (
+      (typeof navigator !== "undefined" && Array.isArray(navigator.languages) && navigator.languages[0]) ||
+      (typeof navigator !== "undefined" && navigator.language) ||
+      "en"
+    ).toLowerCase();
+    return primary.startsWith("de") ? "de" : "en";
   }
 
   function getLang() {

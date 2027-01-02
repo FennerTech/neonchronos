@@ -5,12 +5,26 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.29",
+    APP_VERSION: "1.30",
     CHANGELOG: [
+      {
+        version: "1.30",
+        date: "2027-01-02",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "🌍 Internationale Sprach-Erkennung korrigiert: Deutschsprachige Browser (D/A/CH) starten weiterhin auf Deutsch – alle übrigen Länder weltweit starten jetzt automatisch direkt auf Englisch (zusätzlich per URL-Parameter ?lang=en oder ?lang=de direkt ansteuerbar).",
+            "🌐 Willkommen-zurück-Banner übersetzt sich beim Sprachwechsel (DE ↔ EN) jetzt sofort sauber mit."
+          ],
+          en: [
+            "🌍 Fixed international language detection: German-speaking browsers (DE/AT/CH) start in German, while all other countries worldwide now automatically start in English (also supports direct ?lang=en or ?lang=de URL parameters).",
+            "🌐 Welcome-back absence banner now updates immediately when switching languages (DE ↔ EN)."
+          ]
+        }
+      },
       {
         version: "1.29",
         date: "2027-01-02",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "🔍 Großes SEO- & Sichtbarkeits-Paket für Google & Spiel-Verzeichnisse: Strukturierte Daten (Schema.org VideoGame/GameApplication), Incremental-&-Idle-Game-Metadaten (DE/EN), robots.txt, sitemap.xml, zweisprachige GitHub-README.md und speicheroptimiertes Vorschaubild (neonchronos.jpg) für blitzschnelle Link-Vorschauen."
