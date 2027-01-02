@@ -5,12 +5,24 @@
   "use strict";
 
   NC.config = {
-    APP_VERSION: "1.28",
+    APP_VERSION: "1.29",
     CHANGELOG: [
+      {
+        version: "1.29",
+        date: "2027-01-02",
+        badge: { de: "AKTUELL", en: "CURRENT" },
+        items: {
+          de: [
+            "🔍 Großes SEO- & Sichtbarkeits-Paket für Google & Spiel-Verzeichnisse: Strukturierte Daten (Schema.org VideoGame/GameApplication), Incremental-&-Idle-Game-Metadaten (DE/EN), robots.txt, sitemap.xml, zweisprachige GitHub-README.md und speicheroptimiertes Vorschaubild (neonchronos.jpg) für blitzschnelle Link-Vorschauen."
+          ],
+          en: [
+            "🔍 Full SEO & discoverability upgrade for search engines & game directories: Schema.org VideoGame/GameApplication metadata, bilingual Incremental & Idle Game meta tags, robots.txt, sitemap.xml, bilingual GitHub README.md, and optimized preview image (neonchronos.jpg)."
+          ]
+        }
+      },
       {
         version: "1.28",
         date: "2027-01-01",
-        badge: { de: "AKTUELL", en: "CURRENT" },
         items: {
           de: [
             "🔖 Aufgeräumter Browser-Tab-Titel: Bei aktiviertem „LIVE-TICKER IM BROWSER-TAB“ wird jetzt ausschließlich die aktuelle Gesamtsekundenzahl angezeigt (ideal auch bei vielen offenen Tabs) – ohne Haken erscheint sauber „NEON CHRONOS“."
